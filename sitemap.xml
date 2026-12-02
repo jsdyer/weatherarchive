@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://coolcode.ca/weatherarchive/</loc></url>
+  <url><loc>https://coolcode.ca/weatherarchive/weather-loom/</loc></url>
   <url><loc>https://coolcode.ca/weatherarchive/comparisons/whitehorse-yellowknife-snow-depth/</loc></url>
   <url><loc>https://coolcode.ca/weatherarchive/comparisons/regina-winnipeg-wind-gusts/</loc></url>
   <url><loc>https://coolcode.ca/weatherarchive/comparisons/halifax-st-johns-rainfall/</loc></url>

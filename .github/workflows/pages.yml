@@ -29,7 +29,9 @@ jobs:
         run: |
           mkdir -p dist
           cp index.html style.css app.mjs model.mjs sitemap.xml dist/
-          cp -R comparisons groundhog dist/
+          cp -R comparisons groundhog weather-loom dist/
+          mkdir -p dist/data
+          cp data/groundhog.json dist/data/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

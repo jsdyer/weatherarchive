@@ -55,6 +55,10 @@
     {
       "path": "groundhog/",
       "title": "Shubenacadie Sam’s predictions and six weeks of observed weather"
+    },
+    {
+      "path": "weather-loom/",
+      "title": "Weather Loom: 25 winters of Halifax temperatures and snow depth"
     }
   ]
 }

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather Loom · 25 winters of Halifax temperature and snow | Weather Archive</title>
+<meta name="description" content="Explore 1,050 Halifax Stanfield station dates across the six weeks after Groundhog Day in 1999–2023. Compare temperatures and snow depth in a day-by-year grid.">
+<link rel="canonical" href="https://coolcode.ca/weatherarchive/weather-loom/"><link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
+<body data-tool-id="weatherarchive"><a class="page-skip" href="#weather">Skip to Weather Loom</a><header class="page-head"><nav aria-label="Breadcrumb"><a href="/">CoolCode</a><span aria-hidden="true"> / </span><a href="../">Weather Archive</a></nav></header>
+<main id="weather">
+  <header class="wl-heading">
+    <div><p class="wl-tag">Nova Scotia</p><h1 id="wl-title">Weather Loom</h1></div>
+    <p class="wl-intro">Six weeks after Groundhog Day, woven from daily readings at Halifax Stanfield. Each row is one winter, from 1999 to 2023. Follow 42 days across each row to explore changes in temperature or snow on the ground.</p>
+  </header>
+  <p id="wl-load" role="status" hidden></p>
+  <div class="wl-controls" hidden role="group" aria-label="Weather measure">
+    <button type="button" data-wl-metric="1" aria-pressed="true">Daily mean</button>
+    <button type="button" data-wl-metric="0" aria-pressed="false">Daily high</button>
+    <button type="button" data-wl-metric="2" aria-pressed="false">Daily low</button>
+    <button type="button" data-wl-metric="3" aria-pressed="false">Snow depth</button>
+  </div>
+  <div class="wl-field" hidden>
+    <div class="wl-plot">
+      <div class="wl-plot-heading"><h2>Six-week weave</h2><span>1999 – 2023</span></div>
+      <canvas class="wl-canvas" width="840" height="386" tabindex="0" role="group" aria-label="Interactive Halifax Stanfield observation weave, 25 winters by 42 days" aria-describedby="wl-help">The observation weave spans 25 winters and 42 days. The controls and selected reading follow the chart.</canvas>
+      <div class="wl-legend"><div class="wl-legend-title"><span data-wl="legend-name">Daily mean · °C</span><span class="wl-pattern"><i></i> Missing</span><span class="wl-pattern" data-wl="other-key" hidden><i></i> Flagged</span><span class="wl-pattern" data-wl="trace-key" hidden><i></i> Trace</span></div><div data-wl="scale" class="wl-scale"></div></div>
+      <p class="wl-help" id="wl-help">Select a cell, or focus the weave and use ← → for days and ↑ ↓ for years.</p>
+    </div>
+    <aside class="wl-detail" aria-labelledby="wl-details">
+      <div class="wl-panel-tag"><span class="wl-light"></span><h2 id="wl-details">Selected reading</h2></div>
+      <div class="wl-reading"><span data-wl="reading"></span><small data-wl="unit">°C</small></div>
+      <p class="wl-metric-name" data-wl="metric-name">Daily mean temperature</p>
+      <p class="wl-date" data-wl="date"></p>
+      <div class="wl-position"><label>Winter<select data-wl="year" aria-label="Choose winter"></select></label><label>Day of 42<select data-wl="day" aria-label="Choose day of 42"></select></label></div>
+      <dl class="wl-facts">
+        <div><dt>Source flag</dt><dd data-wl="quality"></dd></div>
+        <div><dt>Sam’s prediction</dt><dd data-wl="prediction"></dd></div>
+        <div><dt>Station ID</dt><dd data-wl="station"></dd></div>
+      </dl>
+      <a class="wl-record" data-wl="record" href="../groundhog/">Open this year’s record</a>
+    </aside>
+  </div>
+  <section class="wl-method"><h2>Where the readings come from</h2><p class="wl-sources"> Each winter starts February 3. Temperature bins use degrees Celsius and snow depth uses centimetres. For adjacent numeric bands, the upper limit belongs to the next band. The windows include February 29 in leap years. The archive uses climate ID 8202250 through 2012 and 8202251 from 2013. Numeric estimates (E) keep their values. Trace snow has a separate pattern. The weather station is about 25 km from Shubenacadie Wildlife Park. <a href="../groundhog/">All 25 annual records</a> · <a data-wl="source" href="https://api.weather.gc.ca/collections/climate-daily">ECCC observations</a> · <a href="https://data.novascotia.ca/resource/4y37-h2yu.json">Nova Scotia predictions</a> · <a href="https://eccc-msc.github.io/open-data/licence/readme_en/">ECCC data licence</a></p>
+  <p class="wl-sources">On February 4, 2023, the mean air temperature at Halifax Stanfield was −20.8 °C. Compare that day’s high, low and snow depth in the <a href="../groundhog/2023/">2023 observation table</a>, or read <a href="/field-notes/shubenacadie-sam-six-weeks-of-weather/">the six-week field note</a>.</p></section>
+  <p class="wl-sr" data-wl="announcement" role="status" aria-live="polite" aria-atomic="true"></p>
+  <noscript><p>The interactive grid needs JavaScript. <a href="../groundhog/">Read the 25 yearly observation tables</a>.</p></noscript>
+</main>
+<footer class="page-foot"><a href="../">Compare Canadian weather stations</a> · <a href="/report/?tool=weatherarchive">Report an issue</a></footer></body></html>

@@ -1,0 +1,83 @@
+body {margin:0;background:#101b22;color:#edf4f4;color-scheme:dark;font:100%/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main#weather,.page-head nav,.page-foot {width:min(1180px,calc(100% - 2rem));margin-inline:auto}
+main#weather {margin-block:clamp(1.4rem,4vw,3rem)}
+.page-head {border-bottom:1px solid #34444d;background:#0c1820}
+.page-head nav {display:flex;gap:.7rem;padding-block:.9rem;color:#8fa7af}
+.page-head a,.page-foot a,.page-skip {color:#a9e3d9;text-underline-offset:.2em}
+.page-foot {border-top:1px solid #34444d;padding-block:.9rem 1.4rem;color:#9fb1bd;font-size:.84rem}
+.page-skip {position:absolute;left:.5rem;top:-4rem;background:#101b22;padding:.45rem}
+.page-skip:focus {top:.3rem}
+#weather .wl-method {margin-block:1.4rem 0}
+#weather .wl-method h2 {font-size:1.1rem;margin:0}
+#weather {
+  --wl-ink:#09121d; --wl-panel:#0d1b28; --wl-line:#2b404e; --wl-text:#edf4f4; --wl-muted:#b1c3c9;
+  --wl-dim:#8ba5b0; --wl-cyan:#89e0db; --wl-amber:#efbe76;
+  color:var(--wl-text); font-family:inherit; max-width:100%; min-width:0;
+  font-synthesis:none;
+}
+#weather *,#weather *::before,#weather *::after {box-sizing:border-box}
+#weather [hidden] {display:none!important}
+#weather .wl-heading {display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:.75rem 3rem; margin:0 0 1.4rem; padding:0; color:inherit; background:none}
+#weather .wl-heading h1 {color:var(--wl-text);font-family:inherit;font-size:clamp(2.1rem,4.5vw,3.9rem);font-weight:650;letter-spacing:-.065em;line-height:1;margin:.35rem 0 0}
+#weather .wl-intro {max-width:49ch;margin:0;color:var(--wl-muted);font-size:.96rem;line-height:1.55}
+#weather .wl-tag,#weather .wl-panel-tag,#weather .wl-legend-title,#weather .wl-plot-heading span,#weather .wl-position label,#weather .wl-facts dt {
+  font:600 .69rem/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.065em;text-transform:uppercase;
+}
+#weather .wl-tag {margin:0;color:var(--wl-cyan)}
+#weather .wl-controls {display:flex;gap:.35rem;flex-wrap:wrap;margin:0 0 .9rem}
+#weather .wl-controls button {font-family:inherit;font-size:.85rem;font-weight:600;color:var(--wl-muted);background:var(--wl-ink);border:1px solid var(--wl-line);border-radius:.28rem;padding:.55rem .85rem;min-height:38px;cursor:pointer}
+#weather .wl-controls button[aria-pressed=true] {background:#a7e5db;color:#0a2027;border-color:#a7e5db}
+#weather :is(a,button,select,canvas):focus-visible {outline:2px solid var(--wl-amber);outline-offset:3px}
+#weather .wl-field {display:grid;grid-template-columns:minmax(0,1fr) minmax(172px,22%);background:var(--wl-ink);border:1px solid var(--wl-line);border-radius:.52rem;overflow:hidden}
+#weather .wl-plot {min-width:0;padding:clamp(.58rem,1.8vw,1.28rem);background:linear-gradient(145deg,#101f2c,#0a1521 72%)}
+#weather .wl-plot-heading {display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0 0 .4rem}
+#weather .wl-plot-heading h2 {line-height:1.2;font-family:inherit;font-size:1.12rem;font-weight:600;color:var(--wl-text);margin:0;letter-spacing:-.02em}
+#weather .wl-plot-heading span {color:var(--wl-dim);white-space:nowrap}
+#weather .wl-canvas {width:100%;height:clamp(300px,35vw,400px);display:block;cursor:crosshair;touch-action:manipulation;border-radius:2px}
+#weather .wl-legend {margin:.45rem 0 0;padding-top:.65rem;border-top:1px solid var(--wl-line)}
+#weather .wl-legend-title {display:flex;gap:.9rem;align-items:center;color:var(--wl-muted);font-size:.62rem;flex-wrap:wrap}
+#weather .wl-legend-title>span:first-child {margin-right:auto}
+#weather .wl-pattern {display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}
+#weather .wl-pattern i {width:12px;height:10px;border:1px solid #a9bac6;background:repeating-linear-gradient(135deg,#253342 0 2px,#8494a2 2px 3px,#253342 3px 5px)}
+#weather .wl-pattern[data-wl="other-key"] i {background:repeating-linear-gradient(0deg,#44394c 0 2px,#bca2b9 2px 3px,#44394c 3px 5px)}
+#weather .wl-pattern[data-wl="trace-key"] i {background:repeating-linear-gradient(90deg,#405869 0 2px,#a7d0db 2px 3px,#405869 3px 5px)}
+#weather .wl-scale {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:.45rem}
+#weather .wl-scale span {display:block;padding:.36rem 0 0;border-top:5px solid;font:500 .67rem/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--wl-muted);text-align:center;white-space:nowrap}
+#weather .wl-help,#weather .wl-sources {font-size:.8rem;line-height:1.55;color:var(--wl-muted)}
+#weather .wl-help {margin:.8rem 0 0}
+#weather .wl-detail {padding:clamp(.9rem,1.7vw,1.35rem);border-left:1px solid var(--wl-line);background:var(--wl-panel);min-width:0}
+#weather .wl-panel-tag {display:flex;align-items:center;gap:.5rem;color:var(--wl-cyan)}
+#weather .wl-panel-tag h2 {margin:0;font:inherit;color:inherit}
+#weather .wl-light {width:7px;height:7px;border-radius:50%;background:var(--wl-cyan)}
+#weather .wl-reading {display:flex;align-items:baseline;gap:.28rem;margin:1.25rem 0 .15rem;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:clamp(2.3rem,3.7vw,3.6rem);font-weight:560;line-height:1;letter-spacing:-.09em;color:var(--wl-text)}
+#weather .wl-reading small {font-size:.37em;letter-spacing:-.035em;color:var(--wl-cyan)}
+#weather .wl-metric-name {margin:.3rem 0 1.1rem;color:var(--wl-muted);font-size:.8rem;line-height:1.3}
+#weather .wl-date {margin:.4rem 0 .8rem;color:var(--wl-text);font-size:1rem;font-weight:650;line-height:1.3}
+#weather .wl-position {display:flex;gap:.65rem;margin:0 0 .8rem;flex-wrap:wrap}
+#weather .wl-position label {min-width:0;flex:1;color:var(--wl-dim);font-size:.63rem}
+#weather .wl-position select {display:block;width:100%;min-width:0;margin:.25rem 0 0;background:#112332;color:var(--wl-text);border:1px solid #47606c;border-radius:.22rem;padding:.38rem .2rem;min-height:33px;font:600 .83rem/1.1 ui-monospace,SFMono-Regular,Consolas,monospace;color-scheme:dark}
+#weather .wl-facts {margin:.4rem 0 .75rem}
+#weather .wl-facts>div {border-top:1px solid var(--wl-line);padding:.55rem 0}
+#weather .wl-facts dt {color:var(--wl-dim);font-size:.62rem}
+#weather .wl-facts dd {color:var(--wl-text);margin:.15rem 0 0;font-size:.83rem;line-height:1.3}
+#weather .wl-record,#weather .wl-sources a,#weather noscript a {color:var(--wl-cyan);text-underline-offset:.18em}
+#weather .wl-record {font-weight:600;font-size:.81rem}
+#weather .wl-sources {margin:.8rem 0 0;max-width:110ch}
+#weather .wl-sources strong {color:var(--wl-text);font-weight:650}
+#weather .wl-sr {position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:720px) {
+ #weather .wl-field {grid-template-columns:minmax(0,1fr)}
+ #weather .wl-detail {border-top:1px solid var(--wl-line);border-left:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,1fr);gap:0 1rem;align-items:start}
+ #weather .wl-detail .wl-panel-tag,#weather .wl-detail .wl-reading,#weather .wl-detail .wl-metric-name,#weather .wl-detail .wl-date,#weather .wl-detail .wl-position {grid-column:1}
+ #weather .wl-detail .wl-facts {grid-column:2;grid-row:1/6;margin:0}
+ #weather .wl-reading {margin-top:.8rem}
+ #weather .wl-metric-name {margin-bottom:.65rem}
+ #weather .wl-record {grid-column:1/-1}
+ #weather .wl-legend-title {gap:.55rem}
+ #weather .wl-controls button {padding:.52rem .65rem}
+}
+@media(max-width:430px) {
+  #weather .wl-controls {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem}
+  #weather .wl-controls button {font-size:.75rem;padding:.5rem .15rem}
+  #weather .wl-scale span {font-size:.61rem}
+}

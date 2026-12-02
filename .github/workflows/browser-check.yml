@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'tests/public_browser.py'
+      - 'tests/loom_browser.py'
       - '.github/workflows/browser-check.yml'
 permissions:
   contents: read

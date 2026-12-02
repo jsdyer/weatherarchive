@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from playwright.sync_api import sync_playwright, expect
+from loom_browser import check_loom
 
 STATIONS = ["1104570", "8202251"]
 PERIOD = {"a": STATIONS[0], "b": STATIONS[1], "from": "2024-01-01", "through": "2025-12-31"}
@@ -114,5 +115,6 @@ if __name__ == "__main__":
         if os.environ.get("COOLCODE_TEST_PROXY"):
             options["proxy"] = {"server": os.environ["COOLCODE_TEST_PROXY"]}
         browser = playwright.chromium.launch(**options)
+        check_loom(browser)
         check(browser)
         browser.close()

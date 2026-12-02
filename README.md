@@ -12,7 +12,7 @@ A station archive, including a series with a listed last observation date, may h
 [Forecast Receipt](https://coolcode.ca/forecastreceipt/) compares saved forecasts with hourly readings at Langley Regional and Halifax Stanfield.
 
 <!-- coolcode:guide -->
-Compare rainfall, snowfall, snow depth, gusts, humidity and temperature on matching station dates. Explore published examples from Whitehorse and Yellowknife, Regina and Winnipeg, Halifax and St. John’s, or Toronto and Montréal. Trace and missing values stay visible in the daily tables. Explore 25 Shubenacadie Sam predictions alongside the next 42 days of highs, means, lows and snow depth at Halifax Stanfield.
+Compare rainfall, snowfall, snow depth, gusts, humidity and temperature on matching station dates. Explore published examples from Whitehorse and Yellowknife, Regina and Winnipeg, Halifax and St. John’s, or Toronto and Montréal. Trace and missing values stay visible in the daily tables. Explore 25 Shubenacadie Sam predictions alongside the next 42 days of highs, means, lows and snow depth at Halifax Stanfield. Weather Loom plots these observations in a 25-by-42 grid. Switch measures, then select a cell or use the arrow keys to follow daily conditions.
 <!-- /coolcode:guide -->
 
 Daily downloads follow the ECCC continuation links. A failed daily download is labelled separately from a station that returned no readings. CSV export is available after all selected stations finish successfully.
@@ -27,3 +27,9 @@ Published station comparisons use historical values from the GeoMet climate-dail
 The [25-year directory](https://coolcode.ca/weatherarchive/groundhog/) links to individual years and day-level station evidence. The [provincial predictions dataset](https://data.novascotia.ca/resource/4y37-h2yu.json) covers 1999–2023. Each year compares the February 2 prediction to February 3 and the following 41 days. We chose Halifax Stanfield as a consistent airport locality across the series; the station ID changes after 2012. Each yearly page links the original provincial record, ECCC observations and station catalogue metadata. Distance uses a great-circle calculation between the station and the wildlife park’s published GPS point.
 
 The directory can isolate daytime high above freezing, daily mean above freezing, overnight low below freezing or numeric snow depth above zero. The numerator counts qualifying readings; the denominator counts valid numeric readings. No seasonal verdict or historical temperature normal is inferred. The fixed historical study introduces no scheduled feed or live browser requests. To recheck it, run `python3 scripts/collect-groundhog.py`, then `node scripts/build-examples.mjs`; verify the generated pages, sitemap and provenance before committing.
+
+## Weather Loom
+
+[Explore 25 winters of station observations](https://coolcode.ca/weatherarchive/weather-loom/). Each cell corresponds to one ECCC local archive date after Groundhog Day. Choose the high, mean or low temperature, or snow on the ground. The canvas supports arrow keys, Home and End. Native year and day selectors provide the same selection. Copy the address bar to share a reading, such as [the February 4, 2023 mean](https://coolcode.ca/weatherarchive/weather-loom/?date=2023-02-04&metric=mean). The annual tables remain available without JavaScript.
+
+Weather Loom and the annual pages use the same historical source in `data/groundhog.json` and the same normalization in `groundhog/model.mjs`. Pages serves that JSON beside the interface. The Loom fetches it once from the same site and makes no additional station requests when changing metrics or selecting days. The original weather station comparison continues to use live ECCC data.
