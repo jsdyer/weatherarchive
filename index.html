@@ -3,18 +3,55 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canadian Historical Weather Station Comparison · Weather Archive</title>
-<meta name="description" content="Compare rainfall, snowfall, snow depth, wind gusts and temperatures at two Canadian weather stations. See matched dates, ECCC flags and downloadable observations.">
+<meta name="description" content="Explore 25 Halifax winters in a daily weather grid. Compare rainfall, snowfall, snow depth, wind gusts and temperatures at Canadian stations using ECCC observations.">
+<link rel="stylesheet" href="./weather-loom/style.css">
 <link rel="stylesheet" href="./style.css">
-<script type="module" src="./app.mjs?v=station-metrics"></script>
+<script type="module" src="./app.mjs?v=homepage-loom"></script>
+<script type="module" src="./weather-loom/app.mjs"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/weatherarchive/">
 </head>
 <body>
 <header class="top"><div><a href="https://coolcode.ca/">CoolCode</a><a href="https://eccc-msc.github.io/open-data/msc-data/climate_obs/readme_climateobs-geomet_en/">ECCC data guide ↗</a></div></header>
 <main>
-<section class="intro"><h1>Weather Archive</h1><p>Pick two Canadian weather stations. Compare rainfall, snowfall, snow depth, wind gusts, minimum relative humidity and temperatures on matching dates. Explore up to 30 years of observations from Environment and Climate Change Canada (ECCC).</p></section>
-<aside class="loom-entry"><h2><a href="./weather-loom/">Weather Loom</a></h2><p>Explore 25 Nova Scotia winters as a grid of daily temperatures and snow depth, or <a href="./groundhog/">read Shubenacadie Sam’s prediction for each winter</a>.</p></aside>
-<section class="panel" aria-labelledby="search-title">
+<section class="intro archive-intro"><div><h1>Weather Archive</h1><p>Daily weather from Canadian stations.</p></div><a class="station-jump" href="#station-comparison">Compare Canadian stations ↓</a></section>
+<details id="weather" class="archive-loom" open>
+  <summary><h2>25 winters at Halifax Stanfield</h2></summary>
+  <p class="loom-caption">Each row is a winter from 1999 to 2023. Select a day in the six weeks starting February 3.</p>
+  <!-- Shared observation grid -->
+  <p id="wl-load" role="status" hidden></p>
+  <div class="wl-controls" hidden role="group" aria-label="Weather measure">
+    <button type="button" data-wl-metric="1" aria-pressed="true">Daily mean</button>
+    <button type="button" data-wl-metric="0" aria-pressed="false">Daily high</button>
+    <button type="button" data-wl-metric="2" aria-pressed="false">Daily low</button>
+    <button type="button" data-wl-metric="3" aria-pressed="false">Snow depth</button>
+  </div>
+  <div class="wl-field" hidden>
+    <div class="wl-plot">
+      <div class="wl-plot-heading"><h2>Six-week weave</h2><span>1999 – 2023</span></div>
+      <canvas class="wl-canvas" width="840" height="386" tabindex="0" role="group" aria-label="Interactive Halifax Stanfield observation weave, 25 winters by 42 days" aria-describedby="wl-help">The observation weave spans 25 winters and 42 days. The controls and selected reading follow the chart.</canvas>
+      <div class="wl-legend"><div class="wl-legend-title"><span data-wl="legend-name">Daily mean · °C</span><span class="wl-pattern"><i></i> Missing</span><span class="wl-pattern" data-wl="other-key" hidden><i></i> Flagged</span><span class="wl-pattern" data-wl="trace-key" hidden><i></i> Trace</span></div><div data-wl="scale" class="wl-scale"></div></div>
+      <p class="wl-help" id="wl-help">Select a cell, or focus the weave and use ← → for days and ↑ ↓ for years.</p>
+    </div>
+    <aside class="wl-detail" aria-labelledby="wl-details">
+      <div class="wl-panel-tag"><span class="wl-light"></span><h2 id="wl-details">Selected reading</h2></div>
+      <div class="wl-reading"><span data-wl="reading"></span><small data-wl="unit">°C</small></div>
+      <p class="wl-metric-name" data-wl="metric-name">Daily mean temperature</p>
+      <p class="wl-date" data-wl="date"></p>
+      <div class="wl-position"><label>Winter<select data-wl="year" aria-label="Choose winter"></select></label><label>Day of 42<select data-wl="day" aria-label="Choose day of 42"></select></label></div>
+      <dl class="wl-facts">
+        <div><dt>Source flag</dt><dd data-wl="quality"></dd></div>
+        <div><dt>Sam’s prediction</dt><dd data-wl="prediction"></dd></div>
+        <div><dt>Station ID</dt><dd data-wl="station"></dd></div>
+      </dl>
+      <a class="wl-record" data-wl="record" href="/weatherarchive/groundhog/">Open this year’s record</a>
+    </aside>
+  </div>
+  <!-- End observation grid -->
+  <p class="loom-credit"><a data-wl="source" href="https://api.weather.gc.ca/collections/climate-daily">ECCC daily observations</a> · Open this reading in <a data-wl="permalink" href="./weather-loom/">Weather Loom</a> · <a href="./groundhog/">All 25 annual tables and predictions</a></p>
+  <p class="wl-sr" data-wl="announcement" role="status" aria-live="polite" aria-atomic="true"></p>
+</details>
+<section class="panel" id="station-comparison" aria-labelledby="search-title">
 <h2 id="search-title">Compare observations</h2>
 <form id="compare">
 <div class="fields">

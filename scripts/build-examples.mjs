@@ -54,6 +54,12 @@ async function build(example) {
 <aside class="panel examples"><h2>More station comparisons</h2><ul>${related}</ul></aside></main><footer><a href="../../">Compare other Canadian weather stations</a> · <a href="/report/?tool=weatherarchive">Report an issue</a></footer></body></html>\n`;
   await emit(`comparisons/${slug}/index.html`,page);
 }
+// The homepage and the dedicated Loom share one accessible set of chart controls.
+const loom = await readFile(path.join(root,'weather-loom/index.html'),'utf8');
+const home = await readFile(path.join(root,'index.html'),'utf8');
+const grid = /<!-- Shared observation grid -->[\s\S]*?<!-- End observation grid -->/;
+if (!grid.test(loom) || !grid.test(home)) throw new Error('Missing observation grid markers');
+await emit('index.html',home.replace(grid,loom.match(grid)[0]));
 for (const example of examples) await build(example);
 const urls = [site,site+"weather-loom/",...examples.map(e=>exampleUrl(e.slug)),...await buildGroundhog(emit)];
 await emit('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(url=>`  <url><loc>${url}</loc></url>`).join('\n')+'\n</urlset>\n');

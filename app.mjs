@@ -21,6 +21,12 @@ $('metric').replaceChildren(...metrics.map(metric => new Option(`${metric.label}
 
 function saveMetric() {
   const url = new URL(location.href);
+  if (!url.searchParams.has('a') && visible.results.length) {
+    url.searchParams.set('a',visible.results[0].id);
+    if (visible.results[1]) url.searchParams.set('b',visible.results[1].id);
+    url.searchParams.set('from',visible.days[0]);
+    url.searchParams.set('through',visible.days.at(-1));
+  }
   url.searchParams.set('metric',selectedMetric().key);
   history.replaceState(null,'',url);
 }
@@ -234,7 +240,7 @@ function renderTable() {
   $('observations').replaceChildren(header,body);
 }
 
-async function compare() {
+async function compare({share = true} = {}) {
   const a = $('station-a').value.trim().toUpperCase();
   const b = $('station-b').value.trim().toUpperCase();
   const from = $('start').value;
@@ -252,10 +258,12 @@ async function compare() {
   queryController?.abort();
   const controller = new AbortController();
   queryController = controller;
-  const parameters = {a,b,from,through,metric:selectedMetric().key};
-  const current = new URL(location.href);
-  current.search = new URLSearchParams(parameters).toString();
-  history.replaceState(null,'',current);
+  if (share) {
+    const url = new URL(location.href);
+    url.search = new URLSearchParams({a,b,from,through,metric:selectedMetric().key});
+    history.replaceState(null,'',url);
+    $('weather').open = false;
+  }
   $('status').textContent = 'Loading station records, daily readings and climate normals…';
   $('results').hidden = true;
   const progress = new Map();
@@ -359,5 +367,5 @@ if (metrics.some(metric => metric.key === parameters.get('metric'))) $('metric')
 if (parameters.has('a')) {
   setExample(parameters.get('a'),parameters.get('b')||'',parameters.get('from')||'',parameters.get('through')||'');
 } else {
-  compare();
+  compare({share:false});
 }

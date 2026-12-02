@@ -51,6 +51,36 @@ def check_loom(browser, base="https://coolcode.ca/weatherarchive/"):
         assert not errors, errors
         page.close()
 
+    for width in [1180, 360]:
+        page = browser.new_page(viewport={"width":width,"height":800})
+        # A homepage observation is already saved even when live ECCC searches fail.
+        page.route("https://api.weather.gc.ca/**", lambda route: route.abort())
+        assert page.goto(base).ok
+        grid = page.get_by_role("group",name="Interactive Halifax Stanfield observation weave, 25 winters by 42 days")
+        expect(page.locator('[data-wl="reading"]')).to_have_text("−20.8")
+        bounds = grid.bounding_box()
+        assert bounds["y"] < 400 and bounds["y"] + min(bounds["height"],220) <= 800
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert not urlsplit(page.url).query
+        page.get_by_role("button",name="Snow depth").click()
+        page.select_option('[data-wl="year"]',label="1999")
+        page.select_option('[data-wl="day"]',label="15")
+        expect(page.locator('[data-wl="reading"]')).to_have_text("Trace")
+        expect(page.locator(".wl-plot-heading")).to_contain_text("February 17, 1999")
+        expect(page.locator('[data-wl="record"]')).to_have_attribute("href",urljoin(base,"groundhog/1999/"))
+        permalink = page.get_by_role("link",name="Weather Loom",exact=True)
+        assert permalink.get_attribute("href") == url+"?date=1999-02-17&metric=snow"
+        assert not urlsplit(page.url).query
+        station_query = "?a=2101300&b=2204101&from=2007-02-01&through=2007-02-28&metric=SNOW_ON_GROUND"
+        page.goto(base+station_query)
+        expect(page.locator("#station-a")).to_have_value("2101300")
+        assert not page.locator("#weather").evaluate("e=>e.open")
+        page.locator("#weather>summary").click()
+        expect(grid).to_be_visible()
+        page.get_by_role("button",name="Daily low").click()
+        assert urlsplit(page.url).query == station_query[1:]
+        page.close()
+
     static = browser.new_context(java_script_enabled=False, viewport={"width":360,"height":800})
     page = static.new_page()
     page.goto(base)

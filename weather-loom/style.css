@@ -1,4 +1,4 @@
-body {margin:0;background:#101b22;color:#edf4f4;color-scheme:dark;font:100%/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.loom-page {margin:0;background:#101b22;color:#edf4f4;color-scheme:dark;font:100%/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 main#weather,.page-head nav,.page-foot {width:min(1180px,calc(100% - 2rem));margin-inline:auto}
 main#weather {margin-block:clamp(1.4rem,4vw,3rem)}
 .page-head {border-bottom:1px solid #34444d;background:#0c1820}
