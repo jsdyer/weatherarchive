@@ -12,7 +12,7 @@ A station archive, including a series with a listed last observation date, may h
 [Forecast Receipt](https://coolcode.ca/forecastreceipt/) compares saved forecasts with hourly readings at Langley Regional and Halifax Stanfield.
 
 <!-- coolcode:guide -->
-Compare rainfall, snowfall, snow depth, gusts, humidity and temperature on matching station dates. Explore published examples from Whitehorse and Yellowknife, Regina and Winnipeg, Halifax and St. John’s, or Toronto and Montréal. Trace and missing values stay visible in the daily tables.
+Compare rainfall, snowfall, snow depth, gusts, humidity and temperature on matching station dates. Explore published examples from Whitehorse and Yellowknife, Regina and Winnipeg, Halifax and St. John’s, or Toronto and Montréal. Trace and missing values stay visible in the daily tables. Explore 25 Shubenacadie Sam predictions alongside the next 42 days of highs, means, lows and snow depth at Halifax Stanfield.
 <!-- /coolcode:guide -->
 
 Daily downloads follow the ECCC continuation links. A failed daily download is labelled separately from a station that returned no readings. CSV export is available after all selected stations finish successfully.
@@ -20,3 +20,10 @@ Daily downloads follow the ECCC continuation links. A failed daily download is l
 The measurement selector compares matching ECCC local archive dates. The shared URL records the metric and both station IDs. Only numeric readings without a flag or flagged E (estimated) enter the chart and arithmetic. Trace, missing and other flags remain distinct in the tables and CSV. The comparison shows both stations’ coverage and uses shared numeric dates for every reported statistic. Snow depth uses an average, snowfall and rainfall use measured totals, and gust speed uses a maximum. Normals continue to apply only to monthly mean temperatures.
 
 Published station comparisons use historical values from the GeoMet climate-daily collection. The checked-in `data/station-examples.json` retains station IDs, metric, local dates, original numbers and source flags. Each page links its exact ECCC queries. Run `node scripts/build-examples.mjs` after editing the snapshot, and `node scripts/build-examples.mjs --check` to check the pages and sitemap. The main site and four historical comparisons work with the same static host. The interactive tool makes fresh requests on each station/date query.
+
+
+## Groundhog Day comparison
+
+The [25-year directory](https://coolcode.ca/weatherarchive/groundhog/) links to individual years and day-level station evidence. The [provincial predictions dataset](https://data.novascotia.ca/resource/4y37-h2yu.json) covers 1999–2023. Each year compares the February 2 prediction to February 3 and the following 41 days. We chose Halifax Stanfield as a consistent airport locality across the series; the station ID changes after 2012. Each yearly page links the original provincial record, ECCC observations and station catalogue metadata. Distance uses a great-circle calculation between the station and the wildlife park’s published GPS point.
+
+The directory can isolate daytime high above freezing, daily mean above freezing, overnight low below freezing or numeric snow depth above zero. The numerator counts qualifying readings; the denominator counts valid numeric readings. No seasonal verdict or historical temperature normal is inferred. The fixed historical study introduces no scheduled feed or live browser requests. To recheck it, run `python3 scripts/collect-groundhog.py`, then `node scripts/build-examples.mjs`; verify the generated pages, sitemap and provenance before committing.

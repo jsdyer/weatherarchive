@@ -71,3 +71,13 @@ test('ECCC historical examples reproduce matched days, depth averages, gust maxi
     assert.ok(html.includes(`metric=${e.metric}`));assert.ok(html.includes('rel="canonical"'));
   }
 });
+
+import {summary as groundhogSummary} from './scripts/groundhog-pages.mjs';
+test('a leap-year groundhog window excludes February 2 and counts flags per measure',()=>{
+  const r={year:2020,from:'2020-02-03',through:'2020-03-15',days:[
+    ['2020-02-03',0,null,-1,null,-2,null,0,'T'],['2020-02-29',2,'E',1,null,-1,null,5,null]
+  ]};
+  const output=groundhogSummary(r,['MAX_TEMPERATURE','MEAN_TEMPERATURE','MIN_TEMPERATURE','SNOW_ON_GROUND']);
+  assert.equal(output.days.length,42);assert.equal(output.days.at(-1)[0],'2020-03-15');
+  assert.deepEqual(output.counts,[{hit:1,valid:2},{hit:1,valid:2},{hit:2,valid:2},{hit:1,valid:1}]);
+});

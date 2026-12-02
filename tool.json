@@ -1,7 +1,7 @@
 {
   "id": "weatherarchive",
   "title": "Weather Archive",
-  "description": "Compare rainfall, snowfall, snow depth, gusts, humidity and temperature at Canadian weather stations on matching dates. Explore source flags and download a CSV.",
+  "description": "Compare Canadian station weather or see Shubenacadie Sam’s 25 predictions beside the next 42 days of temperature and snow observations.",
   "category": "places",
   "tags": [
     "eccc",
@@ -33,6 +33,28 @@
   "access": "browser",
   "data_info": {
     "mode": "live",
-    "detail": "ECCC supplies archived daily weather and available temperature normals. The explorer reads the selected stations live. Four historical comparisons publish daily tables with their ECCC sources."
-  }
+    "detail": "ECCC supplies live station queries and historical comparisons. Nova Scotia’s 1999–2023 groundhog predictions are paired with 42 archived days each."
+  },
+  "use_cases": [
+    {
+      "path": "comparisons/whitehorse-yellowknife-snow-depth/",
+      "title": "Snow depth in Whitehorse and Yellowknife"
+    },
+    {
+      "path": "comparisons/regina-winnipeg-wind-gusts/",
+      "title": "Wind gusts in Regina and Winnipeg"
+    },
+    {
+      "path": "comparisons/halifax-st-johns-rainfall/",
+      "title": "Rainfall in Halifax and St. John’s"
+    },
+    {
+      "path": "comparisons/toronto-montreal-snowfall/",
+      "title": "Snowfall in Toronto and Montréal"
+    },
+    {
+      "path": "groundhog/",
+      "title": "Shubenacadie Sam’s predictions and six weeks of observed weather"
+    }
+  ]
 }
