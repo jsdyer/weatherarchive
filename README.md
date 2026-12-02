@@ -19,6 +19,8 @@ Daily downloads follow the ECCC continuation links. A failed daily download is l
 
 The measurement selector compares matching ECCC local archive dates. The shared URL records the metric and both station IDs. Only numeric readings without a flag or flagged E (estimated) enter the chart and arithmetic. Trace, missing and other flags remain distinct in the tables and CSV. The comparison shows both stations’ coverage and uses shared numeric dates for every reported statistic. Snow depth uses an average, snowfall and rainfall use measured totals, and gust speed uses a maximum. Normals continue to apply only to monthly mean temperatures.
 
+The opening chart compares two stations in four saved periods across eight provinces and territories. Choose a pair, then select a day to inspect both readings and their source flags. The station table and original ECCC queries are available for each pair. An “Explore other measurements” link opens that pair and period in the live comparison. Halifax rainfall also links to the separate 25-winter Halifax Stanfield study.
+
 Published station comparisons use historical values from the GeoMet climate-daily collection. The checked-in `data/station-examples.json` retains station IDs, metric, local dates, original numbers and source flags. Each page links its exact ECCC queries. Run `node scripts/build-examples.mjs` after editing the snapshot, and `node scripts/build-examples.mjs --check` to check the pages and sitemap. The main site and four historical comparisons work with the same static host. The interactive tool makes fresh requests on each station/date query.
 
 

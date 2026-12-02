@@ -3,56 +3,73 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canadian Historical Weather Station Comparison · Weather Archive</title>
-<meta name="description" content="Explore 25 Halifax winters in a daily weather grid. Compare rainfall, snowfall, snow depth, wind gusts and temperatures at Canadian stations using ECCC observations.">
-<link rel="stylesheet" href="./weather-loom/style.css">
+<meta name="description" content="Compare daily rain, snowfall, snow depth and gusts at pairs of Canadian stations. Explore four historical periods or look up other dates in the ECCC archive.">
 <link rel="stylesheet" href="./style.css">
-<script type="module" src="./app.mjs?v=homepage-loom"></script>
-<script type="module" src="./weather-loom/app.mjs"></script>
+<script type="module" src="./app.mjs?v=station-pairs"></script>
+
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/weatherarchive/">
 </head>
 <body>
 <header class="top"><div><a href="https://coolcode.ca/">CoolCode</a><a href="https://eccc-msc.github.io/open-data/msc-data/climate_obs/readme_climateobs-geomet_en/">ECCC data guide ↗</a></div></header>
 <main>
-<section class="intro archive-intro"><div><h1>Weather Archive</h1><p>Daily weather from Canadian stations.</p></div><a class="station-jump" href="#station-comparison">Compare Canadian stations ↓</a></section>
-<details id="weather" class="archive-loom" open>
-  <summary><h2>25 winters at Halifax Stanfield</h2></summary>
-  <p class="loom-caption">Each row is a winter from 1999 to 2023. Select a day in the six weeks starting February 3.</p>
-  <!-- Shared observation grid -->
-  <p id="wl-load" role="status" hidden></p>
-  <div class="wl-controls" hidden role="group" aria-label="Weather measure">
-    <button type="button" data-wl-metric="1" aria-pressed="true">Daily mean</button>
-    <button type="button" data-wl-metric="0" aria-pressed="false">Daily high</button>
-    <button type="button" data-wl-metric="2" aria-pressed="false">Daily low</button>
-    <button type="button" data-wl-metric="3" aria-pressed="false">Snow depth</button>
-  </div>
-  <div class="wl-field" hidden>
-    <div class="wl-plot">
-      <div class="wl-plot-heading"><h2>Six-week weave</h2><span>1999 – 2023</span></div>
-      <canvas class="wl-canvas" width="840" height="386" tabindex="0" role="group" aria-label="Interactive Halifax Stanfield observation weave, 25 winters by 42 days" aria-describedby="wl-help">The observation weave spans 25 winters and 42 days. The controls and selected reading follow the chart.</canvas>
-      <div class="wl-legend"><div class="wl-legend-title"><span data-wl="legend-name">Daily mean · °C</span><span class="wl-pattern"><i></i> Missing</span><span class="wl-pattern" data-wl="other-key" hidden><i></i> Flagged</span><span class="wl-pattern" data-wl="trace-key" hidden><i></i> Trace</span></div><div data-wl="scale" class="wl-scale"></div></div>
-      <p class="wl-help" id="wl-help">Select a cell, or focus the weave and use ← → for days and ↑ ↓ for years.</p>
-    </div>
-    <aside class="wl-detail" aria-labelledby="wl-details">
-      <div class="wl-panel-tag"><span class="wl-light"></span><h2 id="wl-details">Selected reading</h2></div>
-      <div class="wl-reading"><span data-wl="reading"></span><small data-wl="unit">°C</small></div>
-      <p class="wl-metric-name" data-wl="metric-name">Daily mean temperature</p>
-      <p class="wl-date" data-wl="date"></p>
-      <div class="wl-position"><label>Winter<select data-wl="year" aria-label="Choose winter"></select></label><label>Day of 42<select data-wl="day" aria-label="Choose day of 42"></select></label></div>
-      <dl class="wl-facts">
-        <div><dt>Source flag</dt><dd data-wl="quality"></dd></div>
-        <div><dt>Sam’s prediction</dt><dd data-wl="prediction"></dd></div>
-        <div><dt>Station ID</dt><dd data-wl="station"></dd></div>
-      </dl>
-      <a class="wl-record" data-wl="record" href="/weatherarchive/groundhog/">Open this year’s record</a>
-    </aside>
-  </div>
-  <!-- End observation grid -->
-  <p class="loom-credit"><a data-wl="source" href="https://api.weather.gc.ca/collections/climate-daily">ECCC daily observations</a> · Open this reading in <a data-wl="permalink" href="./weather-loom/">Weather Loom</a> · <a href="./groundhog/">All 25 annual tables and predictions</a></p>
-  <p class="wl-sr" data-wl="announcement" role="status" aria-live="polite" aria-atomic="true"></p>
-</details>
+<section class="intro archive-intro"><div><h1>Weather Archive</h1><p>See what two Canadian weather stations recorded on the same day.</p></div><a class="station-jump" href="#station-comparison">Look up other stations or dates ↓</a><a id="browse-pairs" href="./#archive-pairs" hidden>Browse the saved station pairs</a></section>
+<!-- Saved station comparisons -->
+<section class="panel" id="archive-pairs" aria-labelledby="pair-title">
+<div class="pair-head"><h2 id="pair-title">Compare two stations</h2><label class="pair-choice" hidden>Station pair and measure<select id="pair-choice"><option value="whitehorse-yellowknife-snow-depth">Whitehorse and Yellowknife snow depth</option><option value="regina-winnipeg-wind-gusts">Regina and Winnipeg wind gusts</option><option value="halifax-st-johns-rainfall">Halifax and St. John’s rainfall</option><option value="toronto-montreal-snowfall">Toronto and Montréal snowfall</option></select></label></div>
+<figure class="station-case" data-pair="whitehorse-yellowknife-snow-depth">
+<h3>Snow on the ground · February 2007</h3>
+<p class="month">23 of 28 dates have numeric readings at both stations.</p>
+<div class="pair-legend"><span>Whitehorse (YT)</span><span>Yellowknife (NT)</span></div>
+<div class="pair-graph"><div class="scale" aria-hidden="true"><span>47 cm</span><span>0</span></div>
+<svg viewBox="0 0 408 112" preserveAspectRatio="none" role="img" aria-label="Two sets of daily snow on the ground readings in cm. Exact readings are in the linked daily table.">
+<path class="pair-grid" d="M0,.5h408M0,56h408M0,111.5h408"/><path fill="var(--accent)" d="M1.75,66.72h5.25v45.28h-5.25ZM16.32,66.72h5.25v45.28h-5.25ZM30.89,64.34h5.25v47.66h-5.25ZM45.46,52.43h5.25v59.57h-5.25ZM132.89,40.51h5.25v71.49h-5.25ZM147.46,42.89h5.25v69.11h-5.25ZM162.03,42.89h5.25v69.11h-5.25ZM176.61,42.89h5.25v69.11h-5.25ZM191.18,42.89h5.25v69.11h-5.25ZM205.75,40.51h5.25v71.49h-5.25ZM220.32,21.45h5.25v90.55h-5.25ZM234.89,28.60h5.25v83.40h-5.25ZM249.46,28.60h5.25v83.40h-5.25ZM264.03,19.06h5.25v92.94h-5.25ZM278.61,21.45h5.25v90.55h-5.25ZM293.18,21.45h5.25v90.55h-5.25ZM307.75,26.21h5.25v85.79h-5.25ZM322.32,21.45h5.25v90.55h-5.25ZM336.89,21.45h5.25v90.55h-5.25ZM351.46,21.45h5.25v90.55h-5.25ZM366.03,21.45h5.25v90.55h-5.25ZM380.61,26.21h5.25v85.79h-5.25ZM395.18,26.21h5.25v85.79h-5.25Z"/><path fill="var(--other)" d="M7.43,2.38h5.25v109.62h-5.25ZM22.00,4.77h5.25v107.23h-5.25ZM36.57,2.38h5.25v109.62h-5.25ZM51.15,2.38h5.25v109.62h-5.25ZM65.72,7.15h5.25v104.85h-5.25ZM80.29,7.15h5.25v104.85h-5.25ZM94.86,7.15h5.25v104.85h-5.25ZM109.43,7.15h5.25v104.85h-5.25ZM124.00,7.15h5.25v104.85h-5.25ZM138.57,11.91h5.25v100.09h-5.25ZM153.15,11.91h5.25v100.09h-5.25ZM167.72,11.91h5.25v100.09h-5.25ZM182.29,11.91h5.25v100.09h-5.25ZM196.86,11.91h5.25v100.09h-5.25ZM211.43,7.15h5.25v104.85h-5.25ZM226.00,7.15h5.25v104.85h-5.25ZM240.57,9.53h5.25v102.47h-5.25ZM255.15,11.91h5.25v100.09h-5.25ZM269.72,16.68h5.25v95.32h-5.25ZM284.29,9.53h5.25v102.47h-5.25ZM298.86,4.77h5.25v107.23h-5.25ZM313.43,11.91h5.25v100.09h-5.25ZM328.00,11.91h5.25v100.09h-5.25ZM342.57,7.15h5.25v104.85h-5.25ZM357.15,7.15h5.25v104.85h-5.25ZM371.72,7.15h5.25v104.85h-5.25ZM386.29,0.00h5.25v112.00h-5.25ZM400.86,0.00h5.25v112.00h-5.25Z"/><line class="pair-marker" x1="7.285714285714286" x2="7.285714285714286" y1="0" y2="112"/></svg></div>
+<p class="pair-dates"><span>Feb 1, 2007</span><span>Feb 28, 2007</span></p>
+<div class="pair-tool" hidden><label>Inspect day<input type="range" class="pair-range" min="0" max="27" value="0"></label></div>
+<p class="pair-readout" aria-live="polite"><strong>Feb 1, 2007</strong> · Whitehorse 19 cm · Yellowknife 46 cm</p>
+<figcaption class="pair-links"><a href="./comparisons/whitehorse-yellowknife-snow-depth/">Daily table and ECCC sources</a><a href="./?a=2101300&amp;b=2204100&amp;from=2007-02-01&amp;through=2007-02-28&amp;metric=SNOW_ON_GROUND">Explore other measurements for these stations</a></figcaption>
+<script type="application/json" class="pair-days">[["2007-02-01","19 cm","46 cm"],["2007-02-02","19 cm","45 cm"],["2007-02-03","20 cm","46 cm"],["2007-02-04","25 cm","46 cm"],["2007-02-05","missing [M]","44 cm"],["2007-02-06","missing [M]","44 cm"],["2007-02-07","missing [M]","44 cm"],["2007-02-08","missing [M]","44 cm"],["2007-02-09","missing [M]","44 cm"],["2007-02-10","30 cm","42 cm"],["2007-02-11","29 cm","42 cm"],["2007-02-12","29 cm","42 cm"],["2007-02-13","29 cm","42 cm"],["2007-02-14","29 cm","42 cm"],["2007-02-15","30 cm","44 cm"],["2007-02-16","38 cm","44 cm"],["2007-02-17","35 cm","43 cm"],["2007-02-18","35 cm","42 cm"],["2007-02-19","39 cm","40 cm"],["2007-02-20","38 cm","43 cm"],["2007-02-21","38 cm","45 cm"],["2007-02-22","36 cm","42 cm"],["2007-02-23","38 cm","42 cm"],["2007-02-24","38 cm","44 cm"],["2007-02-25","38 cm","44 cm"],["2007-02-26","38 cm","44 cm"],["2007-02-27","36 cm","47 cm"],["2007-02-28","36 cm","47 cm"]]</script></figure>
+<figure class="station-case" data-pair="regina-winnipeg-wind-gusts" hidden>
+<h3>Maximum wind gust · July 2024</h3>
+<p class="month">13 of 31 dates have numeric readings at both stations.</p>
+<div class="pair-legend"><span>Regina (SK)</span><span>Winnipeg (MB)</span></div>
+<div class="pair-graph"><div class="scale" aria-hidden="true"><span>66 km/h</span><span>0</span></div>
+<svg viewBox="0 0 408 112" preserveAspectRatio="none" role="img" aria-label="Two sets of daily maximum wind gust readings in km/h. Exact readings are in the linked daily table.">
+<path class="pair-grid" d="M0,.5h408M0,56h408M0,111.5h408"/><path fill="var(--accent)" d="M1.58,44.12h4.74v67.88h-4.74ZM14.74,25.45h4.74v86.55h-4.74ZM27.90,50.91h4.74v61.09h-4.74ZM41.06,56.00h4.74v56.00h-4.74ZM54.22,50.91h4.74v61.09h-4.74ZM67.39,59.39h4.74v52.61h-4.74ZM80.55,40.73h4.74v71.27h-4.74ZM120.03,49.21h4.74v62.79h-4.74ZM133.19,49.21h4.74v62.79h-4.74ZM146.35,10.18h4.74v101.82h-4.74ZM212.16,54.30h4.74v57.70h-4.74ZM277.97,59.39h4.74v52.61h-4.74ZM291.13,30.55h4.74v81.45h-4.74ZM304.29,39.03h4.74v72.97h-4.74ZM317.45,37.33h4.74v74.67h-4.74ZM330.61,27.15h4.74v84.85h-4.74ZM343.77,16.97h4.74v95.03h-4.74ZM356.93,52.61h4.74v59.39h-4.74ZM383.26,52.61h4.74v59.39h-4.74Z"/><path fill="var(--other)" d="M6.71,10.18h4.74v101.82h-4.74ZM19.87,35.64h4.74v76.36h-4.74ZM33.03,57.70h4.74v54.30h-4.74ZM46.20,0.00h4.74v112.00h-4.74ZM72.52,52.61h4.74v59.39h-4.74ZM85.68,3.39h4.74v108.61h-4.74ZM112.00,45.82h4.74v66.18h-4.74ZM138.33,25.45h4.74v86.55h-4.74ZM151.49,47.52h4.74v64.48h-4.74ZM164.65,15.27h4.74v96.73h-4.74ZM177.81,3.39h4.74v108.61h-4.74ZM190.97,49.21h4.74v62.79h-4.74ZM204.13,50.91h4.74v61.09h-4.74ZM256.78,33.94h4.74v78.06h-4.74ZM269.94,37.33h4.74v74.67h-4.74ZM309.42,54.30h4.74v57.70h-4.74ZM322.58,13.58h4.74v98.42h-4.74ZM335.74,13.58h4.74v98.42h-4.74ZM348.91,39.03h4.74v72.97h-4.74ZM375.23,47.52h4.74v64.48h-4.74ZM388.39,33.94h4.74v78.06h-4.74ZM401.55,57.70h4.74v54.30h-4.74Z"/><line class="pair-marker" x1="6.580645161290323" x2="6.580645161290323" y1="0" y2="112"/></svg></div>
+<p class="pair-dates"><span>Jul 1, 2024</span><span>Jul 31, 2024</span></p>
+<div class="pair-tool" hidden><label>Inspect day<input type="range" class="pair-range" min="0" max="30" value="0"></label></div>
+<p class="pair-readout" aria-live="polite"><strong>Jul 1, 2024</strong> · Regina 40 km/h · Winnipeg 60 km/h</p>
+<figcaption class="pair-links"><a href="./comparisons/regina-winnipeg-wind-gusts/">Daily table and ECCC sources</a><a href="./?a=4016699&amp;b=502S001&amp;from=2024-07-01&amp;through=2024-07-31&amp;metric=SPEED_MAX_GUST">Explore other measurements for these stations</a></figcaption>
+<script type="application/json" class="pair-days">[["2024-07-01","40 km/h","60 km/h"],["2024-07-02","51 km/h","45 km/h"],["2024-07-03","36 km/h","32 km/h"],["2024-07-04","33 km/h","66 km/h"],["2024-07-05","36 km/h","missing"],["2024-07-06","31 km/h","35 km/h"],["2024-07-07","42 km/h","64 km/h"],["2024-07-08","missing","missing"],["2024-07-09","missing","39 km/h"],["2024-07-10","37 km/h","missing"],["2024-07-11","37 km/h","51 km/h"],["2024-07-12","60 km/h","38 km/h"],["2024-07-13","missing","57 km/h"],["2024-07-14","missing","64 km/h"],["2024-07-15","missing","37 km/h"],["2024-07-16","missing","36 km/h"],["2024-07-17","34 km/h","missing"],["2024-07-18","missing","missing"],["2024-07-19","missing","missing"],["2024-07-20","missing","46 km/h"],["2024-07-21","missing","44 km/h"],["2024-07-22","31 km/h","missing"],["2024-07-23","48 km/h","missing"],["2024-07-24","43 km/h","34 km/h"],["2024-07-25","44 km/h","58 km/h"],["2024-07-26","50 km/h","58 km/h"],["2024-07-27","56 km/h","43 km/h"],["2024-07-28","35 km/h","missing"],["2024-07-29","missing","38 km/h"],["2024-07-30","35 km/h","46 km/h"],["2024-07-31","missing","32 km/h"]]</script></figure>
+<figure class="station-case" data-pair="halifax-st-johns-rainfall" hidden>
+<h3>Rainfall · November 2024</h3>
+<p class="month">20 of 30 dates have numeric readings at both stations.</p>
+<div class="pair-legend"><span>Halifax (NS)</span><span>St. John’s (NL)</span></div>
+<div class="pair-graph"><div class="scale" aria-hidden="true"><span>52.8 mm</span><span>0</span></div>
+<svg viewBox="0 0 408 112" preserveAspectRatio="none" role="img" aria-label="Two sets of daily rainfall readings in mm. Exact readings are in the linked daily table.">
+<path class="pair-grid" d="M0,.5h408M0,56h408M0,111.5h408"/><path fill="var(--accent)" d="M1.63,111.00h4.90v1.00h-4.90ZM28.83,111.00h4.90v1.00h-4.90ZM42.43,111.00h4.90v1.00h-4.90ZM56.03,99.70h4.90v12.30h-4.90ZM69.63,111.00h4.90v1.00h-4.90ZM83.23,111.00h4.90v1.00h-4.90ZM96.83,111.00h4.90v1.00h-4.90ZM110.43,111.00h4.90v1.00h-4.90ZM124.03,111.00h4.90v1.00h-4.90ZM137.63,102.24h4.90v9.76h-4.90ZM151.23,111.00h4.90v1.00h-4.90ZM178.43,111.00h4.90v1.00h-4.90ZM192.03,105.85h4.90v6.15h-4.90ZM205.63,109.24h4.90v2.76h-4.90ZM273.63,111.00h4.90v1.00h-4.90ZM287.23,99.91h4.90v12.09h-4.90ZM300.83,0.00h4.90v112.00h-4.90ZM355.23,110.09h4.90v1.91h-4.90ZM368.83,85.48h4.90v26.52h-4.90ZM382.43,109.03h4.90v2.97h-4.90ZM396.03,111.00h4.90v1.00h-4.90Z"/><path fill="var(--other)" d="M6.94,95.45h4.90v16.55h-4.90ZM20.54,107.76h4.90v4.24h-4.90ZM34.14,111.00h4.90v1.00h-4.90ZM47.74,111.00h4.90v1.00h-4.90ZM61.34,111.00h4.90v1.00h-4.90ZM74.94,82.73h4.90v29.27h-4.90ZM102.14,110.73h4.90v1.27h-4.90ZM115.74,106.48h4.90v5.52h-4.90ZM129.34,111.00h4.90v1.00h-4.90ZM142.94,106.48h4.90v5.52h-4.90ZM156.54,78.91h4.90v33.09h-4.90ZM170.14,28.00h4.90v84.00h-4.90ZM183.74,22.48h4.90v89.52h-4.90ZM197.34,90.79h4.90v21.21h-4.90ZM210.94,110.73h4.90v1.27h-4.90ZM224.54,105.64h4.90v6.36h-4.90ZM238.14,89.94h4.90v22.06h-4.90ZM251.74,100.97h4.90v11.03h-4.90ZM265.34,38.61h4.90v73.39h-4.90ZM278.94,74.24h4.90v37.76h-4.90ZM292.54,51.76h4.90v60.24h-4.90ZM306.14,7.64h4.90v104.36h-4.90ZM319.74,93.76h4.90v18.24h-4.90ZM333.34,108.61h4.90v3.39h-4.90ZM346.94,103.52h4.90v8.48h-4.90ZM360.54,108.18h4.90v3.82h-4.90ZM374.14,110.73h4.90v1.27h-4.90ZM387.74,72.55h4.90v39.45h-4.90ZM401.34,103.94h4.90v8.06h-4.90Z"/><line class="pair-marker" x1="6.8" x2="6.8" y1="0" y2="112"/></svg></div>
+<p class="pair-dates"><span>Nov 1, 2024</span><span>Nov 30, 2024</span></p>
+<div class="pair-tool" hidden><label>Inspect day<input type="range" class="pair-range" min="0" max="29" value="0"></label></div>
+<p class="pair-readout" aria-live="polite"><strong>Nov 1, 2024</strong> · Halifax 0 mm · St. John’s 7.8 mm</p>
+<figcaption class="pair-links"><a href="./comparisons/halifax-st-johns-rainfall/">Daily table and ECCC sources</a><a href="./?a=8202251&amp;b=8403505&amp;from=2024-11-01&amp;through=2024-11-30&amp;metric=TOTAL_RAIN">Explore other measurements for these stations</a><a href="./weather-loom/">Compare 25 winters at Halifax Stanfield</a></figcaption>
+<script type="application/json" class="pair-days">[["2024-11-01","0 mm","7.8 mm"],["2024-11-02","trace","2 mm"],["2024-11-03","0 mm","0 mm"],["2024-11-04","0 mm","0 mm"],["2024-11-05","5.8 mm","0.4 mm"],["2024-11-06","0 mm","13.8 mm"],["2024-11-07","0 mm","trace"],["2024-11-08","0 mm","0.6 mm"],["2024-11-09","0 mm","2.6 mm"],["2024-11-10","0 mm","0 mm"],["2024-11-11","4.6 mm","2.6 mm"],["2024-11-12","0 mm","15.6 mm"],["2024-11-13","trace","39.6 mm"],["2024-11-14","0 mm","42.2 mm"],["2024-11-15","2.9 mm","10 mm"],["2024-11-16","1.3 mm","0.6 mm"],["2024-11-17","trace","3 mm"],["2024-11-18","trace","10.4 mm"],["2024-11-19","trace","5.2 mm"],["2024-11-20","trace","34.6 mm"],["2024-11-21","0.3 mm","17.8 mm"],["2024-11-22","5.7 mm","28.4 mm"],["2024-11-23","52.8 mm","49.2 mm"],["2024-11-24","missing [M]","8.6 mm"],["2024-11-25","trace","1.6 mm"],["2024-11-26","trace","4 mm"],["2024-11-27","0.9 mm","1.8 mm"],["2024-11-28","12.5 mm","0.6 mm"],["2024-11-29","1.4 mm","18.6 mm"],["2024-11-30","0.3 mm","3.8 mm"]]</script></figure>
+<figure class="station-case" data-pair="toronto-montreal-snowfall" hidden>
+<h3>Snowfall · February 2007</h3>
+<p class="month">14 of 28 dates have numeric readings at both stations.</p>
+<div class="pair-legend"><span>Toronto (ON)</span><span>Montréal (QC)</span></div>
+<div class="pair-graph"><div class="scale" aria-hidden="true"><span>13.8 cm</span><span>0</span></div>
+<svg viewBox="0 0 408 112" preserveAspectRatio="none" role="img" aria-label="Two sets of daily snowfall readings in cm. Exact readings are in the linked daily table.">
+<path class="pair-grid" d="M0,.5h408M0,56h408M0,111.5h408"/><path fill="var(--accent)" d="M1.75,110.38h5.25v1.62h-5.25ZM30.89,108.75h5.25v3.25h-5.25ZM60.03,90.90h5.25v21.10h-5.25ZM74.61,111.00h5.25v1.00h-5.25ZM103.75,110.38h5.25v1.62h-5.25ZM176.61,82.78h5.25v29.22h-5.25ZM191.18,58.43h5.25v53.57h-5.25ZM220.32,110.38h5.25v1.62h-5.25ZM278.61,111.00h5.25v1.00h-5.25ZM293.18,111.00h5.25v1.00h-5.25ZM307.75,82.78h5.25v29.22h-5.25ZM336.89,111.00h5.25v1.00h-5.25ZM351.46,81.16h5.25v30.84h-5.25ZM366.03,63.30h5.25v48.70h-5.25ZM395.18,111.00h5.25v1.00h-5.25Z"/><path fill="var(--other)" d="M7.43,97.39h5.25v14.61h-5.25ZM22.00,90.90h5.25v21.10h-5.25ZM51.15,103.88h5.25v8.12h-5.25ZM65.72,111.00h5.25v1.00h-5.25ZM80.29,111.00h5.25v1.00h-5.25ZM109.43,97.39h5.25v14.61h-5.25ZM124.00,111.00h5.25v1.00h-5.25ZM138.57,107.13h5.25v4.87h-5.25ZM167.72,111.00h5.25v1.00h-5.25ZM182.29,111.00h5.25v1.00h-5.25ZM196.86,0.00h5.25v112.00h-5.25ZM211.43,107.13h5.25v4.87h-5.25ZM226.00,110.38h5.25v1.62h-5.25ZM240.57,100.64h5.25v11.36h-5.25ZM255.15,90.90h5.25v21.10h-5.25ZM284.29,95.77h5.25v16.23h-5.25ZM298.86,110.38h5.25v1.62h-5.25ZM313.43,108.75h5.25v3.25h-5.25ZM328.00,110.38h5.25v1.62h-5.25ZM342.57,105.51h5.25v6.49h-5.25ZM357.15,111.00h5.25v1.00h-5.25ZM371.72,111.00h5.25v1.00h-5.25ZM386.29,111.00h5.25v1.00h-5.25ZM400.86,111.00h5.25v1.00h-5.25Z"/><line class="pair-marker" x1="7.285714285714286" x2="7.285714285714286" y1="0" y2="112"/></svg></div>
+<p class="pair-dates"><span>Feb 1, 2007</span><span>Feb 28, 2007</span></p>
+<div class="pair-tool" hidden><label>Inspect day<input type="range" class="pair-range" min="0" max="27" value="0"></label></div>
+<p class="pair-readout" aria-live="polite"><strong>Feb 1, 2007</strong> · Toronto 0.2 cm · Montréal 1.8 cm</p>
+<figcaption class="pair-links"><a href="./comparisons/toronto-montreal-snowfall/">Daily table and ECCC sources</a><a href="./?a=6158733&amp;b=7025250&amp;from=2007-02-01&amp;through=2007-02-28&amp;metric=TOTAL_SNOW">Explore other measurements for these stations</a></figcaption>
+<script type="application/json" class="pair-days">[["2007-02-01","0.2 cm","1.8 cm"],["2007-02-02","trace","2.6 cm"],["2007-02-03","0.4 cm","trace"],["2007-02-04","trace","1 cm"],["2007-02-05","2.6 cm","0 cm"],["2007-02-06","0 cm","0 cm"],["2007-02-07","trace","trace"],["2007-02-08","0.2 cm","1.8 cm"],["2007-02-09","trace","0 cm"],["2007-02-10","trace","0.6 cm"],["2007-02-11","trace","trace"],["2007-02-12","trace","0 cm"],["2007-02-13","3.6 cm","0 cm"],["2007-02-14","6.6 cm","13.8 cm"],["2007-02-15","trace","0.6 cm"],["2007-02-16","0.2 cm","0.2 cm"],["2007-02-17","trace","1.4 cm"],["2007-02-18","trace","2.6 cm"],["2007-02-19","trace","trace"],["2007-02-20","0 cm","2 cm"],["2007-02-21","0 cm","0.2 cm"],["2007-02-22","3.6 cm","0.4 cm"],["2007-02-23","trace","0.2 cm"],["2007-02-24","0 cm","0.8 cm"],["2007-02-25","3.8 cm","0 cm"],["2007-02-26","6 cm","0 cm"],["2007-02-27","trace","0 cm"],["2007-02-28","0 cm","0 cm"]]</script></figure>
+<p class="pair-note">ECCC station observations saved 2026-12-02. Each bar is one local archive day. Gaps mark traces, missing or flagged readings excluded from the chart.</p>
+<noscript><p class="pair-links"><a href="./comparisons/whitehorse-yellowknife-snow-depth/">Whitehorse and Yellowknife snow depth</a> · <a href="./comparisons/regina-winnipeg-wind-gusts/">Regina and Winnipeg wind gusts</a> · <a href="./comparisons/halifax-st-johns-rainfall/">Halifax and St. John’s rainfall</a> · <a href="./comparisons/toronto-montreal-snowfall/">Toronto and Montréal snowfall</a></p></noscript></section>
+<!-- End station comparisons -->
 <section class="panel" id="station-comparison" aria-labelledby="search-title">
-<h2 id="search-title">Compare observations</h2>
+<h2 id="search-title">Look up another station or date range</h2>
 <form id="compare">
 <div class="fields">
 <label>Station A climate ID <input id="station-a" value="1104570" maxlength="7" pattern="[A-Za-z0-9]{7}" required></label>
@@ -73,7 +90,7 @@
 <p role="status" id="finder-status" class="quiet"></p><ul id="stations"></ul>
 </details>
 </section>
-<p id="status" role="status">Choose a date range and compare.</p>
+<p id="status" role="status"></p>
 <section id="results" hidden aria-labelledby="results-title">
 <div class="section-head"><h2 id="results-title">Station results</h2><button id="csv" class="secondary">Download observations CSV</button></div>
 <section class="panel trend" aria-labelledby="trend-title">
@@ -87,11 +104,8 @@
 <div id="summaries" class="summaries"></div>
 <div class="panel"><h3>Daily observations</h3><label>Table month <select id="daily-month"></select></label><div class="overflow" tabindex="0" aria-label="Daily observations table"><table id="observations"></table></div><p class="quiet">Square brackets show the ECCC flag. The CSV preserves the original numeric fields and flags, including T for trace and M for missing.</p></div>
 </section>
-<section class="panel examples"><h2>Station comparisons from the archive</h2>
-<ul><li><a href="./comparisons/whitehorse-yellowknife-snow-depth/">Whitehorse and Yellowknife snow depth</a> · February 2007</li>
-<li><a href="./comparisons/regina-winnipeg-wind-gusts/">Regina and Winnipeg wind gusts</a> · July 2024</li>
-<li><a href="./comparisons/halifax-st-johns-rainfall/">Halifax and St. John’s rainfall</a> · November 2024</li>
-<li><a href="./comparisons/toronto-montreal-snowfall/">Toronto and Montréal snowfall</a> · February 2007</li></ul></section>
+<aside class="panel winter-study" id="weather"><h2>Halifax Stanfield after Groundhog Day</h2><p>Explore the six weeks after February 2 for each winter from 1999 to 2023. The grid shows Halifax Stanfield observations alongside Shubenacadie Sam’s prediction for that year.</p>
+<div class="study-links"><a href="./weather-loom/">Explore the 25-winter Halifax grid</a><a href="./groundhog/">See the annual predictions and station records</a></div></aside>
 <aside class="panel"><h2>Forecasts for the same airports</h2><p><a href="https://coolcode.ca/forecastreceipt/">Forecast Receipt</a> compares saved three-hourly temperature forecasts with ECCC readings at Langley Regional and Halifax Stanfield.</p></aside>
 </main>
 <footer>Data from Environment and Climate Change Canada via MSC GeoMet · <a href="https://eccc-msc.github.io/open-data/licence/readme_en/">ECCC Data Services End-use Licence</a> · Site calculations and charts are derived from the source observations. <a href="https://coolcode.ca/report/?tool=weatherarchive" referrerpolicy="no-referrer">Report an issue</a></footer>

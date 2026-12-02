@@ -53,38 +53,47 @@ def check_loom(browser, base="https://coolcode.ca/weatherarchive/"):
 
     for width in [1180, 360]:
         page = browser.new_page(viewport={"width":width,"height":800})
-        # A homepage observation is already saved even when live ECCC searches fail.
-        page.route("https://api.weather.gc.ca/**", lambda route: route.abort())
+        requests = []
+        page.on("request", lambda request: requests.append(request.url))
         assert page.goto(base).ok
-        grid = page.get_by_role("group",name="Interactive Halifax Stanfield observation weave, 25 winters by 42 days")
-        expect(page.locator('[data-wl="reading"]')).to_have_text("−20.8")
-        bounds = grid.bounding_box()
-        assert bounds["y"] < 400 and bounds["y"] + min(bounds["height"],220) <= 800
+        case = page.locator(".station-case:visible")
+        expect(case.locator(".pair-readout")).to_contain_text("Whitehorse 19 cm")
+        expect(case.locator(".pair-readout")).to_contain_text("Yellowknife 46 cm")
+        bounds = case.locator("svg").bounding_box()
+        assert bounds["y"] + bounds["height"] <= 800
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        assert not urlsplit(page.url).query
-        page.get_by_role("button",name="Snow depth").click()
-        page.select_option('[data-wl="year"]',label="1999")
-        page.select_option('[data-wl="day"]',label="15")
-        expect(page.locator('[data-wl="reading"]')).to_have_text("Trace")
-        expect(page.locator(".wl-plot-heading")).to_contain_text("February 17, 1999")
-        expect(page.locator('[data-wl="record"]')).to_have_attribute("href",urljoin(base,"groundhog/1999/"))
-        permalink = page.get_by_role("link",name="Weather Loom",exact=True)
-        assert permalink.get_attribute("href") == url+"?date=1999-02-17&metric=snow"
-        assert not urlsplit(page.url).query
-        station_query = "?a=2101300&b=2204101&from=2007-02-01&through=2007-02-28&metric=SNOW_ON_GROUND"
-        page.goto(base+station_query)
+        assert not any("api.weather.gc.ca/" in r or "groundhog.json" in r for r in requests)
+        assert page.locator("#pair-choice > option").count() == 4
+        page.select_option("#pair-choice","halifax-st-johns-rainfall")
+        expect(case.locator(".pair-readout")).to_contain_text("St. John’s 7.8 mm")
+        slider = case.locator(".pair-range")
+        slider.press("ArrowRight")
+        expect(case.locator(".pair-readout")).to_contain_text("trace")
+        assert "example=halifax-st-johns-rainfall" in page.url
+        assert case.get_by_role("link",name="Compare 25 winters at Halifax Stanfield").get_attribute("href") == "./weather-loom/"
+        page.select_option("#pair-choice","whitehorse-yellowknife-snow-depth")
+        page.reload()
+        slider = case.locator(".pair-range")
+        for _ in range(4):
+            slider.press("ArrowRight")
+        expect(case.locator(".pair-readout")).to_contain_text("Whitehorse missing [M]")
+        page.route("https://api.weather.gc.ca/**",lambda route: route.fulfill(json={"features": [], "links": []}))
+        case.get_by_role("link",name="Explore other measurements for these stations").click()
         expect(page.locator("#station-a")).to_have_value("2101300")
-        assert not page.locator("#weather").evaluate("e=>e.open")
-        page.locator("#weather>summary").click()
-        expect(grid).to_be_visible()
-        page.get_by_role("button",name="Daily low").click()
-        assert urlsplit(page.url).query == station_query[1:]
+        expect(page.locator("#station-b")).to_have_value("2204100")
+        expect(page.locator("#metric")).to_have_value("SNOW_ON_GROUND")
+        expect(page.locator("#archive-pairs")).to_be_hidden()
+        expect(page.locator("#results")).to_be_visible()
+        page.get_by_role("link",name="Browse the saved station pairs").click()
+        expect(page.locator("#archive-pairs")).to_be_visible()
         page.close()
 
     static = browser.new_context(java_script_enabled=False, viewport={"width":360,"height":800})
     page = static.new_page()
     page.goto(base)
-    page.get_by_role("link",name="Weather Loom",exact=True).click()
+    expect(page.locator(".station-case:visible svg")).to_be_visible()
+    assert page.locator("#archive-pairs noscript a").count() == 4
+    page.get_by_role("link",name="Explore the 25-winter Halifax grid").click()
     expect(page.get_by_role("heading",level=1)).to_have_text("Weather Loom")
     page.get_by_role("link",name="2023 observation table").click()
     assert page.locator("tbody tr").count() == 46  # 4 measure summaries and 42 daily rows

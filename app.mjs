@@ -1,3 +1,4 @@
+import './comparisons/pair-picker.mjs';
 import {aggregate,csvFor,comparisonCsv,daysBetween,distance,fields,metrics,compareMetric,observation,number,statisticLabel,reading,resource,stationId,rangeProblem,collectDailyPages} from './model.mjs?v=station-metrics';
 
 const $ = id => document.getElementById(id);
@@ -97,6 +98,11 @@ function renderSummary(result,days,index) {
     : 'ECCC returned no 1981–2010 monthly mean for the selected months at this station.','quiet'));
   const sources = make('p',undefined,'quiet sources');
   sources.append(link('Station record ↗',result.sources.station),link('Daily data ↗',result.sources.daily),link('Monthly baseline ↗',result.sources.normal));
+  if (['8202250','8202251'].includes(result.id)) {
+    const study = make('a','Compare 25 winters at Halifax Stanfield');
+    study.href = './weather-loom/';
+    sources.append(study);
+  }
   tile.append(sources);
   return tile;
 }
@@ -240,7 +246,7 @@ function renderTable() {
   $('observations').replaceChildren(header,body);
 }
 
-async function compare({share = true} = {}) {
+async function compare() {
   const a = $('station-a').value.trim().toUpperCase();
   const b = $('station-b').value.trim().toUpperCase();
   const from = $('start').value;
@@ -258,12 +264,12 @@ async function compare({share = true} = {}) {
   queryController?.abort();
   const controller = new AbortController();
   queryController = controller;
-  if (share) {
-    const url = new URL(location.href);
-    url.search = new URLSearchParams({a,b,from,through,metric:selectedMetric().key});
-    history.replaceState(null,'',url);
-    $('weather').open = false;
-  }
+  const url = new URL(location.href);
+  url.search = new URLSearchParams({a,b,from,through,metric:selectedMetric().key});
+  history.replaceState(null,'',url);
+  $('archive-pairs').hidden = true;
+  $('browse-pairs').hidden = false;
+  document.querySelector('.station-jump').hidden = true;
   $('status').textContent = 'Loading station records, daily readings and climate normals…';
   $('results').hidden = true;
   const progress = new Map();
@@ -366,6 +372,4 @@ const parameters = new URLSearchParams(location.search);
 if (metrics.some(metric => metric.key === parameters.get('metric'))) $('metric').value = parameters.get('metric');
 if (parameters.has('a')) {
   setExample(parameters.get('a'),parameters.get('b')||'',parameters.get('from')||'',parameters.get('through')||'');
-} else {
-  compare({share:false});
 }

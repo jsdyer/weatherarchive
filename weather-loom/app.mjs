@@ -22,8 +22,6 @@ function initialize(dataset) {
   const canvas = panel.querySelector('.wl-canvas');
   const ctx = canvas.getContext('2d');
   const controls = [...panel.querySelectorAll('[data-wl-metric]')];
-  const permalink = get('permalink');
-  const chartHeading = panel.querySelector('.wl-plot-heading');
   const years = dataset.windows.map(win=>({...win,days:summary(win,dataset.fields).days})).sort((a,b)=>a.year-b.year);
   const metrics = [
     ['Daily high temperature', 'Daily high', '°C'], ['Daily mean temperature', 'Daily mean', '°C'],
@@ -165,17 +163,12 @@ function initialize(dataset) {
     get('record').href=new URL('../groundhog/'+win.year+'/',import.meta.url);
     get('source').href=win.source;
     for (const button of controls) button.setAttribute('aria-pressed',String(Number(button.dataset.wlMetric)===metric));
-    const url = permalink ? new URL('./',import.meta.url) : new URL(location.href);
+    const url = new URL(location.href);
     url.searchParams.set('date',row[0]);
     url.searchParams.set('metric',slugs[metric]);
-    if (permalink) {
-      permalink.href = url;
-      chartHeading.querySelector('h2').textContent = date;
-      chartHeading.querySelector('span').textContent = metrics[metric][1]+' · '+(obs.kind==='numeric' ? shown+' '+unit : status);
-    }
     if (announce) {
       get('announcement').textContent=[date,name,obs.kind==='numeric'?shown+' '+unit:shown,status].join('. ');
-      if (!permalink) history.replaceState(null,'',url);
+      history.replaceState(null,'',url);
     }
     requestDraw();
   }
@@ -212,15 +205,4 @@ function initialize(dataset) {
   legend();update(false);
 }
 
-const disclosure = document.querySelector('details.archive-loom');
-if (disclosure && new URLSearchParams(location.search).has('a')) {
-  disclosure.open = false;
-  disclosure.addEventListener('toggle',function openLoom() {
-    if (disclosure.open) {
-      disclosure.removeEventListener('toggle',openLoom);
-      start();
-    }
-  });
-} else {
-  start();
-}
+start();
