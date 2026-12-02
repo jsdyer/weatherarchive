@@ -1,4 +1,4 @@
-import {aggregate,csvFor,daysBetween,distance,fields,reading,resource,stationId,rangeProblem,collectDailyPages} from './model.mjs?v=long-ranges';
+import {aggregate,csvFor,comparisonCsv,daysBetween,distance,fields,metrics,compareMetric,observation,number,statisticLabel,reading,resource,stationId,rangeProblem,collectDailyPages} from './model.mjs?v=station-metrics';
 
 const $ = id => document.getElementById(id);
 const make = (tag,text,cls) => {
@@ -15,6 +15,16 @@ const monthLabel = month => new Intl.DateTimeFormat('en-CA',{month:'short',timeZ
 let queryController;
 let nearbyController;
 let visible = {days:[],results:[]};
+let comparison;
+const selectedMetric = () => metrics.find(metric => metric.key === $('metric').value) || metrics[0];
+$('metric').replaceChildren(...metrics.map(metric => new Option(`${metric.label} (${metric.unit})`,metric.key)));
+
+function saveMetric() {
+  const url = new URL(location.href);
+  url.searchParams.set('metric',selectedMetric().key);
+  history.replaceState(null,'',url);
+}
+
 
 async function fetchItems(url, signal) {
   const response = await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(45000)]),credentials:'omit',referrerPolicy:'no-referrer'});
@@ -59,14 +69,14 @@ function renderSummary(result,days,index) {
   const rows = days.map(day=>result.observed.get(day));
   const sum = (total,value)=>total+value;
   const mean = aggregate(rows,'MEAN_TEMPERATURE',sum,0);
-  const rain = aggregate(rows,'TOTAL_PRECIPITATION',sum,0);
+  const rain = rows.map(row => observation(row,'TOTAL_PRECIPITATION')).filter(sample => sample.value !== null);
   const peak = aggregate(rows,'MAX_TEMPERATURE',Math.max,-Infinity);
   const lowest = aggregate(rows,'MIN_TEMPERATURE',Math.min,Infinity);
   const dl = make('dl');
   for (const [title,value] of [
     ['Mean observed temperature',mean.count ? format(mean.value/mean.count)+' °C ('+mean.count+' days)' : '—'],
     ['Observed high / low',format(peak.value)+' / '+format(lowest.value)+' °C'],
-    ['Observed precipitation',rain.count ? format(rain.value)+' mm ('+rain.count+'/'+days.length+' days)' : '—'],
+    ['Measurable precipitation',rain.length ? format(rain.reduce((total,sample)=>total+sample.value,0))+' mm ('+rain.length+'/'+days.length+' days)' : '—'],
   ]) dl.append(make('dt',title),make('dd',value));
   tile.append(dl);
   const months = [...new Set(days.map(day=>Number(day.slice(5,7))))];
@@ -85,16 +95,60 @@ function renderSummary(result,days,index) {
   return tile;
 }
 
+function renderSelectedMetric() {
+  const {days,results} = visible;
+  const metric = selectedMetric();
+  comparison = compareMetric(days,results,metric);
+  const both = results.length === 2;
+  $('coverage').textContent = results.some(result => result.error) ? 'A daily download failed. Retry to calculate the comparison.' : `${comparison.matched} of ${days.length} dates have numeric readings ${both ? 'at both stations' : 'at this station'}.`;
+  const stats = results.map((result,index) => {
+    const box = make('div');
+    const {numeric,trace,flagged,missing,unavailable} = comparison.coverage[index];
+    const value = comparison.statistic[index];
+    box.append(make('strong',`${index ? 'B' : 'A'} · ${result.name}`),make('span',
+      `${statisticLabel[metric.operation]} on ${both ? 'matched' : 'numeric'} dates: ${value === null ? '—' : number.format(value)+' '+metric.unit}`),
+      make('small',unavailable ? 'Daily download unavailable' : `${numeric} numeric · ${trace} trace · ${missing} missing${flagged ? ' · '+flagged+' other flagged' : ''}`));
+    return box;
+  });
+  $('matched-stats').replaceChildren(...stats);
+  renderPairedTable();
+  updateChart();
+}
+
+function renderPairedTable() {
+  const {results} = visible;
+  const metric = selectedMetric();
+  const columns = ['Date',...results.map((r,i) => `${i ? 'B' : 'A'} · ${r.name} (${metric.unit})`)];
+  if (results.length === 2) columns.push(`A minus B (${metric.differenceUnit || metric.unit})`);
+  const thead = make('thead');
+  const head = make('tr');
+  columns.forEach(label => head.append(Object.assign(make('th',label),{scope:'col'})));
+  thead.append(head);
+  const body = make('tbody');
+  const month = $('pair-month').value;
+  for (const {date,samples,difference} of comparison.rows) {
+    if (!date.startsWith(month)) continue;
+    const row = make('tr');
+    row.append(Object.assign(make('th',date),{scope:'row'}));
+    samples.forEach(sample => row.append(make('td',sample.text)));
+    if (results.length === 2) row.append(make('td',difference === null ? '—' : number.format(difference)));
+    body.append(row);
+  }
+  $('paired').replaceChildren(thead,body);
+}
+
 function updateChart() {
   const chart = $('chart');
-  if ($('results').hidden) return;
+  if ($('results').hidden || !comparison) return;
   const {days,results} = visible;
-  const temperature = results.flatMap(({observed})=>days.map(day=>reading(observed.get(day)?.MEAN_TEMPERATURE))).filter(value=>value !== null);
-  chart.hidden = temperature.length === 0;
-  $('chart-detail').textContent = temperature.length
-    ? results.map((result,index)=>(index?'Orange · ':'Mint · ')+result.name).join('   /   ')+'  —  Gaps indicate missing daily means.'
-    : 'No daily mean temperature is available for this range.';
-  if (!temperature.length) return;
+  const metric = selectedMetric();
+  const values = comparison.rows.flatMap(row => row.samples.map(sample => sample.value)).filter(value=>value !== null);
+  chart.hidden = values.length === 0;
+  chart.setAttribute('aria-label',`${metric.label} in ${metric.unit} by station. Daily values are in the comparison table.`);
+  $('chart-detail').textContent = values.length
+    ? `${metric.label} (${metric.unit}) · `+results.map((result,index)=>(index?'Orange · ':'Mint · ')+result.name).join(' / ')+'. Gaps mark days without numeric readings.'
+    : `No numeric ${metric.label.toLowerCase()} readings for this range.`;
+  if (!values.length) return;
   const width = chart.clientWidth;
   const height = chart.clientHeight;
   if (!width || !height) return;
@@ -105,8 +159,11 @@ function updateChart() {
   if (!ctx) return;
   ctx.scale(ratio,ratio);
   const pad = {left:43,right:14,top:18,bottom:28};
-  const min = Math.floor((Math.min(...temperature)-1)/5)*5;
-  const max = Math.ceil((Math.max(...temperature)+1)/5)*5;
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const padding = (high-low)*0.05 || 1;
+  const min = metric.unit === '°C' ? low-padding : Math.max(0,low-padding);
+  const max = high+padding;
   const x = index => pad.left+(width-pad.left-pad.right)*(days.length===1 ? .5 : index/(days.length-1));
   const y = value => pad.top+(height-pad.top-pad.bottom)*(max-value)/(max-min);
   ctx.font = '12px system-ui';
@@ -126,8 +183,8 @@ function updateChart() {
     ctx.lineWidth = 2;
     ctx.beginPath();
     let previous = false;
-    for (const [i,day] of days.entries()) {
-      const value = reading(result.observed.get(day)?.MEAN_TEMPERATURE);
+    for (const [i,row] of comparison.rows.entries()) {
+      const value = row.samples[index].value;
       if (value === null) { previous=false; continue; }
       if (previous) ctx.lineTo(x(i),y(value)); else ctx.moveTo(x(i),y(value));
       ctx.fillRect(x(i)-1.5,y(value)-1.5,3,3);
@@ -141,7 +198,7 @@ function render(days,results) {
   visible = {days,results};
   $('summaries').replaceChildren(...results.map((result,index)=>renderSummary(result,days,index)));
   const months = [...new Set(days.map(date=>date.slice(0,7)))];
-  $('daily-month').replaceChildren(...months.map(month=>new Option(month,month)));
+  for (const id of ['daily-month','pair-month']) $(id).replaceChildren(...months.map(month=>new Option(month,month)));
   renderTable();
   $('results').hidden = false;
   $('csv').disabled = !results.some(result=>result.observed.size);
@@ -153,7 +210,8 @@ function render(days,results) {
   } else $('status').textContent = measured
     ? measured+' of '+days.length*results.length+' station-days have at least one measurement in the selected fields.'
     : 'No daily measurements were returned. Check station coverage below or choose a different date range.';
-  updateChart();
+  $('paired-csv').disabled = $('csv').disabled;
+  renderSelectedMetric();
 }
 
 function renderTable() {
@@ -168,10 +226,7 @@ function renderTable() {
     for (const result of results) {
       const row = make('tr');
       const data = result.observed.get(day) || {};
-      const values = [day,result.name,...fields.map(([key])=>{
-        const value = reading(data[key]);
-        return format(value)+(value !== null && data[key+'_FLAG']?'*':'');
-      })];
+      const values = [day,result.name,...fields.map(([key])=>result.error ? 'Download failed' : observation(data,key).text)];
       for (const value of values) row.append(make('td',value));
       body.append(row);
     }
@@ -197,7 +252,7 @@ async function compare() {
   queryController?.abort();
   const controller = new AbortController();
   queryController = controller;
-  const parameters = {a,b,from,through};
+  const parameters = {a,b,from,through,metric:selectedMetric().key};
   const current = new URL(location.href);
   current.search = new URLSearchParams(parameters).toString();
   history.replaceState(null,'',current);
@@ -282,17 +337,25 @@ for (const button of document.querySelectorAll('[data-point]')) {
   });
 }
 $('daily-month').addEventListener('change',renderTable);
+$('pair-month').addEventListener('change',renderPairedTable);
+$('metric').addEventListener('change',()=>{saveMetric();renderSelectedMetric();});
 $('full-year').addEventListener('click',()=>setExample('1104570','8202251','2024-01-01','2024-12-31'));
-$('csv').addEventListener('click',()=>{
-  const url = URL.createObjectURL(new Blob([csvFor(visible.days,visible.results)],{type:'text/csv;charset=utf-8'}));
+function downloadCsv(content,filename) {
+  const url = URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
   const download = make('a');
   download.href = url;
-  download.download = 'weather-archive-'+visible.days[0]+'.csv';
+  download.download = filename;
   download.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('csv').addEventListener('click',()=>downloadCsv(csvFor(visible.days,visible.results),'weather-archive-'+visible.days[0]+'.csv'));
+$('paired-csv').addEventListener('click',()=>{
+  const metric = selectedMetric();
+  downloadCsv(comparisonCsv(comparison,visible.results,metric),'weather-'+metric.key.toLowerCase()+'-'+visible.days[0]+'.csv');
 });
 if ('ResizeObserver' in window) new ResizeObserver(updateChart).observe($('chart').parentElement);
 const parameters = new URLSearchParams(location.search);
+if (metrics.some(metric => metric.key === parameters.get('metric'))) $('metric').value = parameters.get('metric');
 if (parameters.has('a')) {
   setExample(parameters.get('a'),parameters.get('b')||'',parameters.get('from')||'',parameters.get('through')||'');
 } else {

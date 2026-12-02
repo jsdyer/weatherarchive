@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Canadian Historical Weather by Station · CoolCode</title>
-<meta name="description" content="Compare Canadian station weather observations and climate normals by date.">
+<title>Canadian Historical Weather Station Comparison · Weather Archive</title>
+<meta name="description" content="Compare rainfall, snowfall, snow depth, wind gusts and temperatures at two Canadian weather stations. See matched dates, ECCC flags and downloadable observations.">
 <link rel="stylesheet" href="./style.css">
-<script type="module" src="./app.mjs?v=long-ranges"></script>
+<script type="module" src="./app.mjs?v=station-metrics"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/weatherarchive/">
 </head>
 <body>
 <header class="top"><div><a href="https://coolcode.ca/">CoolCode</a><a href="https://eccc-msc.github.io/open-data/msc-data/climate_obs/readme_climateobs-geomet_en/">ECCC data guide ↗</a></div></header>
 <main>
-<section class="intro"><h1>Weather Archive</h1><p>Compare recorded weather at two Canadian stations. Pick a trip, a storm, or a stretch you remember, and see what the instruments captured.</p></section>
+<section class="intro"><h1>Weather Archive</h1><p>Pick two Canadian weather stations. Compare rainfall, snowfall, snow depth, wind gusts, minimum relative humidity and temperatures on matching dates. Explore up to 30 years of observations from Environment and Climate Change Canada (ECCC).</p></section>
 <section class="panel" aria-labelledby="search-title">
 <h2 id="search-title">Compare observations</h2>
 <form id="compare">
@@ -28,7 +28,7 @@
 <details id="finder">
 <summary>Find a station by location</summary>
 <form id="nearby">
-<div class="actions locations"><button type="button" class="secondary" data-point="49.1044,-122.6603">Langley</button><button type="button" class="secondary" data-point="44.6488,-63.5752">Halifax</button><button type="button" class="secondary" data-point="49.2827,-123.1207">Vancouver</button></div>
+<div class="actions locations"><button type="button" class="secondary" data-point="49.1044,-122.6603">Langley</button><button type="button" class="secondary" data-point="44.6488,-63.5752">Halifax</button><button type="button" class="secondary" data-point="49.2827,-123.1207">Vancouver</button><button type="button" class="secondary" data-point="48.43,-123.37">Victoria</button><button type="button" class="secondary" data-point="53.55,-113.49">Edmonton</button><button type="button" class="secondary" data-point="50.45,-104.61">Regina</button><button type="button" class="secondary" data-point="49.9,-97.14">Winnipeg</button><button type="button" class="secondary" data-point="43.65,-79.38">Toronto</button><button type="button" class="secondary" data-point="45.5,-73.57">Montréal</button><button type="button" class="secondary" data-point="45.96,-66.64">Fredericton</button><button type="button" class="secondary" data-point="46.24,-63.13">Charlottetown</button><button type="button" class="secondary" data-point="47.56,-52.71">St. John’s</button><button type="button" class="secondary" data-point="60.72,-135.06">Whitehorse</button><button type="button" class="secondary" data-point="62.45,-114.37">Yellowknife</button><button type="button" class="secondary" data-point="63.75,-68.52">Iqaluit</button></div>
 <div class="fields"><label>Latitude <input type="number" step="any" min="-90" max="90" id="lat" value="49.1044" required></label><label>Longitude <input type="number" step="any" min="-180" max="180" id="lon" value="-122.6603" required></label></div>
 <div class="actions"><button type="submit">Find nearby stations</button></div>
 </form>
@@ -38,10 +38,22 @@
 <p id="status" role="status">Choose a date range and compare.</p>
 <section id="results" hidden aria-labelledby="results-title">
 <div class="section-head"><h2 id="results-title">Station results</h2><button id="csv" class="secondary">Download observations CSV</button></div>
-<div id="summaries" class="summaries"></div>
-<section class="panel trend" aria-labelledby="trend-title"><h3 id="trend-title">Daily mean temperature</h3><canvas id="chart" role="img" aria-label="Daily mean temperatures by station. Exact readings and missing days are listed in the table."></canvas><p id="chart-detail" class="quiet"></p></section>
-<div class="panel"><h3>Daily observations</h3><label>Table month <select id="daily-month"></select></label><div class="overflow" tabindex="0" aria-label="Daily observations table"><table id="observations"></table></div><p class="quiet">Values marked with an asterisk have a source flag. Flags and missing values are retained in the CSV.</p></div>
+<section class="panel trend" aria-labelledby="trend-title">
+<div class="section-head"><h3 id="trend-title">Compare a daily measurement</h3><label>Measurement <select id="metric"></select></label></div>
+<p id="coverage" role="status"></p><div class="matched-stats" id="matched-stats"></div>
+<canvas id="chart" role="img" aria-describedby="chart-detail"></canvas><p id="chart-detail" class="quiet"></p>
+<div class="section-head"><label>Comparison month <select id="pair-month"></select></label><button type="button" id="paired-csv" class="secondary">Download daily comparison CSV</button></div>
+<div class="overflow" tabindex="0" aria-label="Selected measurement by station and date"><table id="paired"></table></div>
+<p class="quiet">Dates follow each station’s ECCC local archive date. Trace means an amount below measurement precision. Estimates [E] are included. Trace, missing and other flagged values stay visible and are excluded from numeric comparisons.</p>
 </section>
+<div id="summaries" class="summaries"></div>
+<div class="panel"><h3>Daily observations</h3><label>Table month <select id="daily-month"></select></label><div class="overflow" tabindex="0" aria-label="Daily observations table"><table id="observations"></table></div><p class="quiet">Square brackets show the ECCC flag. The CSV preserves the original numeric fields and flags, including T for trace and M for missing.</p></div>
+</section>
+<section class="panel examples"><h2>Station comparisons from the archive</h2>
+<ul><li><a href="./comparisons/whitehorse-yellowknife-snow-depth/">Whitehorse and Yellowknife snow depth</a> · February 2007</li>
+<li><a href="./comparisons/regina-winnipeg-wind-gusts/">Regina and Winnipeg wind gusts</a> · July 2024</li>
+<li><a href="./comparisons/halifax-st-johns-rainfall/">Halifax and St. John’s rainfall</a> · November 2024</li>
+<li><a href="./comparisons/toronto-montreal-snowfall/">Toronto and Montréal snowfall</a> · February 2007</li></ul></section>
 <aside class="panel"><h2>Forecasts for the same airports</h2><p><a href="https://coolcode.ca/forecastreceipt/">Forecast Receipt</a> compares saved three-hourly temperature forecasts with ECCC readings at Langley Regional and Halifax Stanfield.</p></aside>
 </main>
 <footer>Data from Environment and Climate Change Canada via MSC GeoMet · <a href="https://eccc-msc.github.io/open-data/licence/readme_en/">ECCC Data Services End-use Licence</a> · Site calculations and charts are derived from the source observations. <a href="https://coolcode.ca/report/?tool=weatherarchive" referrerpolicy="no-referrer">Report an issue</a></footer>

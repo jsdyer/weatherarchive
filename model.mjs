@@ -1,10 +1,53 @@
 const dayMs = 86_400_000;
 const climate = new URL('https://api.weather.gc.ca/collections/');
-export const fields = [
-  ['MEAN_TEMPERATURE', 'Mean °C'], ['MIN_TEMPERATURE', 'Min °C'],
-  ['MAX_TEMPERATURE', 'Max °C'], ['TOTAL_PRECIPITATION', 'Precip mm'],
-  ['TOTAL_SNOW', 'Snow cm'], ['SPEED_MAX_GUST', 'Gust km/h'],
+// Source fields and units follow the ECCC climate-daily collection.
+export const metrics = [
+  {key:'MEAN_TEMPERATURE', label:'Mean temperature', unit:'°C', operation:'mean'},
+  {key:'MIN_TEMPERATURE', label:'Minimum temperature', unit:'°C', operation:'min'},
+  {key:'MAX_TEMPERATURE', label:'Maximum temperature', unit:'°C', operation:'max'},
+  {key:'TOTAL_PRECIPITATION', label:'Total precipitation', unit:'mm', operation:'sum'},
+  {key:'TOTAL_RAIN', label:'Rainfall', unit:'mm', operation:'sum'},
+  {key:'TOTAL_SNOW', label:'Snowfall', unit:'cm', operation:'sum'},
+  {key:'SNOW_ON_GROUND', label:'Snow on the ground', unit:'cm', operation:'mean'},
+  {key:'SPEED_MAX_GUST', label:'Maximum wind gust', unit:'km/h', operation:'max'},
+  {key:'MIN_REL_HUMIDITY', label:'Minimum relative humidity', unit:'%', differenceUnit:'percentage points', operation:'min'},
 ];
+export const fields = metrics.map(({key,label,unit}) => [key, `${label} (${unit})`]);
+export const number = new Intl.NumberFormat('en-CA',{maximumFractionDigits:2});
+export function observation(row, key) {
+  const value = reading(row?.[key]);
+  const flag = row?.[key+'_FLAG'] || '';
+  if (flag === 'T') return {kind:'trace',text:'Trace',value:null};
+  if (value === null || flag === 'M') return {kind:'missing',text:flag ? `— [${flag}]` : '—',value:null};
+  const text = number.format(value) + (flag ? ` [${flag}]` : '');
+  return flag && flag !== 'E' ? {kind:'flagged',text,value:null} : {kind:'numeric',text,value};
+}
+
+export function compareMetric(days, results, metric) {
+  const values = results.map(() => []);
+  const coverage = results.map(() => ({numeric:0,trace:0,flagged:0,missing:0,unavailable:0}));
+  const rows = days.map(date => {
+    const samples = results.map(({observed,error}, index) => {
+      const sample = error ? {kind:'unavailable',text:'Download failed',value:null} : observation(observed.get(date), metric.key);
+      coverage[index][sample.kind]++;
+      return sample;
+    });
+    const matched = samples.every(sample => sample.value !== null);
+    if (matched) samples.forEach((sample,index) => values[index].push(sample.value));
+    const difference = matched && samples.length === 2 ? samples[0].value - samples[1].value : null;
+    return {date, samples, difference};
+  });
+  const statistic = values.map(series => {
+    if (!series.length) return null;
+    if (metric.operation === 'min') return Math.min(...series);
+    if (metric.operation === 'max') return Math.max(...series);
+    const sum = series.reduce((a,b) => a+b,0);
+    return metric.operation === 'mean' ? sum/series.length : sum;
+  });
+  return {coverage,rows,matched:values[0]?.length || 0,statistic};
+}
+
+export const statisticLabel = {mean:'Average',sum:'Measured total',max:'Highest',min:'Lowest'};
 
 export const stationId = value => /^[A-Z0-9]{7}$/.test(value);
 export function rangeProblem(from, through) {
@@ -71,14 +114,36 @@ export function aggregate(rows, key, reduce, initial) {
   return {count: values.length, value: values.length ? values.reduce(reduce, initial) : null};
 }
 
-export function csvFor(days, results) {
+function encodeCsv(lines) {
   const escape = value => '"' + String(value ?? '').replaceAll('"', '""') + '"';
-  const lines = [['station_id','station_name','date',...fields.flatMap(([key])=>[key,key+'_FLAG'])]];
+  return lines.map(row => row.map(escape).join(',')).join('\r\n') + '\r\n';
+}
+
+export function csvFor(days, results) {
+  // Keep the original six columns and their flags in order for saved CSV imports.
+  const keys = ['MEAN_TEMPERATURE','MIN_TEMPERATURE','MAX_TEMPERATURE','TOTAL_PRECIPITATION','TOTAL_SNOW','SPEED_MAX_GUST','TOTAL_RAIN','SNOW_ON_GROUND','MIN_REL_HUMIDITY'];
+  const lines = [['station_id','station_name','date',...keys.flatMap(key=>[key,key+'_FLAG'])]];
   for (const result of results) {
     for (const day of days) {
       const record = result.observed.get(day) || {};
-      lines.push([result.id,result.name,day,...fields.flatMap(([key])=>[reading(record[key]),record[key+'_FLAG']])]);
+      lines.push([result.id,result.name,day,...keys.flatMap(key=>[reading(record[key]),record[key+'_FLAG']])]);
     }
   }
-  return lines.map(row => row.map(escape).join(',')).join('\r\n') + '\r\n';
+  return encodeCsv(lines);
+}
+
+export function comparisonCsv(comparison,results,metric) {
+  const columns = ['date'];
+  for (const result of results) columns.push(`${result.id} ${metric.key} (${metric.unit})`,`${result.id} source flag`);
+  if (results.length === 2) columns.push(`A minus B (${metric.differenceUnit || metric.unit})`);
+  const lines = comparison.rows.map(({date,difference}) => {
+    const cells = [date];
+    for (const {observed} of results) {
+      const row = observed.get(date);
+      cells.push(reading(row?.[metric.key]),row?.[metric.key+'_FLAG']);
+    }
+    if (results.length === 2) cells.push(difference === null ? '' : Number(difference.toFixed(6)));
+    return cells;
+  });
+  return encodeCsv([columns,...lines]);
 }

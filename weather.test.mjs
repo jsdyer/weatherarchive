@@ -23,3 +23,51 @@ test('does not misreport an incomplete or failed page as missing weather',async(
   await assert.rejects(collectDailyPages(first,async()=>({features:[],links:[{rel:'next',href:first.href}]})),/repeated/);
   await assert.rejects(collectDailyPages(first,async()=>{throw new Error('HTTP 503')}),/503/);
 });
+
+import {metrics,observation,compareMetric,csvFor,comparisonCsv} from './model.mjs';
+import {readFileSync} from 'node:fs';
+
+const rain = metrics.find(metric => metric.key === 'TOTAL_RAIN');
+test('distinguishes a measured zero, trace, estimate and flagged or missing value', () => {
+  assert.equal(observation({TOTAL_RAIN:0},rain.key).text,'0');
+  for (const value of [0,null]) assert.deepEqual(observation({TOTAL_RAIN:value,TOTAL_RAIN_FLAG:'T'},rain.key),{kind:'trace',text:'Trace',value:null});
+  assert.equal(observation({TOTAL_RAIN:0,TOTAL_RAIN_FLAG:'M'},rain.key).value,null);
+  assert.equal(observation({TOTAL_RAIN:0.2,TOTAL_RAIN_FLAG:'E'},rain.key).value,0.2);
+  assert.equal(observation({TOTAL_RAIN:0.2,TOTAL_RAIN_FLAG:'L'},rain.key).kind,'flagged');
+  assert.equal(observation(undefined,rain.key).kind,'missing');
+});
+
+test('uses the same local dates for both station statistics and the daily difference', () => {
+  const days = daysBetween('2024-02-27','2024-03-01');
+  const results = [
+    {id:'A', name:'Station A',observed:new Map([[days[0],{TOTAL_RAIN:7}], [days[1],{TOTAL_RAIN:3}],[days[2],{TOTAL_RAIN:0,TOTAL_RAIN_FLAG:'T'}]])},
+    {id:'B', name:'Station B',observed:new Map([[days[3],{TOTAL_RAIN:9}], [days[2],{TOTAL_RAIN:6}], [days[1],{TOTAL_RAIN:1,TOTAL_RAIN_FLAG:'E'}]])},
+  ];
+  const pair = compareMetric(days,results,rain);
+  assert.deepEqual(pair.statistic,[3,1]);assert.equal(pair.matched,1);
+  assert.deepEqual(pair.rows.map(row=>row.difference),[null,2,null,null]);
+  assert.deepEqual(pair.coverage[0],{numeric:2,trace:1,flagged:0,missing:1,unavailable:0});
+  assert.equal(compareMetric(days,[results[0]],rain).statistic[0],10);
+  assert.deepEqual(compareMetric(days,results,metrics[0]).statistic,[null,null]);
+  const failed = compareMetric(days,[results[0],{...results[1],error:'HTTP 503'}],rain);
+  assert.equal(failed.coverage[1].unavailable,days.length);
+  assert.equal(failed.coverage[1].missing,0);
+  const pairedCsv = comparisonCsv(pair,results,rain);
+  assert.match(pairedCsv,/"2024-02-29","0","T","6","",""/);
+  assert.match(pairedCsv,/"2024-02-28","3","","1","E","2"/);
+  const csv = csvFor(days,results);
+  assert.match(csv,/"TOTAL_RAIN","TOTAL_RAIN_FLAG"/);assert.match(csv,/"0","T"/);
+});
+
+test('ECCC historical examples reproduce matched days, depth averages, gust maxima and measured totals', () => {
+  const {examples} = JSON.parse(readFileSync(new URL('./data/station-examples.json',import.meta.url),'utf8'));
+  const expected = {'SNOW_ON_GROUND':[23,32.26,43.65],'SPEED_MAX_GUST':[13,60,66],'TOTAL_RAIN':[20,88.5,216.4],'TOTAL_SNOW':[14,26.8,21]};
+  for (const e of examples) {
+    const metric = metrics.find(m=>m.key===e.metric);
+    const results = e.stations.map(s=>({observed:new Map(s.days.map(([date,value,flag])=>[date,{[metric.key]:value,[metric.key+'_FLAG']:flag}]))}));
+    const model = compareMetric(daysBetween(e.start,e.end),results,metric);
+    assert.deepEqual([model.matched,...model.statistic.map(n=>+n.toFixed(2))],expected[e.metric]);
+    const html=readFileSync(new URL(`./comparisons/${e.slug}/index.html`,import.meta.url),'utf8');
+    assert.ok(html.includes(`metric=${e.metric}`));assert.ok(html.includes('rel="canonical"'));
+  }
+});

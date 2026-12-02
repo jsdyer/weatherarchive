@@ -1,6 +1,7 @@
 """Check the published interface against live ECCC daily data and controlled failure responses."""
 import csv
 import io
+import os
 from collections import Counter
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
@@ -14,7 +15,7 @@ DAILY = "https://api.weather.gc.ca/collections/climate-daily/items*"
 
 
 def check(browser):
-    page = browser.new_page()
+    page = browser.new_page(ignore_https_errors=bool(os.environ.get('COOLCODE_TEST_PROXY')),viewport={'width':390,'height':844})
     page.set_default_timeout(10000)
     errors, response_pages = [], {station: [] for station in STATIONS}
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -68,6 +69,21 @@ def check(browser):
                 assert value == (orig or ""), (key, value, orig)
     print(status, "Two live pages per station. January, leap February and December tables and all CSV values and flags verified.", flush=True)
 
+    page.locator("#metric").select_option("SPEED_MAX_GUST")
+    expect(page.locator("#chart")).to_have_attribute("aria-label", "Maximum wind gust in km/h by station. Daily values are in the comparison table.")
+    shared = 0
+    for (_, date), row_a in source.items():
+        if row_a["CLIMATE_IDENTIFIER"] != STATIONS[0]:
+            continue
+        rows_on_date = [row_a, source[STATIONS[1],date]]
+        if all(r["SPEED_MAX_GUST"] is not None and r["SPEED_MAX_GUST_FLAG"] in (None,"E") for r in rows_on_date):
+            shared += 1
+    assert page.locator("#coverage").inner_text() == f"{shared} of 731 dates have numeric readings at both stations."
+    assert "metric=SPEED_MAX_GUST" in page.url
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.locator("#paired tbody tr").count() == 31
+    print(shared, "shared gust dates verified against both source series.",flush=True)
+
     # Fulfil only the daily requests for the remaining error-path checks.
     page.remove_listener("response", received)
     page.route(DAILY, lambda route: route.fulfill(json={"features": [], "links": [], "numberMatched": 0}))
@@ -94,6 +110,9 @@ def check(browser):
 
 if __name__ == "__main__":
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(channel="chrome")
+        options = {"executable_path": os.environ["COOLCODE_TEST_CHROMIUM"]} if os.environ.get("COOLCODE_TEST_CHROMIUM") else {"channel":"chrome"}
+        if os.environ.get("COOLCODE_TEST_PROXY"):
+            options["proxy"] = {"server": os.environ["COOLCODE_TEST_PROXY"]}
+        browser = playwright.chromium.launch(**options)
         check(browser)
         browser.close()

@@ -21,12 +21,15 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/configure-pages@v5
-      - name: Check long ranges and daily pagination
-        run: node --test weather.test.mjs
+      - name: Check station comparisons, source flags and daily pagination
+        run: |
+          node --test weather.test.mjs
+          node scripts/build-examples.mjs --check
       - name: Prepare static files
         run: |
           mkdir -p dist
-          cp index.html style.css app.mjs model.mjs dist/
+          cp index.html style.css app.mjs model.mjs sitemap.xml dist/
+          cp -R comparisons dist/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
