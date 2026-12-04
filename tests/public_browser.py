@@ -106,6 +106,29 @@ def check(browser):
     expect(page.locator("#summaries")).to_contain_text("HTTP 503")
     expect(page.locator("#csv")).to_be_disabled()
     print(page.locator("#status").inner_text(), "A successful empty response and a failed second page have distinct states.", flush=True)
+    # Changing a date must retire the previous chart and CSV, even during a request.
+    page.fill("#end", "2025-06-01")
+    expect(page.locator("#results")).to_be_hidden()
+    assert "through=" not in page.url
+    page.unroute(DAILY)
+    page.clock.set_fixed_time("2026-03-15T12:00:00Z")
+
+    def partial_fields(route):
+        query = parse_qs(urlsplit(route.request.url).query)
+        assert query["datetime"] == ["2026-02-01/2026-02-28"]
+        station = query["CLIMATE_IDENTIFIER"][0]
+        route.fulfill(json={"features":[{"properties":{"CLIMATE_IDENTIFIER":station,
+            "LOCAL_DATE":"2026-02-09","TOTAL_PRECIPITATION":0}}],"links":[],"numberMatched":1})
+
+    page.route(DAILY, partial_fields)
+    page.click("#recent")
+    expect(page.locator("#results-title")).to_contain_text("2026-02-01 to 2026-02-28", timeout=65000)
+    page.select_option("#metric","TOTAL_RAIN")
+    expect(page.locator("#coverage")).to_contain_text("0 of 28")
+    page.get_by_role("button", name="Total precipitation · 1 day").click()
+    expect(page.locator("#coverage")).to_contain_text("1 of 28")
+    assert "metric=TOTAL_PRECIPITATION" in page.url
+    expect(page.locator("#alternatives")).to_be_hidden()
     assert not errors, errors
 
 

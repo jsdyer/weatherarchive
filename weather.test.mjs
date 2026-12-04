@@ -81,3 +81,15 @@ test('a leap-year groundhog window excludes February 2 and counts flags per meas
   assert.equal(output.days.length,42);assert.equal(output.days.at(-1)[0],'2020-03-15');
   assert.deepEqual(output.counts,[{hit:1,valid:2},{hit:1,valid:2},{hit:2,valid:2},{hit:1,valid:1}]);
 });
+
+import {previousMonth,alternatives} from './model.mjs';
+test('previous calendar month honors local date, year rollover and leap days',()=>{
+  assert.deepEqual(previousMonth(new Date(2026,0,1)),['2025-12-01','2025-12-31']);
+  assert.deepEqual(previousMonth(new Date(2024,2,31)),['2024-02-01','2024-02-29']);
+});
+test('alternative measurements use shared numeric dates, retain zero and exclude trace and failed downloads',()=>{
+  const a = {observed:new Map([['a',{TOTAL_PRECIPITATION:0,MAX_TEMPERATURE:2,TOTAL_RAIN:1}],['b',{MAX_TEMPERATURE:3,TOTAL_PRECIPITATION:0}]])};
+  const b = {observed:new Map([['a',{TOTAL_PRECIPITATION:1,MAX_TEMPERATURE:3,TOTAL_RAIN:1}],['b',{MAX_TEMPERATURE:0,TOTAL_PRECIPITATION:0,TOTAL_PRECIPITATION_FLAG:'T'}]])};
+  assert.deepEqual(alternatives(['a','b'],[a,b],'TOTAL_RAIN').map(m=>[m.key,m.count]),[['TOTAL_PRECIPITATION',1],['MAX_TEMPERATURE',2]]);
+  assert.deepEqual(alternatives(['a','b'],[a,{...b,error:'Unavailable'}],'TOTAL_RAIN'),[]);
+});

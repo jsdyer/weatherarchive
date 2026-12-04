@@ -1,5 +1,5 @@
 import './comparisons/pair-picker.mjs';
-import {aggregate,csvFor,comparisonCsv,daysBetween,distance,fields,metrics,compareMetric,observation,number,statisticLabel,reading,resource,stationId,rangeProblem,collectDailyPages} from './model.mjs?v=station-metrics';
+import {aggregate,csvFor,comparisonCsv,daysBetween,distance,fields,metrics,compareMetric,observation,number,statisticLabel,reading,resource,stationId,rangeProblem,collectDailyPages,previousMonth,alternatives} from './model.mjs?v=recent-month';
 
 const $ = id => document.getElementById(id);
 const make = (tag,text,cls) => {
@@ -123,6 +123,29 @@ function renderSelectedMetric() {
     return box;
   });
   $('matched-stats').replaceChildren(...stats);
+  const choices = $('alternatives');
+  choices.replaceChildren();
+  const available = comparison.matched ? [] : alternatives(days,results,metric.key);
+  choices.hidden = !available.length;
+  if (available.length) {
+    choices.append(make('p',both ? 'Try a measurement both stations reported on the same dates.' : 'Try a measurement available at this station.','quiet'));
+    if (available.some(item=>item.key==='TOTAL_PRECIPITATION')) {
+      choices.append(make('p','Total precipitation includes rain and the water equivalent of snow.','quiet'));
+    }
+    const actions = make('div',undefined,'actions');
+    for (const item of available) {
+      const button = make('button',item.label+' · '+item.count+(item.count===1?' day':' days'),'secondary');
+      button.type = 'button';
+      button.addEventListener('click',()=>{
+        $('metric').value = item.key;
+        saveMetric();
+        renderSelectedMetric();
+        $('metric').focus();
+      });
+      actions.append(button);
+    }
+    choices.append(actions);
+  }
   renderPairedTable();
   updateChart();
 }
@@ -208,6 +231,7 @@ function updateChart() {
 
 function render(days,results) {
   visible = {days,results};
+  $('results-title').textContent = 'Station results · '+days[0]+' to '+days.at(-1);
   $('summaries').replaceChildren(...results.map((result,index)=>renderSummary(result,days,index)));
   const months = [...new Set(days.map(date=>date.slice(0,7)))];
   for (const id of ['daily-month','pair-month']) $(id).replaceChildren(...months.map(month=>new Option(month,month)));
@@ -222,6 +246,10 @@ function render(days,results) {
   } else $('status').textContent = measured
     ? measured+' of '+days.length*results.length+' station-days have at least one measurement in the selected fields.'
     : 'No daily measurements were returned. Check station coverage below or choose a different date range.';
+  if (!failed.length && measured) {
+    const latest = days.findLast(day=>results.some(result=>fields.some(([key])=>observation(result.observed.get(day),key).value!==null)));
+    if (latest) $('status').textContent += ' Latest numeric reading across these fields in your selection · '+latest+'.';
+  }
   $('paired-csv').disabled = $('csv').disabled;
   renderSelectedMetric();
 }
@@ -328,6 +356,7 @@ async function findNearby() {
         button.addEventListener('click',()=>{
           const field = $('station-'+side.toLowerCase());
           field.value = entry.CLIMATE_IDENTIFIER;
+          field.dispatchEvent(new Event('input',{bubbles:true}));
           field.focus();
         });
         choices.append(button);
@@ -340,6 +369,20 @@ async function findNearby() {
   } finally { clearTimeout(timer); }
 }
 
+$('compare').addEventListener('input',()=>{
+  if (!queryController) return;
+  queryController.abort();
+  queryController = null;
+  $('results').hidden = true;
+  $('status').textContent = 'Selection changed. Choose Compare stations to load these dates.';
+  const url = new URL(location.href);
+  for (const key of ['a','b','from','through','metric']) url.searchParams.delete(key);
+  history.replaceState(null,'',url);
+});
+$('recent').addEventListener('click',()=>{
+  [$('start').value,$('end').value] = previousMonth();
+  $('compare').requestSubmit();
+});
 $('compare').addEventListener('submit',event=>{event.preventDefault();compare();});
 $('nearby').addEventListener('submit',event=>{event.preventDefault();findNearby();});
 $('example').addEventListener('click',()=>setExample('1104570','8202251','2026-08-31','2026-09-18'));

@@ -5,7 +5,7 @@
 <title>Canadian Historical Weather Station Comparison · Weather Archive</title>
 <meta name="description" content="Compare daily rain, snowfall, snow depth and gusts at pairs of Canadian stations. Explore four historical periods or look up other dates in the ECCC archive.">
 <link rel="stylesheet" href="./style.css">
-<script type="module" src="./app.mjs?v=station-pairs"></script>
+<script type="module" src="./app.mjs?v=recent-month"></script>
 
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/weatherarchive/">
@@ -77,8 +77,8 @@
 <label>Start date <input id="start" type="date" value="2026-08-31" required></label>
 <label>End date <input id="end" type="date" value="2026-09-18" required></label>
 </div>
-<div class="actions"><button type="submit">Compare stations</button><button type="button" class="secondary" id="example">Langley and Halifax trip</button><button type="button" class="secondary" id="historical">Halifax and Vancouver · 2009</button><button type="button" class="secondary" id="full-year">Compare all of 2024</button></div>
-<p class="quiet">Use one or two stations and up to 30 years. Daily coverage and measurements vary by station.</p>
+<div class="actions"><button type="submit">Compare stations</button><button type="button" class="secondary" id="recent">Compare last calendar month</button><button type="button" class="secondary" id="example">Langley and Halifax trip</button><button type="button" class="secondary" id="historical">Halifax and Vancouver · 2009</button><button type="button" class="secondary" id="full-year">Compare all of 2024</button></div>
+<p class="quiet">Use one or two stations and up to 30 years. The last calendar month uses your selected stations. Recent observations may arrive late. Daily coverage and measurements vary by station.</p>
 </form>
 <details id="finder">
 <summary>Find a station by location</summary>
@@ -95,7 +95,7 @@
 <div class="section-head"><h2 id="results-title">Station results</h2><button id="csv" class="secondary">Download observations CSV</button></div>
 <section class="panel trend" aria-labelledby="trend-title">
 <div class="section-head"><h3 id="trend-title">Compare a daily measurement</h3><label>Measurement <select id="metric"></select></label></div>
-<p id="coverage" role="status"></p><div class="matched-stats" id="matched-stats"></div>
+<p id="coverage" role="status"></p><div id="alternatives" hidden></div><div class="matched-stats" id="matched-stats"></div>
 <canvas id="chart" role="img" aria-describedby="chart-detail"></canvas><p id="chart-detail" class="quiet"></p>
 <div class="section-head"><label>Comparison month <select id="pair-month"></select></label><button type="button" id="paired-csv" class="secondary">Download daily comparison CSV</button></div>
 <div class="overflow" tabindex="0" aria-label="Selected measurement by station and date"><table id="paired"></table></div>

@@ -49,6 +49,25 @@ export function compareMetric(days, results, metric) {
 
 export const statisticLabel = {mean:'Average',sum:'Measured total',max:'Highest',min:'Lowest'};
 
+export function previousMonth(today = new Date()) {
+  const year = today.getFullYear(), month = today.getMonth();
+  const date = (m,d) => new Date(Date.UTC(year,m,d)).toISOString().slice(0,10);
+  return [date(month-1,1),date(month,0)];
+}
+
+// Offer only measurements with usable readings on the same dates. Prefer
+// total precipitation when rainfall or snowfall is recorded inconsistently.
+export function alternatives(days,results,key) {
+  if (!results.length || results.some(result => result.error)) return [];
+  const wet = ['TOTAL_RAIN','TOTAL_SNOW'].includes(key);
+  return metrics.filter(metric=>metric.key!==key).map(metric=>({
+    ...metric, count:days.reduce((sum,day)=>sum+Number(results.every(result=>
+      observation(result.observed.get(day),metric.key).value!==null)),0)
+  })).filter(metric=>metric.count>0).sort((a,b)=>
+    (wet ? Number(b.key==='TOTAL_PRECIPITATION')-Number(a.key==='TOTAL_PRECIPITATION') : 0) || b.count-a.count
+  ).slice(0,3);
+}
+
 export const stationId = value => /^[A-Z0-9]{7}$/.test(value);
 export function rangeProblem(from, through) {
   const start = new Date(from);
