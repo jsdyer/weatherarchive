@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canadian Historical Weather Station Comparison · Weather Archive</title>
 <meta name="description" content="Compare daily rain, snowfall, snow depth and gusts at pairs of Canadian stations. Explore four historical periods or look up other dates in the ECCC archive.">
-<link rel="stylesheet" href="./style.css">
-<script type="module" src="./app.mjs?v=recent-month"></script>
+<link rel="stylesheet" href="./style.css?v=names">
+<script type="module" src="./app.mjs?v=names"></script>
 
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/weatherarchive/">
@@ -13,7 +13,7 @@
 <body>
 <header class="top"><div><a href="https://coolcode.ca/">CoolCode</a><a href="https://eccc-msc.github.io/open-data/msc-data/climate_obs/readme_climateobs-geomet_en/">ECCC data guide ↗</a></div></header>
 <main>
-<section class="intro archive-intro"><div><h1>Weather Archive</h1><p>See what two Canadian weather stations recorded on the same day.</p></div><a class="station-jump" href="#station-comparison">Look up other stations or dates ↓</a><a id="browse-pairs" href="./#archive-pairs" hidden>Browse the saved station pairs</a></section>
+<section class="intro archive-intro"><div><h1>Weather Archive</h1><p>See what two Canadian weather stations recorded on the same day.</p></div><a class="station-jump" href="#station-comparison">Search by station name ↓</a><a id="browse-pairs" href="./#archive-pairs" hidden>Browse the saved station pairs</a></section>
 <!-- Saved station comparisons -->
 <section class="panel" id="archive-pairs" aria-labelledby="pair-title">
 <div class="pair-head"><h2 id="pair-title">Compare two stations</h2><label class="pair-choice" hidden>Station pair and measure<select id="pair-choice"><option value="whitehorse-yellowknife-snow-depth">Whitehorse and Yellowknife snow depth</option><option value="regina-winnipeg-wind-gusts">Regina and Winnipeg wind gusts</option><option value="halifax-st-johns-rainfall">Halifax and St. John’s rainfall</option><option value="toronto-montreal-snowfall">Toronto and Montréal snowfall</option></select></label></div>
@@ -69,19 +69,29 @@
 <noscript><p class="pair-links"><a href="./comparisons/whitehorse-yellowknife-snow-depth/">Whitehorse and Yellowknife snow depth</a> · <a href="./comparisons/regina-winnipeg-wind-gusts/">Regina and Winnipeg wind gusts</a> · <a href="./comparisons/halifax-st-johns-rainfall/">Halifax and St. John’s rainfall</a> · <a href="./comparisons/toronto-montreal-snowfall/">Toronto and Montréal snowfall</a></p></noscript></section>
 <!-- End station comparisons -->
 <section class="panel" id="station-comparison" aria-labelledby="search-title">
-<h2 id="search-title">Look up another station or date range</h2>
+<h2 id="search-title">Search by station name</h2>
 <form id="compare">
 <div class="fields">
-<label>Station A climate ID <input id="station-a" value="1104570" maxlength="7" pattern="[A-Za-z0-9]{7}" required></label>
-<label>Station B climate ID <input id="station-b" value="8202251" maxlength="7" pattern="[A-Za-z0-9]{7}"></label>
+<div class="station-field">
+<label for="station-a">Station A</label>
+<input id="station-a" type="search" value="LANGLEY REGIONAL" data-id="1104570" placeholder="Name or climate ID" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="station-a-list" aria-describedby="station-a-note" required>
+<small id="station-a-note" role="status"></small>
+<div class="station-options" id="station-a-list" role="listbox" aria-label="Station A matches" hidden></div>
+</div>
+<div class="station-field">
+<label for="station-b">Station B (optional)</label>
+<input id="station-b" type="search" value="HALIFAX STANFIELD INT'L A" data-id="8202251" placeholder="Name or climate ID" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="station-b-list" aria-describedby="station-b-note">
+<small id="station-b-note" role="status"></small>
+<div class="station-options" id="station-b-list" role="listbox" aria-label="Station B matches" hidden></div>
+</div>
 <label>Start date <input id="start" type="date" value="2026-08-31" required></label>
 <label>End date <input id="end" type="date" value="2026-09-18" required></label>
 </div>
 <div class="actions"><button type="submit">Compare stations</button><button type="button" class="secondary" id="recent">Compare last calendar month</button><button type="button" class="secondary" id="example">Langley and Halifax trip</button><button type="button" class="secondary" id="historical">Halifax and Vancouver · 2009</button><button type="button" class="secondary" id="full-year">Compare all of 2024</button></div>
-<p class="quiet">Use one or two stations and up to 30 years. The last calendar month uses your selected stations. Recent observations may arrive late. Daily coverage and measurements vary by station.</p>
+<p class="quiet">Type a place or climate ID. Stations covering your dates appear first. Compare up to 30 years. Readings can have gaps or arrive late.</p>
 </form>
 <details id="finder">
-<summary>Find a station by location</summary>
+<summary>Find nearby stations by coordinates</summary>
 <form id="nearby">
 <div class="actions locations"><button type="button" class="secondary" data-point="49.1044,-122.6603">Langley</button><button type="button" class="secondary" data-point="44.6488,-63.5752">Halifax</button><button type="button" class="secondary" data-point="49.2827,-123.1207">Vancouver</button><button type="button" class="secondary" data-point="48.43,-123.37">Victoria</button><button type="button" class="secondary" data-point="53.55,-113.49">Edmonton</button><button type="button" class="secondary" data-point="50.45,-104.61">Regina</button><button type="button" class="secondary" data-point="49.9,-97.14">Winnipeg</button><button type="button" class="secondary" data-point="43.65,-79.38">Toronto</button><button type="button" class="secondary" data-point="45.5,-73.57">Montréal</button><button type="button" class="secondary" data-point="45.96,-66.64">Fredericton</button><button type="button" class="secondary" data-point="46.24,-63.13">Charlottetown</button><button type="button" class="secondary" data-point="47.56,-52.71">St. John’s</button><button type="button" class="secondary" data-point="60.72,-135.06">Whitehorse</button><button type="button" class="secondary" data-point="62.45,-114.37">Yellowknife</button><button type="button" class="secondary" data-point="63.75,-68.52">Iqaluit</button></div>
 <div class="fields"><label>Latitude <input type="number" step="any" min="-90" max="90" id="lat" value="49.1044" required></label><label>Longitude <input type="number" step="any" min="-180" max="180" id="lon" value="-122.6603" required></label></div>
@@ -108,6 +118,6 @@
 <div class="study-links"><a href="./weather-loom/">Explore the 25-winter Halifax grid</a><a href="./groundhog/">See the annual predictions and station records</a></div></aside>
 <aside class="panel"><h2>Forecasts for the same airports</h2><p><a href="https://coolcode.ca/forecastreceipt/">Forecast Receipt</a> compares saved three-hourly temperature forecasts with ECCC readings at Langley Regional and Halifax Stanfield.</p></aside>
 </main>
-<footer>Data from Environment and Climate Change Canada via MSC GeoMet · <a href="https://eccc-msc.github.io/open-data/licence/readme_en/">ECCC Data Services End-use Licence</a> · Site calculations and charts are derived from the source observations. <a href="https://coolcode.ca/report/?tool=weatherarchive" referrerpolicy="no-referrer">Report an issue</a></footer>
+<footer><span id="directory-date"></span>Data from Environment and Climate Change Canada via MSC GeoMet · <a href="https://eccc-msc.github.io/open-data/licence/readme_en/">ECCC Data Services End-use Licence</a> · Site calculations and charts are derived from the source observations. <a href="https://coolcode.ca/report/?tool=weatherarchive" referrerpolicy="no-referrer">Report an issue</a></footer>
 </body>
 </html>

@@ -1,21 +1,25 @@
 # Weather Archive
 
-Compare Canadian daily station observations from Environment and Climate Change Canada. Explore the station catalogue by coordinates, pick one or two station IDs, and query up to 30 years per comparison. The charts and CSV keep daily gaps visible. Temperature normals use the same station ID and the ECCC 1981–2010 monthly mean series where available.
+Compare Canadian daily station observations from Environment and Climate Change Canada. Search by place, station name, climate ID or nearby coordinates, pick one or two stations, and query up to 30 years per comparison. The charts and CSV keep daily gaps visible. Temperature normals use the same station ID and the ECCC 1981–2010 monthly mean series where available.
 
 Run locally with `python3 -m http.server` and open http://localhost:8000. The site makes read-only, keyless requests to the MSC GeoMet API. It requires no build or backend. Publish on GitHub Pages using GitHub Actions.
 
 - [Climate observations, normals and station catalogue](https://eccc-msc.github.io/open-data/msc-data/climate_obs/readme_climateobs-geomet_en/)
 - [ECCC Data Services End-use Licence](https://eccc-msc.github.io/open-data/licence/readme_en/)
 
+The two name fields search a compact copy of the [ECCC climate station inventory](https://api.weather.gc.ca/collections/climate-stations) in the browser. Try `Halifax Stanfield` for 2009 and again for 2024. Matching records whose listed dates span the chosen period appear first. Different records can overlap. Check the years and choose a specific station when several match. Typing a climate ID still works, including IDs newer than the directory. Search ignores accents and apostrophes. Coordinates and observations continue to use live GeoMet queries.
+
+Refresh the directory with `python3 scripts/import-stations.py`. The importer saves the ECCC response date plus names, province or territory, climate IDs and daily date bounds in `data/stations.json`. It rejects incomplete downloads. Review the diff and run `node --test weather.test.mjs` and `node scripts/build-examples.mjs --check` before committing. The Pages workflow publishes the saved directory. The footer shows its date.
+
 A station archive, including a series with a listed last observation date, may have missing values or changes in equipment. The CSV includes ECCC flags for the measurements displayed in the tool.
 
 [Forecast Receipt](https://coolcode.ca/forecastreceipt/) compares saved forecasts with hourly readings at Langley Regional and Halifax Stanfield.
 
 <!-- coolcode:guide -->
-Compare rainfall, snowfall, snow depth, gusts, humidity and temperature on matching station dates. Explore published examples from Whitehorse and Yellowknife, Regina and Winnipeg, Halifax and St. John’s, or Toronto and Montréal. Trace and missing values stay visible in the daily tables. Explore 25 Shubenacadie Sam predictions alongside the next 42 days of highs, means, lows and snow depth at Halifax Stanfield. Weather Loom plots these observations in a 25-by-42 grid. Switch measures, then select a cell or use the arrow keys to follow daily conditions.
+Search by place or station name. Province and archive years help distinguish stations with the same name. Compare rainfall, snowfall, snow depth, gusts, humidity and temperature on matching station dates. Explore published examples from Whitehorse and Yellowknife, Regina and Winnipeg, Halifax and St. John’s, or Toronto and Montréal. Trace and missing values stay visible in the daily tables. Explore 25 Shubenacadie Sam predictions alongside the next 42 days of highs, means, lows and snow depth at Halifax Stanfield. Weather Loom plots these observations in a 25-by-42 grid. Switch measures, then select a cell or use the arrow keys to follow daily conditions.
 <!-- /coolcode:guide -->
 
-Choose **Compare last calendar month** to use the selected station IDs and the complete previous calendar month in your browser’s local calendar. The URL stores the exact dates. ECCC may still have gaps. Changing a station or date clears the old results and download controls until you compare again. When the selected measurement has no matching numeric days, the tool offers up to three other measurements with actual shared dates. For rain and snow, it offers total precipitation first when available and explains the difference.
+Choose **Compare last calendar month** to use the selected stations and the complete previous calendar month in your browser’s local calendar. The URL stores the exact dates. ECCC may still have gaps. Changing a station or date clears the old results and download controls until you compare again. When the selected measurement has no matching numeric days, the tool offers up to three other measurements with actual shared dates. For rain and snow, it offers total precipitation first when available and explains the difference.
 
 Daily downloads follow the ECCC continuation links. A failed daily download is labelled separately from a station that returned no readings. CSV export is available after all selected stations finish successfully.
 

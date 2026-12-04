@@ -5,6 +5,7 @@ on:
     paths:
       - 'tests/public_browser.py'
       - 'tests/loom_browser.py'
+      - 'tests/station_browser.py'
       - '.github/workflows/browser-check.yml'
 permissions:
   contents: read

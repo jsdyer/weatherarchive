@@ -29,3 +29,13 @@ select{font:inherit;color:var(--ink);background:#121d28;border:1px solid var(--l
 .pair-note,.winter-study p {max-width:78ch;color:var(--muted);margin-top:.45rem;font-size:.92rem}
 #status:empty {display:none}
 @media(max-width:600px){.pair-head{display:grid;align-items:stretch}.station-case{margin-top:.65rem}.pair-head label{font-size:.9rem}}
+#compare .fields {grid-template-columns:repeat(2,minmax(0,1.5fr)) repeat(2,minmax(0,1fr));align-items:start}
+.station-field {position:relative;min-width:0}
+.station-field input {margin-top:.2rem}
+.station-field small {display:block;color:var(--muted);font-size:.82rem}
+.station-options {position:absolute;z-index:4;width:100%;max-height:min(17rem,43vh);overflow:auto;background:var(--base);border:1px solid var(--accent);border-radius:.4rem;box-shadow:0 .35rem 1rem #0006}
+.station-options [role=option] {cursor:pointer;padding:.45rem .6rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere;line-height:1.35}
+.station-options [role=option]:hover,.station-options [aria-selected=true] {background:#30485b;color:var(--accent)}
+@media(max-width:940px){#compare .fields {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.station-field {grid-column:1/-1}}
+@media(max-width:395px){#compare .fields {grid-template-columns:minmax(0,1fr)}}

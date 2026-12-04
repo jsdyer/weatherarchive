@@ -93,3 +93,20 @@ test('alternative measurements use shared numeric dates, retain zero and exclude
   assert.deepEqual(alternatives(['a','b'],[a,b],'TOTAL_RAIN').map(m=>[m.key,m.count]),[['TOTAL_PRECIPITATION',1],['MAX_TEMPERATURE',2]]);
   assert.deepEqual(alternatives(['a','b'],[a,{...b,error:'Unavailable'}],'TOTAL_RAIN'),[]);
 });
+
+import {station,matches} from './stations.mjs';
+test('daily station search distinguishes records by dates and supports names, province and climate IDs',()=>{
+  const directory = JSON.parse(readFileSync(new URL('./data/stations.json',import.meta.url),'utf8'));
+  assert.match(directory.asOf,/^\d{4}-\d{2}-\d{2}$/);
+  const rows = directory.stations.map(station);
+  assert.equal(new Set(rows.map(row=>row.id)).size,rows.length);
+  const find = (query,year=2024)=>matches(rows,query,year+'-01-01',year+'-12-31');
+  assert.equal(find('Halifax Stanfield',2009)[0].id,'8202250');
+  assert.equal(find('halifax airport NS',2016)[0].id,'8202251');
+  assert.deepEqual(find("St. John’s NL"),find('st johns nl'));
+  assert.ok(find('st johns nl').some(row=>row.id==='8403505'));
+  assert.deepEqual(find('Montréal QC'),find('montreal qc'));
+  assert.ok(find('montreal qc').length);
+  assert.equal(find('502s001')[0].id,'502S001');
+  assert.equal(find('not a station').length,0);
+});

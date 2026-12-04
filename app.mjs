@@ -1,4 +1,5 @@
 import './comparisons/pair-picker.mjs';
+import {station,stationPicker} from './stations.mjs';
 import {aggregate,csvFor,comparisonCsv,daysBetween,distance,fields,metrics,compareMetric,observation,number,statisticLabel,reading,resource,stationId,rangeProblem,collectDailyPages,previousMonth,alternatives} from './model.mjs?v=recent-month';
 
 const $ = id => document.getElementById(id);
@@ -274,13 +275,25 @@ function renderTable() {
   $('observations').replaceChildren(header,body);
 }
 
+const dates = () => [$('start').value,$('end').value];
+const pickers = ['a','b'].map(side=>stationPicker($('station-'+side),dates,selectionChanged));
+const directory = fetch('./data/stations.json',{signal:AbortSignal.timeout(15000)})
+  .then(async response=>{
+    if (!response.ok) throw new Error('Station directory unavailable');
+    const {stations,asOf} = await response.json();
+    const rows = stations.map(station);
+    $('directory-date').textContent = 'Station directory saved '+asOf+'. Observations are requested live. ';
+    return rows;
+  }).catch(()=>[]).then(rows=>pickers.forEach(picker=>picker.load(rows)));
+
 async function compare() {
-  const a = $('station-a').value.trim().toUpperCase();
-  const b = $('station-b').value.trim().toUpperCase();
+  const a = pickers[0].resolve();
+  const b = a ? pickers[1].resolve() : '';
+
   const from = $('start').value;
   const through = $('end').value;
-  const problem = !stationId(a) ? 'Station A needs its seven-character ECCC climate ID.'
-    : b && !stationId(b) ? 'Station B needs its seven-character ECCC climate ID, or leave it blank.'
+  const problem = !a ? 'Choose a station for A or enter its climate ID.'
+    : b === null ? 'Choose a station for B, enter its climate ID or clear the field.'
     : rangeProblem(from,through);
   if (problem) {
     queryController?.abort();
@@ -304,15 +317,21 @@ async function compare() {
   const results = await Promise.all([...new Set([a,b].filter(Boolean))].map(id=>
     stationResult(id,from,through,controller.signal,count=>{
       if (queryController !== controller) return;
-      progress.set(id,count);
+      progress.set($(id===a?'station-a':'station-b').value+' · '+id,count);
       $('status').textContent = 'Reading ECCC daily observations · '+Array.from(progress,([code,n])=>code+' ('+n+')').join(' · ');
     })));
-  if (queryController === controller) render(daysBetween(from,through),results);
+  if (queryController === controller) {
+    results.forEach((result,index)=>{
+      if (result.name !== result.id) pickers[index].set(result.id,result.name);
+      else result.name = $(index?'station-b':'station-a').value;
+    });
+    render(daysBetween(from,through),results);
+  }
 }
 
 function setExample(a,b,from,through) {
-  $('station-a').value = a;
-  $('station-b').value = b;
+  pickers[0].set(a.trim().toUpperCase());
+  pickers[1].set(b.trim().toUpperCase());
   $('start').value = from;
   $('end').value = through;
   compare();
@@ -355,8 +374,8 @@ async function findNearby() {
         button.setAttribute('aria-label','Use '+entry.STATION_NAME+' as station '+side);
         button.addEventListener('click',()=>{
           const field = $('station-'+side.toLowerCase());
-          field.value = entry.CLIMATE_IDENTIFIER;
-          field.dispatchEvent(new Event('input',{bubbles:true}));
+          pickers[side==='A'?0:1].set(entry.CLIMATE_IDENTIFIER,entry.STATION_NAME);
+          selectionChanged();
           field.focus();
         });
         choices.append(button);
@@ -369,7 +388,7 @@ async function findNearby() {
   } finally { clearTimeout(timer); }
 }
 
-$('compare').addEventListener('input',()=>{
+function selectionChanged() {
   if (!queryController) return;
   queryController.abort();
   queryController = null;
@@ -378,12 +397,17 @@ $('compare').addEventListener('input',()=>{
   const url = new URL(location.href);
   for (const key of ['a','b','from','through','metric']) url.searchParams.delete(key);
   history.replaceState(null,'',url);
-});
+}
+$('compare').addEventListener('input',selectionChanged);
 $('recent').addEventListener('click',()=>{
   [$('start').value,$('end').value] = previousMonth();
   $('compare').requestSubmit();
 });
-$('compare').addEventListener('submit',event=>{event.preventDefault();compare();});
+$('compare').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if (pickers.some(picker=>picker.needsNames())) await directory;
+  compare();
+});
 $('nearby').addEventListener('submit',event=>{event.preventDefault();findNearby();});
 $('example').addEventListener('click',()=>setExample('1104570','8202251','2026-08-31','2026-09-18'));
 $('historical').addEventListener('click',()=>setExample('8202250','1108447','2009-07-25','2009-08-02'));
