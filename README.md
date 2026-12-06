@@ -41,3 +41,7 @@ The directory can isolate daytime high above freezing, daily mean above freezing
 [Explore 25 winters of station observations](https://coolcode.ca/weatherarchive/weather-loom/). Each cell corresponds to one ECCC local archive date after Groundhog Day. Choose the high, mean or low temperature, or snow on the ground. The canvas supports arrow keys, Home and End. Native year and day selectors provide the same selection. Copy the address bar to share a reading, such as [the February 4, 2023 mean](https://coolcode.ca/weatherarchive/weather-loom/?date=2023-02-04&metric=mean). The annual tables remain available without JavaScript.
 
 Weather Loom and the annual pages use the same historical source in `data/groundhog.json` and the same normalization in `groundhog/model.mjs`. Pages serves that JSON beside the interface. The Loom fetches it once from the same site and makes no additional station requests when changing metrics or selecting days. The original weather station comparison continues to use live ECCC data.
+
+## Remarkable weather days
+
+The six links in index.html select the station IDs, exact local dates and measure for the matching CoolCode weather facts. Check new selections against ECCC daily observations and flags, then run `node --test weather.test.mjs` and `node scripts/build-examples.mjs --check`. Push main to publish through Pages. These dated examples need no scheduled collection.

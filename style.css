@@ -49,3 +49,6 @@ select{font:inherit;color:var(--ink);background:#121d28;border:1px solid var(--l
 .fields input,.fields select{min-height:44px}
 .article .intro{padding-block:1.4rem}
 @media(max-width:520px){.top div{font-size:.9rem;flex-wrap:wrap;gap:.4rem}.archive-intro .station-jump{width:100%;text-align:center}}
+
+.weather-dates ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.5rem 1.25rem;list-style:none;padding:0}
+.weather-dates a{display:block;padding:.55rem 0;border-top:1px solid currentColor;text-underline-offset:.2em}

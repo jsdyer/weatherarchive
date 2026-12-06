@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canadian Historical Weather Station Comparison · Weather Archive</title>
 <meta name="description" content="Compare daily rain, snowfall, snow depth and gusts at pairs of Canadian stations. Explore four historical periods or look up other dates in the ECCC archive.">
-<link rel="icon" type="image/svg+xml" href="./weather-loom/archive.svg"><link rel="stylesheet" href="./style.css?v=names">
+<link rel="icon" type="image/svg+xml" href="./weather-loom/archive.svg"><link rel="stylesheet" href="./style.css?v=dates">
 <script type="module" src="./app.mjs?v=names"></script>
 
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
@@ -70,6 +70,7 @@
 <!-- End station comparisons -->
 <section class="panel" id="station-comparison" aria-labelledby="search-title">
 <h2 id="search-title">Search by station name</h2>
+<p>Need a starting point? <a href="#remarkable-days">Try six remarkable weather days</a>.</p>
 <form id="compare">
 <div class="fields">
 <div class="station-field">
@@ -114,6 +115,14 @@
 <div id="summaries" class="summaries"></div>
 <div class="panel"><h3>Daily observations</h3><label>Table month <select id="daily-month"></select></label><div class="overflow" tabindex="0" aria-label="Daily observations table"><table id="observations"></table></div><p class="quiet">Square brackets show the ECCC flag. The CSV preserves the original numeric fields and flags, including T for trace and M for missing.</p></div>
 </section>
+<aside class="panel weather-dates" id="remarkable-days"><h2>Remarkable weather days</h2><p>Open the station readings for a heat wave, a blizzard or a sudden change of season.</p><ul>
+<li><a href="./?a=1114746&amp;b=&amp;from=2021-06-27&amp;through=2021-06-29&amp;metric=MAX_TEMPERATURE">Three days of rising heat in Lytton · June 2021</a></li>
+<li><a href="./?a=1114746&amp;b=1108395&amp;from=2021-06-29&amp;through=2021-06-29&amp;metric=MAX_TEMPERATURE">Lytton and Vancouver airport · June 2021</a></li>
+<li><a href="./?a=3031092&amp;b=&amp;from=2014-09-07&amp;through=2014-09-10&amp;metric=TOTAL_SNOW">September snow in Calgary · 2014</a></li>
+<li><a href="./?a=8403505&amp;b=8202251&amp;from=2020-01-17&amp;through=2020-01-17&amp;metric=TOTAL_SNOW">The St. John’s blizzard · January 2020</a></li>
+<li><a href="./?a=8202250&amp;b=&amp;from=2004-02-19&amp;through=2004-02-20&amp;metric=TOTAL_SNOW">White Juan at Halifax Stanfield · February 2004</a></li>
+<li><a href="./?a=1100031&amp;b=1108395&amp;from=2021-11-14&amp;through=2021-11-15&amp;metric=TOTAL_PRECIPITATION">Fraser Valley precipitation · November 2021</a></li>
+</ul></aside>
 <aside class="panel winter-study" id="weather"><h2>Halifax Stanfield after Groundhog Day</h2><p>Explore the six weeks after February 2 for each winter from 1999 to 2023. The grid shows Halifax Stanfield observations alongside Shubenacadie Sam’s prediction for that year.</p>
 <div class="study-links"><a href="./weather-loom/">Explore the 25-winter Halifax grid</a><a href="./groundhog/">See the annual predictions and station records</a></div></aside>
 <aside class="panel"><h2>Forecasts for the same airports</h2><p><a href="https://coolcode.ca/forecastreceipt/">Forecast Receipt</a> compares saved three-hourly temperature forecasts with ECCC readings at Langley Regional and Halifax Stanfield.</p></aside>
