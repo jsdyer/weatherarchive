@@ -81,3 +81,5 @@ main#weather {margin-block:clamp(1.4rem,4vw,3rem)}
   #weather .wl-controls button {font-size:.75rem;padding:.5rem .15rem}
   #weather .wl-scale span {font-size:.61rem}
 }
+
+.page-head nav{padding-left:2.8rem;background:url(archive.svg) left center/2.3rem no-repeat;min-height:2.4rem}
