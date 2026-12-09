@@ -1,7 +1,7 @@
 {
   "id": "weatherarchive",
   "title": "Weather Archive",
-  "description": "Compare Canadian station weather or see Shubenacadie Sam’s 25 predictions beside the next 42 days of temperature and snow observations.",
+  "description": "Compare Canadian station weather, explore Christmas or a birthday across decades, and check the weather after Shubenacadie Sam’s predictions.",
   "category": "places",
   "tags": [
     "eccc",
@@ -24,7 +24,9 @@
     "regina",
     "winnipeg",
     "montréal",
-    "st. john’s"
+    "st. john’s",
+    "white Christmas",
+    "birthday weather"
   ],
   "icon": "history",
   "url": "/weatherarchive/",
@@ -59,6 +61,10 @@
     {
       "path": "weather-loom/",
       "title": "Weather Loom: 25 winters of Halifax temperatures and snow depth"
+    },
+    {
+      "path": "christmas/",
+      "title": "Was it a white Christmas? Weather on any calendar date"
     }
   ]
 }

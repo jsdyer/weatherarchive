@@ -1,0 +1,163 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #e7f1f6;
+  color: #133647;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+main,
+body > header {
+  width: min(94%, 53rem);
+  margin: auto;
+}
+header,
+footer {
+  padding: 1.2rem 0;
+}
+a {
+  color: #005574;
+  text-underline-offset: 3px;
+  font-weight: 650;
+}
+h1,
+h2 {
+  font-family: Georgia, serif;
+  line-height: 1.12;
+  margin: 0.45em 0;
+}
+h1 {
+  font-size: clamp(2.2rem, 6vw, 3.9rem);
+}
+section {
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  margin: 1rem 0;
+  border-radius: 16px;
+  background: white;
+  border: 1px solid #aac2d1;
+}
+#presets,
+form,
+nav,
+#legend {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: end;
+}
+label {
+  display: grid;
+  font-weight: 650;
+  margin: 0.5rem 0;
+  min-width: 0;
+}
+select,
+input,
+button {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  border-radius: 7px;
+  border: 1px solid #628494;
+  background: white;
+  color: #173949;
+  padding: 0.4rem 0.65rem;
+}
+button,
+select {
+  cursor: pointer;
+}
+form button {
+  margin-bottom: 0.5rem;
+  background: #0a526d;
+  color: white;
+}
+:focus-visible {
+  outline: 3px solid #ce4b00;
+  outline-offset: 2px;
+}
+#years {
+  margin: 0.8rem 0;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+}
+#years button {
+  padding: 3px 0;
+  line-height: 1.16;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+#years small {
+  display: block;
+  font-size: 0.77rem;
+}
+#legend span {
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+.blank {
+  background: #fafafa;
+  color: #5b6265;
+  border-style: dashed;
+}
+.low {
+  background: #f4ddac;
+  color: #543915;
+}
+.mid {
+  background: #b7e3ee;
+  color: #102e49;
+}
+.high {
+  background: #115573;
+  color: white;
+}
+.flag {
+  background: #e4d9e8;
+  color: #4b3459;
+}
+#years [aria-pressed="true"] {
+  outline: 3px solid #c74409;
+  outline-offset: 0;
+}
+#detail {
+  background: #f1f6fa;
+  padding: 0.85rem;
+  border-radius: 8px;
+}
+#detail p {
+  margin: 0.4rem 0;
+}
+#edition {
+  font-size: 0.9rem;
+}
+nav {
+  gap: 0.65rem 1.4rem;
+}
+@media (max-width: 600px) {
+  #years {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+#picked:not(:empty) {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff4d4;
+  padding: 0.45rem;
+  margin: 0.65rem 0;
+}
+#detail {
+  scroll-margin-top: 6rem;
+}
+#years button {
+  scroll-margin-top: 6rem;
+}

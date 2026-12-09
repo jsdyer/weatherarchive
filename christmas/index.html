@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en-CA" data-theme="custom">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>
+      Was it a white Christmas? Canadian weather on any date across the years ·
+      Weather Archive
+    </title>
+    <meta
+      name="description"
+      content="Explore decades of December 25 snow, then pick a birthday or another date to see Canadian station snow depths, snowfall and temperatures year by year."
+    />
+    <link
+      rel="canonical"
+      href="https://coolcode.ca/weatherarchive/christmas/"
+    />
+    <link rel="icon" href="../weather-loom/archive.svg" />
+    <link rel="stylesheet" href="./date.css" />
+    <script type="module" src="./date.mjs"></script>
+    <script
+      defer
+      src="/assets/tool-metrics.js"
+      referrerpolicy="no-referrer"
+    ></script>
+    <script
+      defer
+      src="/assets/tool-finder.js"
+      referrerpolicy="no-referrer"
+    ></script>
+  </head>
+  <body data-tool-id="weatherarchive">
+    <header>
+      <a href="/">CoolCode.ca</a> / <a href="../">Weather Archive</a>
+    </header>
+    <main>
+      <h1>Was it a white Christmas?</h1>
+      <p>
+        Each square is the same calendar day in a different year. Start on
+        Christmas morning, then try your birthday or another day you remember.
+      </p>
+      <p>
+        <small
+          >No CoolCode account · No ads ·
+          <a href="/about/#our-commitments">How CoolCode works</a></small
+        >
+      </p>
+      <div id="presets"></div>
+      <p><a href="#choose">Choose another station or calendar day ↓</a></p>
+      <section>
+        <h2 id="heading">Halifax Stanfield · December 25</h2>
+        <label
+          >Measure
+          <select id="metric">
+            <option>Snow on the ground (cm)</option>
+            <option>New snowfall (cm)</option>
+            <option>Daily low (°C)</option>
+            <option>Daily high (°C)</option>
+          </select></label
+        >
+        <p id="status" role="status">Loading station records…</p>
+        <div id="legend"></div>
+        <a id="picked" href="#detail"></a>
+        <div id="years"></div>
+        <div id="detail" aria-live="polite"></div>
+        <p id="edition"></p>
+        <nav>
+          <a id="share">Link to this day</a><a id="source">ECCC records</a
+          ><a id="csv" download="on-this-day.csv">Download CSV</a>
+        </nav>
+      </section>
+      <section id="choose">
+        <h2>Try your own date</h2>
+        <label
+          >Find a station by name, province or climate ID<input
+            id="search"
+            type="search"
+            placeholder="Try Langley, Toronto or YT" /></label
+        ><label>Station and archive span<select id="station"></select></label>
+        <form>
+          <label>Month<select id="month"></select></label
+          ><label>Day<select id="day"></select></label
+          ><button>Show this date</button>
+        </form>
+        <p>
+          Searching the station list stays here. Saved Christmas examples work
+          from this site. Other selections send the station ID and calendar date
+          to Environment and Climate Change Canada (ECCC). Opening a shared link
+          can make the same request.
+        </p>
+      </section>
+      <section>
+        <h2>Reading the squares</h2>
+        <p>
+          For the snow cover count, a day qualifies at 2 cm or more on the
+          ground. Fresh snowfall measures what fell that day. The two can tell
+          very different stories. The share includes numeric readings, estimates
+          marked E and traces. A trace (T) falls below the threshold and keeps
+          its flag. A dash marks missing data, and other flagged values are
+          shown separately. February 29 skips non-leap years.
+        </p>
+        <p>
+          Stations can move or change ID, and observation times vary. The
+          squares keep station IDs separate. This is a look back. For the
+          published city comparisons using snow at 7 a.m. Eastern, see
+          <a
+            href="https://www.canada.ca/en/environment-climate-change/services/weather-general-tools-resources/historical-christmas-snowfall-data.html"
+            >ECCC’s historical Christmas table</a
+          >.
+        </p>
+        <p>
+          Adapted from Environment and Climate Change Canada, MSC GeoMet daily
+          climate observations, under the
+          <a href="https://eccc-msc.github.io/open-data/licence/readme_en/"
+            >ECCC Data Server End-use Licence</a
+          >. CoolCode made the calculations independently.
+        </p>
+      </section>
+      <footer>
+        By Jeffrey Dyer ·
+        <a href="/datadrawer/?card=english-winters"
+          >Explore January back to 1659</a
+        >
+        · <a href="/topics/christmas-in-canada/">Christmas in Canada</a> ·
+        <a href="/report/?tool=weatherarchive">Report an issue</a>
+      </footer>
+    </main>
+  </body>
+</html>

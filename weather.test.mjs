@@ -110,3 +110,11 @@ test('daily station search distinguishes records by dates and supports names, pr
   assert.equal(find('502s001')[0].id,'502S001');
   assert.equal(find('not a station').length,0);
 });
+
+import {read as onDate,days as monthDays,stats as dateStats,decode as dateRows} from './christmas/model.mjs';
+test('same calendar day respects leap dates, the two centimetre boundary, estimates and unavailable depths',()=>{
+ assert.equal(monthDays(2,1900),28);assert.equal(monthDays(2,2000),29);
+ const rows={1990:[[2,'E']],1991:[[0,null]],1992:[[0,'T']],1993:[[null,'M']]};
+ assert.match(dateStats(rows,0),/1 of 3/);assert.equal(onDate(undefined,0).colour,'blank');
+ assert.throws(()=>dateRows({numberMatched:1,features:[]},'x',12,25));
+});

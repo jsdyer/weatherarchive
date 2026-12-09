@@ -16,6 +16,7 @@ A station archive, including a series with a listed last observation date, may h
 [Forecast Receipt](https://coolcode.ca/forecastreceipt/) compares saved forecasts with hourly readings at Langley Regional and Halifax Stanfield.
 
 <!-- coolcode:guide -->
+Open Was it a white Christmas? and compare December 25 at Halifax Stanfield with Fort Langley. Select a year to distinguish fresh snowfall from snow already on the ground. Search for a station and choose your birthday to repeat this across its archive.
 Search by place or station name. Province and archive years help distinguish stations with the same name. Compare rainfall, snowfall, snow depth, gusts, humidity and temperature on matching station dates. Explore published examples from Whitehorse and Yellowknife, Regina and Winnipeg, Halifax and St. John’s, or Toronto and Montréal. Trace and missing values stay visible in the daily tables. Explore 25 Shubenacadie Sam predictions alongside the next 42 days of highs, means, lows and snow depth at Halifax Stanfield. Weather Loom plots these observations in a 25-by-42 grid. Switch measures, then select a cell or use the arrow keys to follow daily conditions.
 <!-- /coolcode:guide -->
 
@@ -45,3 +46,10 @@ Weather Loom and the annual pages use the same historical source in `data/ground
 ## Remarkable weather days
 
 The six links in index.html select the station IDs, exact local dates and measure for the matching CoolCode weather facts. Check new selections against ECCC daily observations and flags, then run `node --test weather.test.mjs` and `node scripts/build-examples.mjs --check`. Push main to publish through Pages. These dated examples need no scheduled collection.
+
+
+## Expand or customize the calendar
+
+[Weather on this date](https://coolcode.ca/weatherarchive/christmas/) includes a reviewed December 25 edition. Other station and date combinations query ECCC directly from the browser. A shared link includes the climate ID and selected date. The map of years keeps IDs separate and counts numeric depths, estimates and trace reports for the 2 cm threshold. The source is ECCC MSC GeoMet climate-daily under the ECCC data licence above. Local station values can differ from the published Christmas city summaries.
+
+Add climate IDs from data/stations.json to scripts/christmas-stations.txt. Run `python scripts/christmas.py` after the next Christmas or when reviewing revisions. Check reported coverage, flags and christmas/dec25.json before publishing. To change the shortcuts edit christmas/date.mjs. Run `node --test weather.test.mjs` and `node scripts/build-examples.mjs --check`, preview locally and push to main for the Pages workflow. The saved examples stay dated until a reviewed refresh.
