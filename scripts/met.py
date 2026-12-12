@@ -227,31 +227,26 @@ def describe(row, path):
 
 
 def diagnostics(path,rows):
-    """Summarize only the meteorological fields defined by the product."""
-    print('Metadata row count',len(rows))
-    labels=set()
+    """Review file conventions using known public parameter names and forecast hours."""
+    from collections import Counter
+    entries=Counter()
     for r in rows:
+        shape=re.sub('[A-Za-z]+',lambda m:m[0] if m[0] in (
+            'cloud','amount','total','mean','sea','level','pressure','precipitation','rate',
+            'temperature','surface','uk','europe','cover','land','mask','map','png') else 'X',r['fileId'])
+        shape=re.sub(r'\d+',lambda m:'N' if len(m[0])>3 else 'n',shape)
+        if re.fullmatch(r'[A-Za-z+._ -]{1,150}',shape):
+            entries[shape]+=1
+    print('Metadata row count',len(rows),'distinct',len(set(r['fileId'] for r in rows)),flush=True)
+    for k,v in list(entries.items())[:12]:print('Metadata pattern',k,v,flush=True)
+    for r in rows[::9]:
         target=path+'/'+quote(r['fileId'],safe='')
         row=fetch('MAP_IMAGES',target)['fileDetails']['file']
         label=row['parameters'][0]
-        if label in labels:continue
-        labels.add(label)
+        offsets=[n for n in re.findall(r'(?<!\d)\d{1,3}(?!\d)',r['fileId']) if int(n)<=24]
         if re.fullmatch(r'[a-zA-Z0-9 ._()-]{1,90}',label):
-            print('Metadata layer',label)
-        region=row.get('region',{})
-        print('Metadata region fields',sorted(k for k in region if re.fullmatch(r'[a-zA-Z_]{1,30}',k)),'matches',european(row))
-        for name in ['x','y']:
-            extent=region.get('extent',{}).get(name,{})
-            for bound in ['lowerBound','upperBound']:
-                if bound in extent:
-                    print('Metadata extent',name,bound,round(float(extent[bound]),3))
-        print('Metadata time fields',len(row['timesteps']),type(row['timesteps'][0]).__name__,str(row['runDateTime'])[:16] if re.match(r'^\d{4}-\d\d-\d\dT\d\d:\d\d',row['runDateTime']) else 'unexpected date')
-        try:
-            current=frame_info(row)
-            print('Metadata interpreted',products(current['layer']),current['hours'])
-        except Exception as exc:
-            import traceback
-            print('Metadata issue',type(exc).__name__,[x.lineno for x in traceback.extract_tb(exc.__traceback__)])
+            print('Metadata layer',label,'hours',offsets,'Europe',european(row),'steps',[int(t) for t in row['timesteps']])
+    print('Metadata hour samples',[[n for n in re.findall(r'(?<!\d)\d{1,3}(?!\d)',r['fileId']) if int(n)<=24] for r in rows[:10]])
 
 
 def order_files(order):
@@ -339,7 +334,8 @@ def check_orders():
             if feed!='MAP_IMAGES' or not orders:continue
             path,groups=order_files(orders[0])
             if groups:
-                diagnostics(path,groups[max(groups)][:50])
+                print('Metadata groups',[(stamp.isoformat(),len(rows)) for stamp,rows in groups.items()])
+                diagnostics(path,groups[max(groups)][:100])
                 info,allowed,target=describe(groups[max(groups)][0],path)
                 print('Metadata',info['layer'],info['run'],'Europe',allowed)
                 data=frame_data(target+'/data?includeLand=true&legend=true')
