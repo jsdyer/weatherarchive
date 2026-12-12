@@ -16,7 +16,7 @@ async function json(url) {
   if(!r.ok) throw Error('Unable to load data');
   return r.json();
 }
-const format=n=>n===null?'—':n.toLocaleString('en-GB',{maximumFractionDigits:1});
+const format=n=>n===null?'—':(n===0?0:n).toLocaleString('en-GB',{maximumFractionDigits:1});
 const hour=n=>String(n).padStart(2,'0')+':00';
 const calendar=d=>new Date(d+'T00:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric',day:'numeric',timeZone:'UTC'});
 const controls=['metric','day','hour','a','b'];
@@ -291,15 +291,53 @@ function events(){
 }
 async function forecasts() {
   const models=await json('data/models.json');
-  for(const [kind,feed] of Object.entries(models)) {
-    if(!feed.runs)continue;
-    const group=kind==='MAP_IMAGES'?'Map images':'Atmospheric models';
-    for(const [name,dates] of Object.entries(feed.runs)){
-      const when=dates.map(s=>s.slice(0,16).replace('T',' ')).reverse().join(' · ');
-      $('model-list').append(html('p',group+' · '+name+' · Checked '+feed.checked.slice(0,10)+' · '+when));
+  const names={
+    'mo-global':'Global forecast', 'mo-uk':'UK forecast',
+    'mo-uk-latlon':'UK latitude and longitude grid',
+    'mo-mogrepsg':'Global ensemble · MOGREPS-G',
+    'mo-mogrepsuk':'UK ensemble · MOGREPS-UK',
+    'mo-uk-mimg':'UK and Europe map images'
+  };
+  const format=d=>new Date(d).toISOString().slice(0,16).replace('T',' ');
+  const rows=[];
+  for(const kind of ['MODELS','MAP_IMAGES']){
+    const feed=models[kind];
+    for(const [id,dates] of Object.entries(feed?.runs||{})){
+      if(!dates.length)continue;
+      const starts=dates.map(format).sort().reverse();
+      rows.push({id,name:names[id]||id,starts,kind});
     }
-    $('runs').hidden=false;
   }
+  if(!rows.length)return;
+  const times=[...new Set(rows.flatMap(m=>m.starts))].sort().reverse();
+  const select=$('model-hour');
+  select.replaceChildren(...times.map(t=>new Option(t,t)));
+  const shared=times.find(t=>rows.every(m=>m.starts.includes(t)));
+  $('common').disabled=!shared;
+  function display(){
+    const selected=select.value;
+    const count=rows.filter(m=>m.starts.includes(selected)).length;
+    $('model-status').textContent=count+' of '+rows.length+' products had a completed run starting at '+selected+' UTC.';
+    const cards=rows.map(m=>{
+      const card=html('div'),found=m.starts.includes(selected);
+      card.append(html('strong',m.name),html('span',found?'✓ Run available':'—'),
+                  html('small','Latest start '+m.starts[0]+' UTC · '+m.starts.length+' saved'));
+      if(m.kind==='MAP_IMAGES'&&found&&models.MAP_IMAGES.frames?.some(f=>f.run===selected)){
+        card.append(html('a','Open this forecast',{href:'../europe/?issued='+encodeURIComponent(selected)}));
+      }
+      return card;
+    });
+    $('model-list').replaceChildren(...cards);
+  }
+  select.onchange=display;
+  $('common').onclick=()=>{select.value=shared;display();};
+  const count=rows.filter(m=>m.kind==='MODELS').length;
+  $('runs').querySelector('summary').textContent='Met Office start times · '+count+' atmospheric models and map images';
+  $('model-checked').textContent=['MODELS','MAP_IMAGES'].filter(k=>models[k]?.checked)
+    .map(k=>(k==='MODELS'?'Models':'Map images')+' checked '+format(models[k].checked)+' UTC').join(' · ');
+  $('runs').hidden=false;
+  display();
+  if(location.hash==='#runs'){$('runs').open=true;$('runs').scrollIntoView();}
 }
 async function init(){
   [status,stations,coast,places]=await Promise.all(['data/status','data/stations','coast','places'].map(p=>json(p+'.json')));

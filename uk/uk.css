@@ -36,7 +36,7 @@ button.secondary:hover{background:#2e4050}button:disabled{opacity:.6;cursor:defa
 #match{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.85rem 0}
 #match div{background:#13202d;border-radius:.4rem;padding:.5rem .65rem}
 #match strong{display:block;font-size:1.45rem;line-height:1.27}
-#match small{font-size:.85rem;color:var(--muted)}
+#match small{display:block;font-size:.85rem;color:var(--muted)}
 figure{margin:0}figcaption{font-weight:675}
 #trend{display:block;width:100%}#trend text{fill:var(--muted);font-size:14px}
 #summary{font-size:.95rem}details{margin:.7rem 0}summary{cursor:pointer;color:var(--accent);font-weight:640}
@@ -56,3 +56,12 @@ table td,table th{padding:.4rem;border-bottom:1px solid var(--line);text-align:l
 #settings select,.settings select{font-size:.9rem;padding:.45rem .32rem}#match strong{font-size:1.12rem}
 #rankings th,#rankings td{font-size:.84rem;padding:.15rem}.map-pick{font-size:.88rem}#rankings td:last-child{min-width:5rem}
 table{font-size:.8rem}#details td,#details th{padding:.32rem}}
+
+#runs{border:1px solid var(--line);border-radius:.7rem;padding:.8rem 1rem;background:var(--panel)}
+#runs p{font-size:.95rem;line-height:1.5;margin:.6rem 0}
+#runs #model-checked,#model-list small{color:var(--muted)}
+#model-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:.55rem}
+#model-list div{display:grid;align-content:start;gap:.2rem;background:#122535;border-radius:.5rem;padding:.7rem}
+#model-list span{color:var(--accent)}
+#model-list a{margin-top:.35rem}
+#runs select{max-width:100%;display:block}

@@ -21,7 +21,13 @@ with sync_playwright() as p:
         errs=[]
         page.on('pageerror',lambda e:errs.append(str(e)))
         page.route('**/assets/**',lambda r:r.abort())
-        page.goto(base)
+        page.goto(base+'#runs')
+        page.wait_for_selector('#model-hour')
+        assert page.locator('#model-list div').count()>=1
+        if page.locator('#common').is_enabled():
+            page.click('#common')
+            assert not page.locator('#model-list span').filter(has_text='—').count()
+        page.click('#runs summary')
         page.locator('#match strong').first.wait_for()
         print(w,page.inner_text('#match'),page.inner_text('#coverage'),page.evaluate('document.documentElement.scrollWidth-innerWidth'),flush=True)
         assert page.locator('#map circle').count()>20
