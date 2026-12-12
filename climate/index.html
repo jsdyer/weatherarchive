@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare global weather by month · Weather Archive</title>
+<meta name="description" content="Explore a world map of NOAA stations. Compare daily highs, lows and precipitation for any two months, or check an ERA5 estimate where no station exists.">
+<link rel="canonical" href="https://coolcode.ca/weatherarchive/climate/">
+<link rel="icon" href="../weather-loom/archive.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css?v=world"><link rel="stylesheet" href="climate.css">
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<script type="module" src="climate.mjs"></script>
+</head><body>
+<header class="top"><div><a href="https://coolcode.ca/">CoolCode</a><a href="../">Weather Archive</a></div></header>
+<main>
+<nav class="archive-views" aria-label="Weather Archive"><a href="../">Canadian stations</a><a href="./" aria-current="page">Global climate</a><a href="../uk/">UK weather</a></nav>
+<section class="intro"><h1>A month anywhere</h1><p>Compare two places day by day, or revisit the same place years apart. <a href="#comparison">Jump to the comparison ↓</a></p></section>
+<section class="panel" aria-label="Choose places">
+<div class="bar"><label>Compare <select id="metric"><option>Daily high</option><option>Daily low</option><option>Precipitation</option></select></label><span class="hint">Search stations that have reported this measure.</span></div><div class="pickers"><div><label for="query">Find a station</label><input type="search" id="query" placeholder="Langley, Tokyo or station ID"></div>
+<div><label for="country">Country or territory</label><select id="country"><option value="">Worldwide</option></select></div>
+<div><label for="dest">Use the next pick for</label><select id="dest"><option value="0">A · Teal</option><option value="1">B · Peach</option></select></div></div>
+<div class="mapcols"><div>
+<div id="layers" hidden><label for="layer">Map layer</label><select id="layer"><option value="">Station coverage</option></select><p id="scale"></p></div>
+<canvas width="1080" height="540" id="world" aria-label="Global station map. Use search or coordinates below as a keyboard alternative."></canvas>
+<div class="coords"><label>Latitude<input type="number" id="lat" min="-90" max="90" step="any" value="49.1"></label><label>Longitude<input type="number" id="lon" min="-180" max="180" step="any" value="-122.63"></label><button id="near">Find nearest</button><button id="grid">Use ERA5 here</button></div>
+<div id="where" role="status">Select a point to rank stations by distance. You can also use ERA5 for that point.</div>
+</div>
+<div><p id="matches" role="status">Loading NOAA stations…</p><div id="list" aria-label="Station matches"></div><div class="paging"><button id="prev">Previous</button><button id="next">Next</button><button id="reset">Reset search</button></div></div>
+</div></section>
+<section id="comparison" class="panel" aria-label="Compare readings">
+<div class="pair"><section class="side"><h2 id="a">A</h2><div id="sa"></div><label>Month A <input id="ma" type="month" required></label></section>
+<section class="side"><h2 id="b">B</h2><div id="sb"></div><label>Month B <input id="mb" type="month" required></label></section></div>
+<div class="bar"><button id="same">Use A’s month for B</button><button id="past">Same place a year earlier</button><button id="random">Surprise me</button><button id="examples">Langley &amp; Halifax</button></div>
+<p class="hint">A station’s first and last years may include gaps. A dash means no usable reading. ERA5 estimates combine observations and a weather model on a grid.</p>
+<div class="bar"><button id="run" class="primary">Compare months</button></div>
+<p class="hint">Comparing sends station IDs to NOAA or coordinates and dates to Open-Meteo for ERA5 estimates. Use public places. The opening pair is saved here.</p>
+<p id="status" role="status"></p>
+<div id="output" hidden>
+<h2 id="story"></h2><p id="context"></p>
+<svg id="chart" viewBox="0 0 900 272" role="img" aria-label="Daily weather comparison with exact readings below"></svg>
+<label class="scrub">Inspect day <input id="day" type="range" min="1" max="31" value="1"></label>
+<p id="reading" aria-live="polite"></p>
+<div class="bar"><button id="extreme">Biggest difference</button><button id="csv">Download CSV</button><a id="link" hidden>Link to this pair</a></div>
+<details><summary>Daily values and source details</summary><p id="source"></p><table><thead><tr><th>Day</th><th id="headA">A</th><th id="headB">B</th></tr></thead><tbody id="records"></tbody></table></details>
+</div></section>
+<footer><p id="checked"></p><p><a href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">NOAA GHCN-Daily</a> · Menne et al. (2012). Daily values use station reporting dates. Flagged quality failures are omitted. Precipitation includes melted snow. Trace amounts can appear as zero.</p>
+<p>ERA5 daily estimates use UTC dates via <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo</a> (CC BY 4.0). Contains modified Copernicus Climate Change Service information. Neither the European Commission nor ECMWF is responsible for any use that may be made of this information. <a href="https://doi.org/10.24381/cds.f17050d7">ERA5 monthly data</a> · Coastlines by Natural Earth.</p></footer>
+</main></body></html>

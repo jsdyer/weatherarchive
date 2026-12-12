@@ -63,11 +63,25 @@ def fetch(years,months):
         for code,payload in fields.items():(BASE/(code+'.bin')).write_bytes(payload)
         print('Validated and saved',len(fields),'ERA5 global fields')
 
-if __name__=='__main__':
-    today=dt.date.today()
+def refresh(today):
     end=today.replace(day=1)-dt.timedelta(days=1)
+    if today.day<8:end=end.replace(day=1)-dt.timedelta(days=1)
+    if not os.getenv('CDS_API_TOKEN','').strip():
+        print('::warning::Climate Data Store token unavailable. Existing layers retained.')
+        return
     try:
-        fetch([end.year-1,end.year],[end.month])
+        # Load the last full year and the current year's complete months.
+        # Recheck early-release fields until they are final.
+        years=[end.year-1,end.year]
+        for year in years:
+            months=[m for m in range(1,(12 if year!=end.year else end.month)+1)
+                    if not (BASE/f'{year}-{m:02d}.bin').exists()
+                    or (end.year-year)*12+end.month-m<=3]
+            if months:fetch([year],months)
     except Exception as exc:
-        print('CDS check:',scrub(exc))
-        raise SystemExit(1)
+        print('::warning::CDS check: '+scrub(exc)+'. Retaining earlier layers. NOAA collection is independent.')
+    months=sorted([p.stem for p in BASE.glob('????-??.bin') if p.stat().st_size==360*181*2],reverse=True)
+    if months:
+        (BASE.parent/'layers.json').write_text(json.dumps(dict(months=months))+'\n')
+
+if __name__=='__main__':refresh(dt.datetime.now(dt.timezone.utc).date())
