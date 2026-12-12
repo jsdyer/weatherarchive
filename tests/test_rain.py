@@ -29,7 +29,7 @@ class RainTests(unittest.TestCase):
             self.assertFalse(rain.delivery(self.start,{'run':self.stamp}))
             self.assertEqual(fetch.call_count,3)
         for bad in (dict(parameters=['rainfall-accumulation-3h']),dict(timesteps=[3,6,9])):
-            with patch.object(met,'fetch',side_effect=responses[:2]+[{'fileDetails':{'file':dict(file,**bad)}}]*2):
+            with patch.object(met,'fetch',side_effect=responses[:2]+[{'fileDetails':{'file':dict(file,**bad)}}]*2), patch('builtins.print'):
                 self.assertFalse(rain.delivery(self.start,None))
 
     def test_no_key_forwarded(self):
@@ -38,6 +38,7 @@ class RainTests(unittest.TestCase):
             req = opener.return_value.open
             req.side_effect = [err,object()]
             met.product_data('MODELS','some/data','application/x-grib')
+            err.close()
             self.assertIn('SECRET',req.call_args_list[0].args[0].headers.values())
             self.assertFalse(req.call_args_list[1].args[0].headers)
 
@@ -71,7 +72,8 @@ class RainTests(unittest.TestCase):
                 finally:
                     ec.codes_release(gid)
             f.seek(0)
-            doc = rain.decode(f,self.start,cities)
+            doc = rain.decode(f,self.start,cities+[[0,"Beyond edge",60,1,"GB","Scotland"]])
+            self.assertEqual(len(doc["places"]),1)
             self.assertEqual(doc['hours'],list(rain.LEADS[1:]))
             self.assertEqual(doc['places'][0][-1],list(rain.LEADS[1:]))
             self.assertEqual(rain.rates(np.array([[0]*9,[9999]*9,[.001]*9]),9999),[0,None,3.6])

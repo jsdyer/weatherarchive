@@ -88,9 +88,14 @@ def neighbours(lat, lon, cities):
         return np.column_stack((np.cos(y)*np.cos(x), np.cos(y)*np.sin(x), np.sin(y)))
     points = sphere([r[2] for r in cities], [r[3] for r in cities])
     dist, index = cKDTree(sphere(lat, lon)).query(points, k=9)
-    if not np.all(dist[:, -1] * 6371 < 6):
+    covered = dist[:, -1] * 6371 < 6
+    print('UK grid latitude bounds', round(float(lat.min()),3), round(float(lat.max()),3),
+          'towns covered', int(covered.sum()), 'of', len(cities), flush=True)
+    # The GB and Ireland subset can omit outlying islands. Never substitute
+    # a distant boundary cell, or let one such town block all other towns.
+    if not covered.any():
         raise ValueError('Unexpected grid coverage')
-    return index
+    return index[covered], [city for city, ok in zip(cities, covered) if ok]
 
 
 def lead_of(field, start):
@@ -135,8 +140,13 @@ def decode(stream, start, cities):
             digest = ec.codes_get(gid, 'md5Section3')
             if grid is None:
                 grid = digest
-                indices = neighbours(ec.codes_get_array(gid, 'latitudes'),
-                                     ec.codes_get_array(gid, 'longitudes'), cities)
+                print('UK grid shape, scan, spacing and origin',
+                      *(ec.codes_get(gid, k) for k in ('numberOfPointsAlongXAxis',
+                        'numberOfPointsAlongYAxis','scanningMode','xDirectionGridLengthInMetres',
+                        'yDirectionGridLengthInMetres','latitudeOfFirstGridPointInDegrees',
+                        'longitudeOfFirstGridPointInDegrees')), flush=True)
+                indices, cities = neighbours(ec.codes_get_array(gid, 'latitudes'),
+                                             ec.codes_get_array(gid, 'longitudes'), cities)
             if digest != grid:
                 raise ValueError('Grid changed within delivery')
             local = ec.codes_get_values(gid)[indices]
@@ -162,8 +172,11 @@ def validate(doc, previous=None):
         raise ValueError('Stale or invalid date')
     if tuple(doc['hours']) not in (LEADS, LEADS[1:]):
         raise ValueError('Invalid forecast hours')
-    if [p[:-1] for p in doc['places']] != city_list():
-        raise ValueError('Unknown place')
+    known = city_list()
+    selected = [tuple(p[:-1]) for p in doc['places']]
+    if (len(set(selected)) != len(selected) or len(selected) < .8*len(known) or
+            not set(selected).issubset(map(tuple, known))):
+        raise ValueError('Unknown or insufficient places')
     for *_, series in doc['places']:
         if len(series) != len(doc['hours']) or any(
                 n is not None and (type(n) not in (int,float) or not 0 <= n <= 1000 or round(n,2) != n)
