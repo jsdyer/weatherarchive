@@ -6,7 +6,7 @@ on:
         description: 'Products to check (station reports collected only once per UTC day)'
         type: choice
         default: auto
-        options: [auto, models, check]
+        options: [auto, models, check, atmospheric]
   schedule:
     - cron: '46 3,15 * * *'
 concurrency:
@@ -16,8 +16,20 @@ permissions:
   contents: read
   actions: read
 jobs:
+  atmospheric:
+    if: github.ref == 'refs/heads/main' && inputs.scope == 'atmospheric'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check Atmospheric Models metadata only
+        env:
+          METOFFICE_MODELS_API_KEY: ${{ secrets.METOFFICE_MODELS_API_KEY }}
+        run: python3 scripts/met.py --atmospheric
   collect:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && inputs.scope != 'atmospheric'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

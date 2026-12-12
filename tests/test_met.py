@@ -4,6 +4,23 @@ from unittest.mock import patch
 from scripts import met,save_met
 
 class MetTests(unittest.TestCase):
+    def test_isolated_atmospheric_diagnostic(self):
+        import io
+        from contextlib import redirect_stdout
+        output=io.StringIO()
+        def fake(feed,path):
+            self.assertEqual(feed,'MODELS')
+            if path.startswith('orders'):
+                raise met.HTTPError('','403','',{},io.BytesIO(b'Forbidden SECRET'))
+            return {'runs':[{'modelId':'SECRET'}]}
+        with patch.dict(met.os.environ,{'METOFFICE_MODELS_API_KEY':'SECRET'}), \
+                patch.object(met,'fetch',side_effect=fake) as req, redirect_stdout(output):
+            met.atmospheric_access()
+        self.assertEqual(req.call_count,4)
+        self.assertNotIn('SECRET',output.getvalue())
+        self.assertEqual(output.getvalue().count('HTTP 403 forbidden'),2)
+        self.assertEqual(output.getvalue().count('OK 1 runs'),2)
+
     def test_decode(self):
         latitude,longitude=met.decode('gcpvj0')
         self.assertAlmostEqual(latitude,51.507,places=2)

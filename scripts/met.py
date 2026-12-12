@@ -369,9 +369,34 @@ def model_info():
         save('models',result)
 
 
+def atmospheric_access():
+    """Metadata only. Never log credentials, error bodies, IDs, names or files."""
+    if not os.getenv('METOFFICE_MODELS_API_KEY','').strip():
+        raise ValueError('Missing models credential')
+    for resource in ('orders', 'runs'):
+        for suffix in ('', '?dataSpec=1.1.0'):
+            path=resource+suffix
+            try:
+                payload=fetch('MODELS',path)
+                entries=payload[resource]
+                if not isinstance(entries,list):
+                    raise ValueError('Unexpected response')
+                print('Atmospheric', path, 'OK', len(entries), resource)
+            except HTTPError as err:
+                body=err.read(2000).lower()
+                hint=next((label for label in ('invalid api key', 'invalid credentials',
+                    'not subscribed', 'invalid subscription', 'quota', 'unauthorized',
+                    'forbidden') if label.encode() in body), 'unspecified')
+                print('::warning::Atmospheric', path, 'HTTP', err.code, hint)
+            except Exception as err:
+                print('::warning::Atmospheric', path, type(err).__name__)
+
+
 if __name__=='__main__':
     try:
-        if '--check' in sys.argv:
+        if '--atmospheric' in sys.argv:
+            atmospheric_access()
+        elif '--check' in sys.argv:
             check_orders()
         else:
             model_info()
