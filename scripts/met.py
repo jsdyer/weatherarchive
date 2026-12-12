@@ -217,36 +217,29 @@ def european(info):
         return False
 
 
-def describe(row, path):
+def lead_hours(row):
+    # Every image is listed twice, an absolute issue date and a relative
+    # issue hour. The last number is the issue time, never the forecast lead.
+    match=re.search(r'_[A-Za-z]+(\d{1,3})_(?:\+\d{2}|\d{4,14})$',row['fileId'])
+    if match:
+        return int(match[1])
+    if len(row.get('timesteps',[]))==1:
+        return int(row['timesteps'][0])
+    raise ValueError('Unknown image convention')
+
+
+def describe(row,path):
     target=path+'/'+quote(row['fileId'],safe='')
-    # The order listing can omit product, area and lead time. Read the
-    # individual description rather than deriving any of these from file names.
+    lead=lead_hours(row)
+    # The individual response lists all hours for the product, even though
+    # the PNG represents one. Check that the requested hour belongs to it.
     if not all(row.get(k) for k in ('timesteps','parameters','region')):
-        row=fetch('MAP_IMAGES',target)['fileDetails']['file']
-    return frame_info(row), european(row), target
-
-
-def diagnostics(path,rows):
-    """Review file conventions using known public parameter names and forecast hours."""
-    from collections import Counter
-    entries=Counter()
-    for r in rows:
-        shape=re.sub('[A-Za-z]+',lambda m:m[0] if m[0] in (
-            'cloud','amount','total','mean','sea','level','pressure','precipitation','rate',
-            'temperature','surface','uk','europe','cover','land','mask','map','png') else 'X',r['fileId'])
-        shape=re.sub(r'\d+',lambda m:'N' if len(m[0])>3 else 'n',shape)
-        if re.fullmatch(r'[A-Za-z+._ -]{1,150}',shape):
-            entries[shape]+=1
-    print('Metadata row count',len(rows),'distinct',len(set(r['fileId'] for r in rows)),flush=True)
-    for k,v in list(entries.items())[:12]:print('Metadata pattern',k,v,flush=True)
-    for r in rows[::9]:
-        target=path+'/'+quote(r['fileId'],safe='')
-        row=fetch('MAP_IMAGES',target)['fileDetails']['file']
-        label=row['parameters'][0]
-        offsets=[n for n in re.findall(r'(?<!\d)\d{1,3}(?!\d)',r['fileId']) if int(n)<=24]
-        if re.fullmatch(r'[a-zA-Z0-9 ._()-]{1,90}',label):
-            print('Metadata layer',label,'hours',offsets,'Europe',european(row),'steps',[int(t) for t in row['timesteps']])
-    print('Metadata hour samples',[[n for n in re.findall(r'(?<!\d)\d{1,3}(?!\d)',r['fileId']) if int(n)<=24] for r in rows[:10]])
+        meta=fetch('MAP_IMAGES',target)['fileDetails']['file']
+    else:
+        meta=row
+    if lead not in {int(step) for step in meta['timesteps']}:
+        raise ValueError('Forecast time unavailable')
+    return frame_info(dict(meta,timesteps=[lead])),european(meta),target
 
 
 def order_files(order):
@@ -255,6 +248,8 @@ def order_files(order):
     print('Map files available',len(files),flush=True)
     groups={}
     for row in files:
+        if not row.get('timesteps') and re.search(r'_\d{4,14}$',row['fileId']):
+            continue # absolute alias of a relative run above
         groups.setdefault(run_time(row['runDateTime']),[]).append(row)
     return path,groups
 
@@ -335,7 +330,6 @@ def check_orders():
             path,groups=order_files(orders[0])
             if groups:
                 print('Metadata groups',[(stamp.isoformat(),len(rows)) for stamp,rows in groups.items()])
-                diagnostics(path,groups[max(groups)][:100])
                 info,allowed,target=describe(groups[max(groups)][0],path)
                 print('Metadata',info['layer'],info['run'],'Europe',allowed)
                 data=frame_data(target+'/data?includeLand=true&legend=true')

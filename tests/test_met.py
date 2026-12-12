@@ -21,6 +21,18 @@ class MetTests(unittest.TestCase):
         self.assertEqual(doc['valid'],'2026-02-03 06:00')
         self.assertNotIn('hidden',json.dumps(doc))
 
+    def test_lead_is_separate_from_issue_hour(self):
+        row=dict(fileId='cloud_amount_total_T3_+12',runDateTime='2026-12-11T12:00:00Z')
+        details=dict(**row,parameters=['cloud_amount_total'],region={'name':'Europe'},timesteps=['0','3','6'])
+        with patch.object(met,'fetch',return_value={'fileDetails':{'file':details}}):
+            frame,valid,target=met.describe(row,'base')
+            self.assertTrue(valid)
+            self.assertEqual(frame['hours'],3)
+            self.assertEqual(frame['valid'],'2026-12-11 15:00')
+            self.assertIn('%2B12',target)
+            with self.assertRaises(ValueError):
+                met.describe(dict(row,fileId='cloud_amount_total_T9_+12'),'base')
+
     def test_map_selection(self):
         with tempfile.TemporaryDirectory() as root:
             run='2026-02-02T12:00:00Z'
@@ -28,7 +40,7 @@ class MetTests(unittest.TestCase):
             details={}
             for label in ['temperature','pressure','cloud_amount_total','precipitation','land_cover']:
                 for i in range(0,25,3):
-                    key=label+'foo/+%02d'%i
+                    key=label+'foo/_T%d_+12'%i
                     row=dict(runDateTime=run,fileId=key)
                     files.append(row)
                     details[key]=dict(**row,timesteps=[str(i)],parameters=[label],region={'name':'Europe'})
@@ -41,7 +53,7 @@ class MetTests(unittest.TestCase):
                 frames=met.maps(orders)
                 self.assertEqual(len(frames),37)
                 self.assertNotIn('private',json.dumps(frames))
-                self.assertTrue(any('foo%2F%2B00' in c.args[0] for c in download.call_args_list))
+                self.assertTrue(any('foo%2F_T0_%2B12' in c.args[0] for c in download.call_args_list))
                 self.assertEqual(download.call_count,37)
                 met.save('models',{'MAP_IMAGES':{'frames':frames}})
                 self.assertEqual(frames,met.maps(orders))
