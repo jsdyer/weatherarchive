@@ -296,22 +296,6 @@ async function forecasts() {
     }
     $('runs').hidden=false;
   }
-  if(!models.MAP_IMAGES?.frames?.length)return;
-  const frames=models.MAP_IMAGES.frames;
-  const products=[...new Set(frames.map(r=>r.layer))];
-  $('product').replaceChildren(...products.map(name=>new Option(name,name)));
-  const render=()=>{
-    const entry=frames[Number($('valid').value)];
-    $('image').src='./data/'+entry.file;
-    $('image').alt=entry.layer+' forecast for '+entry.valid+' UTC';
-    $('issued').textContent='Met Office · Model started '+entry.run+' UTC · '+entry.hours+' hours ahead';
-  };
-  $('product').onchange=()=>{
-    $('valid').replaceChildren(...frames.flatMap((entry,i)=>entry.layer===$('product').value?[new Option(entry.valid,i)]:[]));
-    render();
-  };
-  $('valid').onchange=render;
-  $('product').onchange();$('forecast').hidden=false;
 }
 async function init(){
   [status,stations,coast,places]=await Promise.all(['data/status','data/stations','coast','places'].map(p=>json(p+'.json')));

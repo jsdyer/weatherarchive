@@ -57,15 +57,15 @@ function filter(){
  list();paint();
 }
 function rgb(v){
- const scale=[[46,75,186],[153,234,247],[255,219,110],[190,37,53]];
- const pos=Math.min(2.9999,Math.max(0,(v+40)*3/80)),i=Math.floor(pos);
+ const scale=reference?[[38,91,191],[167,215,245],[250,247,240],[250,173,125],[177,34,51]]:[[46,75,186],[153,234,247],[255,219,110],[190,37,53]];
+ const pos=reference?Math.min(3.9999,Math.max(0,(v+10)/5)):Math.min(2.9999,Math.max(0,(v+40)*3/80)),i=Math.floor(pos);
  return 'rgb('+scale[i].map((a,j)=>Math.round(a+(scale[i+1][j]-a)*(pos-i))).join(',')+')';
 }
 function paint(){
  ctx.fillStyle='#091829';ctx.fillRect(0,0,1080,540);
  if(grid){
    for(let y=0;y<181;y++)for(let x=0;x<360;x++){
-     ctx.fillStyle=rgb(grid[y*360+x]/10);ctx.fillRect(x*3-1,y*3-1,3,3);
+     ctx.fillStyle=rgb((grid[y*360+x]-(reference?.[y*360+x]||0))/10);ctx.fillRect(x*3-1,y*3-1,3,3);
      if(!x)ctx.fillRect(1079,y*3-1,1,3);
    }
  }else{
@@ -91,7 +91,7 @@ function coords(){
 function locate(){
  const v=coords();if(!v)return;point=v;$('query').value='';$('country').value='';
  filter();
- say('where','Nearest stations to '+v.join(', ')+(grid?' · '+$('layer').value+' ERA5 monthly mean at nearest saved grid point '+n(gridded(grid,...v))+' °C.':'.'));
+ showPoint();
 }
 world.onclick=e=>{
  const r=world.getBoundingClientRect();
@@ -105,20 +105,81 @@ $('next').onclick=()=>{offset+=25;list();};
 let typing;
 $('query').oninput=()=>{clearTimeout(typing);typing=setTimeout(filter,110);};
 $('country').onchange=filter;
-$('reset').onclick=()=>{point=null;$('country').value=$('query').value='';say('where','Choose a point for nearby stations.');filter();};
-$('layer').onchange=async()=>{
- const seq=++layerRequest;
- grid=null;paint();say('scale','');say('where','Choose a point for nearby stations.');
- if(!$('layer').value)return;
- try{
-   const data=await get('grids/'+$('layer').value+'.bin','arrayBuffer');
-   if(seq!==layerRequest)return;
-   if(data.byteLength!==360*181*2)throw Error();
-   grid=new Int16Array(data);
-   say('scale','−40 to +40 °C · monthly air temperature at 2 m, sampled every degree. Click for values.');
-   paint();if(point)locate();
- }catch{if(seq===layerRequest){$('layer').value='';say('where','This temperature layer is unavailable. Station locations are still shown.');}}
+$('reset').onclick=()=>{point=null;$('country').value=$('query').value='';showPoint();filter();};
+const layers=[], fields=new Map();
+let playing=false,playStep,reference=null;
+function stopMonths(){
+  playing=false;clearTimeout(playStep);say('play-months','Play months');
+}
+function previousYear(m){return String(+m.slice(0,4)-1)+m.slice(4);}
+async function field(m){
+  if(!fields.has(m)){
+    const bytes=await get('grids/'+m+'.bin','arrayBuffer');
+    if(bytes.byteLength!==360*181*2)throw Error('Incomplete grid');
+    fields.set(m,new Int16Array(bytes));
+  }
+  return fields.get(m);
+}
+function showPoint(){
+  const m=$('layer').value;
+  const query=new URLSearchParams({layer:m});
+  if(reference)query.set('change','1');
+  if(point){
+    query.set('lat',point[0]);query.set('lon',point[1]);
+    if(grid){
+      const current=gridded(grid,...point);
+      const text=reference?' · '+previousYear(m)+' '+n(gridded(reference,...point))+' °C · change '+n(current-gridded(reference,...point))+' °C':'';
+      say('where','Nearest grid point to '+point.join(', ')+' · '+m+' mean '+n(current)+' °C'+text+'.');
+    }else say('where','Nearest stations to '+point.join(', ')+'.');
+  }else say('where',grid?'Choose a point for its temperature and nearby stations.':'Choose a point for nearby stations.');
+  $('map-link').href='?'+query.toString()+'#layers';
+}
+async function changeMonth(m){
+  const seq=++layerRequest;
+  $('layer').value=m;
+  $('map-tools').hidden=!m;
+  $('map-time').value=Math.max(0,layers.indexOf(m));
+  $('map-time').setAttribute('aria-valuetext',m);
+  const compare=layers.includes(previousYear(m));
+  $('change').disabled=!compare;
+  $('change').checked=compare&&$('change').checked;
+  if(!m){
+    grid=reference=null;
+    say('scale','');paint();showPoint();return;
+  }
+  say('scale','Opening '+m+'…');
+  try{
+    const delta=$('change').checked;
+    const [now,before]=await Promise.all([field(m),delta?field(previousYear(m)):null]);
+    if(seq!==layerRequest)return;
+    grid=now;reference=before;
+    $('scale').classList.toggle('delta',delta);
+    say('scale',delta?'−10 to +10 °C · '+m+' minus '+previousYear(m)+'. Blue is cooler, red is warmer.':'−40 to +40 °C · monthly mean air temperature at 2 m · 1° grid.');
+    paint();showPoint();
+    if(playing){
+      const next=layers[layers.indexOf(m)+1];
+      if(next)playStep=setTimeout(()=>changeMonth(next),950);
+      else stopMonths();
+    }
+  }catch{
+    if(seq!==layerRequest)return;
+    stopMonths();grid=reference=null;paint();
+    $('layer').value='';$('map-tools').hidden=true;
+    say('scale','');say('where','Temperature layer unavailable. Showing station coverage.');
+  }
+}
+$('layer').onchange=()=>{stopMonths();changeMonth($('layer').value);};
+$('open-layers').onclick=()=>{stopMonths();changeMonth(layers.at(-1));};
+$('change').onchange=$('layer').onchange;
+$('map-time').oninput=()=>{stopMonths();changeMonth(layers[+$('map-time').value]);};
+$('play-months').onclick=()=>{
+  if(playing){stopMonths();return;}
+  const selected=layers.indexOf($('layer').value);
+  const first=$('change').checked?layers.findIndex(m=>layers.includes(previousYear(m))):0;
+  playing=true;say('play-months','Pause');
+  changeMonth(layers[selected===layers.length-1?first:selected+1]);
 };
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMonths();});
 async function reading(s,m){
  if(!validMonth(m))throw Error('Choose a valid month in the past or present.');
  const [id,,lat,lon]=s;
@@ -262,6 +323,17 @@ async function init(){
  start(p.has('a')&&p.has('b'));
  const maps=await get('layers.json').catch(()=>({months:[]}));
  for(const m of maps.months.filter(d=>/^\d{4}-\d{2}$/.test(d)))$('layer').add(opt(m,m+' · ERA5 mean'));
- $('layers').hidden=!maps.months.length;
+ layers.push(...maps.months.filter(validMonth).sort());
+ $('layers').hidden=!layers.length;
+ $('map-time').max=String(Math.max(0,layers.length-1));
+ if(layers.length&&p.has('layer')){
+   if(p.has('lat')&&p.has('lon')&&Math.abs(+p.get('lat'))<=90&&Math.abs(+p.get('lon'))<=180){
+     $('lat').value=p.get('lat');$('lon').value=p.get('lon');locate();
+   }
+   $('change').checked=p.get('change')==='1';
+   await changeMonth(layers.includes(p.get('layer'))?p.get('layer'):layers.at(-1));
+   if(location.hash==='#layers')$('layers').scrollIntoView();
+   if(location.hash==='#layers')$('layers').scrollIntoView();
+ }
 }
 init().catch(()=>say('matches','Station directory unavailable. Please reload or try Canadian stations.'));

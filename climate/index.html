@@ -11,14 +11,19 @@
 </head><body>
 <header class="top"><div><a href="https://coolcode.ca/">CoolCode</a><a href="../">Weather Archive</a></div></header>
 <main>
-<nav class="archive-views" aria-label="Weather Archive"><a href="../">Canadian stations</a><a href="./" aria-current="page">Global climate</a><a href="../uk/">UK weather</a></nav>
+<nav class="archive-views" aria-label="Weather Archive"><a href="../">Canadian stations</a><a href="./" aria-current="page">Global climate</a><a href="../uk/">UK weather</a><a href="../europe/">Europe maps</a></nav>
 <section class="intro"><h1>A month anywhere</h1><p>Compare two places day by day, or revisit the same place years apart. <a href="#comparison">Jump to the comparison ↓</a></p></section>
 <section class="panel" aria-label="Choose places">
 <div class="bar"><label>Compare <select id="metric"><option>Daily high</option><option>Daily low</option><option>Precipitation</option></select></label><span class="hint">Search stations that have reported this measure.</span></div><div class="pickers"><div><label for="query">Find a station</label><input type="search" id="query" placeholder="Langley, Tokyo or station ID"></div>
 <div><label for="country">Country or territory</label><select id="country"><option value="">Worldwide</option></select></div>
 <div><label for="dest">Use the next pick for</label><select id="dest"><option value="0">A · Teal</option><option value="1">B · Peach</option></select></div></div>
 <div class="mapcols"><div>
-<div id="layers" hidden><label for="layer">Map layer</label><select id="layer"><option value="">Station coverage</option></select><p id="scale"></p></div>
+<div id="layers" hidden>
+<div class="bar"><label for="layer">Map layer</label><select id="layer"><option value="">Station coverage</option></select><button id="open-layers">Latest ERA5 map</button></div>
+<div id="map-tools" hidden>
+<div class="scrub"><button id="play-months">Play months</button><input type="range" id="map-time" min="0" step="1" aria-label="ERA5 month"></div>
+<div class="bar"><label><input type="checkbox" id="change"> Change from a year earlier</label><a id="map-link">Link to this map</a></div>
+</div><p id="scale"></p></div>
 <canvas width="1080" height="540" id="world" aria-label="Global station map. Use search or coordinates below as a keyboard alternative."></canvas>
 <div class="coords"><label>Latitude<input type="number" id="lat" min="-90" max="90" step="any" value="49.1"></label><label>Longitude<input type="number" id="lon" min="-180" max="180" step="any" value="-122.63"></label><button id="near">Find nearest</button><button id="grid">Use ERA5 here</button></div>
 <div id="where" role="status">Select a point to rank stations by distance. You can also use ERA5 for that point.</div>

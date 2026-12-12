@@ -12,7 +12,7 @@
 <body>
 <header class="top"><div><a href="https://coolcode.ca/">CoolCode</a><a href="https://datahub.metoffice.gov.uk/docs/g/category/observations/overview">Met Office data guide ↗</a></div></header>
 <main>
-<nav class="archive-views" aria-label="Weather Archive"><a href="../">Canadian stations</a><a href="../climate/">Global climate</a><a href="../uk/" aria-current="page">UK weather</a></nav>
+<nav class="archive-views" aria-label="Weather Archive"><a href="../">Canadian stations</a><a href="../climate/">Global climate</a><a href="../uk/" aria-current="page">UK weather</a><a href="../europe/">Europe maps</a></nav>
 <section class="intro archive-intro"><div><h1>UK weather</h1><p>Where was it warmest, windiest or hardest to see? Replay an hour, then compare any two stations.</p></div></section>
 <div id="progress" role="status">Opening the saved UK weather archive…</div>
 <div id="dashboard" hidden>
@@ -69,11 +69,6 @@
 <p id="rank-info"></p>
 <div class="scroll"><table id="rankings"></table></div>
 </section>
-<section id="forecast" class="panel" hidden>
-<h2>Forecast maps</h2>
-<p class="quiet">These are model forecasts. The dots above are actual observations.</p>
-<div class="actions"><label>Forecast<select id="product"></select></label><label>Valid time (UTC)<select id="valid"></select></label></div>
-<img id="image" alt="Met Office forecast map"><p id="issued"></p></section>
 <section id="sources" class="panel">
 <h2>Reading this archive</h2>
 <p id="fresh"></p>

@@ -1,7 +1,7 @@
 {
   "id": "weatherarchive",
   "title": "Weather Archive",
-  "description": "Compare weather stations in Canada and worldwide, replay UK observations by the hour, or look up Christmas and birthday weather across decades.",
+  "description": "Compare stations in Canada and worldwide, replay UK observations, watch European forecasts change or look up Christmas and birthday weather.",
   "category": "places",
   "tags": [
     "eccc",
@@ -33,7 +33,12 @@
     "Met Office",
     "wind speed",
     "visibility",
-    "global climate"
+    "global climate",
+    "European forecasts",
+    "cloud cover",
+    "pressure",
+    "temperature change",
+    "Met Office maps"
   ],
   "icon": "history",
   "url": "/weatherarchive/",
@@ -42,8 +47,8 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "cadence": "Daily UK checks and weekly global checks",
-    "detail": "Canadian ECCC and global NOAA station lookups, archived hourly Met Office reports and global climate comparisons. ERA5 values are model estimates."
+    "cadence": "Twice-daily European maps, daily UK stations and weekly global checks",
+    "detail": "Compare Canadian ECCC and global NOAA stations, replay UK Met Office reports and model maps, or compare monthly ERA5 temperature estimates."
   },
   "use_cases": [
     {
@@ -81,6 +86,10 @@
     {
       "path": "climate/",
       "title": "Compare daily temperatures and precipitation worldwide"
+    },
+    {
+      "path": "europe/",
+      "title": "Compare European forecasts for the same hour across model runs"
     }
   ]
 }

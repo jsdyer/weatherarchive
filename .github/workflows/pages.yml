@@ -39,9 +39,10 @@ jobs:
         run: |
           mkdir -p dist
           cp index.html style.css app.mjs stations.mjs model.mjs sitemap.xml dist/
-          cp -R christmas comparisons groundhog weather-loom climate uk dist/
+          cp -R christmas comparisons groundhog weather-loom climate uk europe dist/
           mkdir -p dist/data
           cp data/stations.json data/groundhog.json dist/data/
+          python3 scripts/europe_stations.py dist
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

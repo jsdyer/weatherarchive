@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Europe weather maps and forecast replay · Weather Archive</title>
+<meta name="description" content="Play 24 hours of Met Office forecast maps for Europe. Compare temperature, rain, pressure and cloud cover, or see how the forecast changed for the same hour.">
+<link rel="icon" href="../weather-loom/archive.svg" type="image/svg+xml">
+<link rel="canonical" href="https://coolcode.ca/weatherarchive/europe/">
+<link rel="stylesheet" href="../style.css?v=euro"><link rel="stylesheet" href="maps.css">
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<script type="module" src="maps.mjs"></script>
+</head>
+<body>
+<header class="top"><div><a href="https://coolcode.ca/">CoolCode</a><a href="../">Weather Archive</a></div></header>
+<main>
+<nav class="archive-views" aria-label="Weather Archive"><a href="../">Canadian stations</a><a href="../climate/">Global climate</a><a href="../uk/">UK weather</a><a href="./" aria-current="page">Europe maps</a></nav>
+<section class="intro">
+<h1>Europe in 24 hours</h1>
+<p>Follow a band of rain across Europe, then check how the forecast changed between model runs.</p>
+</section>
+<p id="status" role="status">Checking the latest saved forecast…</p>
+<div id="viewer" hidden>
+<section class="panel controls" aria-label="Forecast settings">
+<div class="actions" id="layers" role="group" aria-label="Weather layer"></div>
+<div class="options">
+<label>Forecast issued (UTC)<select id="run"></select></label>
+<label>Compare with<select id="other"></select></label>
+<label>Forecast for (UTC)<select id="valid"></select></label>
+</div>
+<div class="scrub"><button id="play">Play</button><button id="prev" aria-label="Previous forecast hour">←</button><input id="time" type="range" min="0" step="1" aria-label="Forecast time"><button id="next" aria-label="Next forecast hour">→</button></div>
+<div class="section-head"><strong id="caption"></strong><a id="share" href="./">Link to this view</a></div>
+<p id="hint"></p>
+</section>
+<details class="place" id="where"><summary>Locate a town or weather station on the maps</summary>
+<label for="search">Search NOAA and Met Office locations on this map</label>
+<input id="search" type="search" placeholder="Try London, Lisboa or Lyon" autocomplete="off">
+<p id="matches" role="status">Opening this search loads the saved station directory. The search runs on this device.</p>
+<div id="places"></div>
+</details>
+<div class="actions location" hidden id="chosen"><strong id="place-label"></strong><a id="history">See monthly temperatures here</a><button id="clear">Remove pin</button></div>
+<div id="maps">
+<figure><figcaption id="primary"></figcaption><div class="field"><div id="first"><img alt="" id="map1"></div><i hidden aria-hidden="true"></i></div><a id="zoom1" rel="noopener" target="_blank">Full-size map ↗</a></figure>
+<figure id="comparison" hidden><figcaption id="secondary"></figcaption><div class="field"><div id="second"><img alt="" id="map2"></div><i hidden aria-hidden="true"></i></div><a id="zoom2" rel="noopener" target="_blank">Full-size map ↗</a></figure>
+</div>
+<p class="note" id="loading" role="status"></p><p class="note">Tap a map to mark the same approximate point on both views. The pin is for orientation. It gives no exact weather reading.</p>
+<div class="actions short"><button id="pair">Compare cloud and rain</button><button id="revision">What changed since the last run?</button><a href="#layers">Back to controls ↑</a></div>
+</div>
+<section class="panel guide">
+<h2>Reading the forecast</h2>
+<p id="coverage"></p>
+<p>These maps show forecasts, including hours that have already passed. Lead time is the interval from the model start to the displayed hour. Compare runs to see where the prediction changed for the same hour. A gap between forecasts does not tell us which was more accurate.</p>
+<p><strong>Powered by Met Office data</strong> · <a href="https://datahub.metoffice.gov.uk/docs/f/category/map-images/overview">Map Images</a> · The global weather model covers this part of Europe from 14°W to 37°E and 33°N to 68°N. Temperature, precipitation rate and cloud cover use colour scales. Pressure contours are labelled in hPa. <a id="mask" hidden target="_blank" rel="noopener">View the land and sea mask ↗</a></p>
+<p>Compare with <a href="../uk/">hourly UK weather stations</a> or <a href="../climate/">worldwide daily weather</a>. For current warnings, check the official weather service for your location.</p>
+</section>
+</main><footer><a href="../">Weather Archive</a> · <a href="/report/?tool=weatherarchive">Report an issue</a></footer>
+</body></html>
