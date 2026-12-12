@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canadian Historical Weather Station Comparison · Weather Archive</title>
 <meta name="description" content="Compare daily rain, snowfall, snow depth and gusts at pairs of Canadian stations. Explore four historical periods or look up other dates in the ECCC archive.">
-<link rel="icon" type="image/svg+xml" href="./weather-loom/archive.svg"><link rel="stylesheet" href="./style.css?v=dates">
+<link rel="icon" type="image/svg+xml" href="./weather-loom/archive.svg"><link rel="stylesheet" href="./style.css?v=regions">
 <script type="module" src="./app.mjs?v=names"></script>
 
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
@@ -13,6 +13,7 @@
 <body>
 <header class="top"><div><a href="https://coolcode.ca/">CoolCode</a><a href="https://eccc-msc.github.io/open-data/msc-data/climate_obs/readme_climateobs-geomet_en/">ECCC data guide ↗</a></div></header>
 <main>
+<nav class="archive-views" aria-label="Weather Archive"><a href="./" aria-current="page">Canadian stations</a><a href="./climate/">Global climate</a><a href="./uk/">UK weather</a></nav>
 <section class="intro archive-intro"><div><h1>Weather Archive</h1><p>See what two Canadian weather stations recorded on the same day.</p></div><a class="station-jump" href="#station-comparison">Search by station name ↓</a><a id="browse-pairs" href="./#archive-pairs" hidden>Browse the saved station pairs</a></section>
 <p><a href="./christmas/"><strong>Was it a white Christmas?</strong> See December 25 year by year, or explore the weather on your birthday.</a></p>
 <!-- Saved station comparisons -->

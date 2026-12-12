@@ -2,7 +2,7 @@
 
 Compare Canadian daily station observations from Environment and Climate Change Canada. Search by place, station name, climate ID or nearby coordinates, pick one or two stations, and query up to 30 years per comparison. The charts and CSV keep daily gaps visible. Temperature normals use the same station ID and the ECCC 1981–2010 monthly mean series where available.
 
-Run locally with `python3 -m http.server` and open http://localhost:8000. The site makes read-only, keyless requests to the MSC GeoMet API. It requires no build or backend. Publish on GitHub Pages using GitHub Actions.
+Run locally with `python3 -m http.server` and open http://localhost:8000. The Canadian page makes read-only, keyless requests to the MSC GeoMet API. It requires no build or backend. Publish on GitHub Pages using GitHub Actions.
 
 - [Climate observations, normals and station catalogue](https://eccc-msc.github.io/open-data/msc-data/climate_obs/readme_climateobs-geomet_en/)
 - [ECCC Data Services End-use Licence](https://eccc-msc.github.io/open-data/licence/readme_en/)
@@ -18,6 +18,7 @@ A station archive, including a series with a listed last observation date, may h
 <!-- coolcode:guide -->
 Open Was it a white Christmas? and compare December 25 at Halifax Stanfield with Fort Langley. Select a year to distinguish fresh snowfall from snow already on the ground. Search for a station and choose your birthday to repeat this across its archive.
 Search by place or station name. Province and archive years help distinguish stations with the same name. Compare rainfall, snowfall, snow depth, gusts, humidity and temperature on matching station dates. Explore published examples from Whitehorse and Yellowknife, Regina and Winnipeg, Halifax and St. John’s, or Toronto and Montréal. Trace and missing values stay visible in the daily tables. Explore 25 Shubenacadie Sam predictions alongside the next 42 days of highs, means, lows and snow depth at Halifax Stanfield. Weather Loom plots these observations in a 25-by-42 grid. Switch measures, then select a cell or use the arrow keys to follow daily conditions.
+Choose UK weather to play a day on the map. Select Compare extremes to follow the highest and lowest stations through the same day. Switch to Global climate to compare two NOAA station records in different months, or see what a model estimated between stations.
 <!-- /coolcode:guide -->
 
 Choose **Compare last calendar month** to use the selected stations and the complete previous calendar month in your browser’s local calendar. The URL stores the exact dates. ECCC may still have gaps. Changing a station or date clears the old results and download controls until you compare again. When the selected measurement has no matching numeric days, the tool offers up to three other measurements with actual shared dates. For rain and snow, it offers total precipitation first when available and explains the difference.
@@ -53,3 +54,21 @@ The six links in index.html select the station IDs, exact local dates and measur
 [Weather on this date](https://coolcode.ca/weatherarchive/christmas/) includes a reviewed December 25 edition. Other station and date combinations query ECCC directly from the browser. A shared link includes the climate ID and selected date. The map of years keeps IDs separate and counts numeric depths, estimates and trace reports for the 2 cm threshold. The source is ECCC MSC GeoMet climate-daily under the ECCC data licence above. Local station values can differ from the published Christmas city summaries.
 
 Add climate IDs from data/stations.json to scripts/christmas-stations.txt. Run `python scripts/christmas.py` after the next Christmas or when reviewing revisions. Check reported coverage, flags and christmas/dec25.json before publishing. To change the shortcuts edit christmas/date.mjs. Run `node --test weather.test.mjs` and `node scripts/build-examples.mjs --check`, preview locally and push to main for the Pages workflow. The saved examples stay dated until a reviewed refresh.
+
+
+## International weather
+
+The top navigation keeps Canadian stations, [Global climate](climate/README.md) and [UK weather](https://coolcode.ca/weatherarchive/uk/) separate. Pages publishes the main branch on push and after a successful scheduled collection in this repository. The schedule guard covers both collectors and its own schedule.
+
+### Hourly UK replay
+
+Compare two places or choose Compare extremes to see how the leaders differed through the day. Searches first match the local place list or station descriptions. A submitted coordinate pair stays local. The additional place button sends the town name to [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api). Dot positions use geohash cell centres. Outlying stations in the Channel Islands, Ireland and northern France can appear in the UK's nearby results. The Natural Earth 1:50m map was generated with python scripts/met-coast.py ne_50m_admin_0_countries.geojson from the [public country geometry](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson).
+
+**Powered by Met Office data.** The [land observations API](https://datahub.metoffice.gov.uk/docs/o/category/observations/type/land-observations/api-documentation) returns the previous 48 hours. The daily check runs at 03:46 UTC, refreshes overlapping hours and archives readings by date. It uses cached geohashes, not a claim of complete network coverage. Every 28 days a UK coordinate grid discovers locations via the nearest endpoint. The initial discovery took 92 requests plus 143 station requests, within the free 360 calls per UTC day. Do not perform another full import the same day as a discovery. Empty measurements stay empty. Wind is converted from m/s to km/h and visibility from metres to kilometres. The provider time is UTC. status.json stores the order of each observation's fields.
+
+Configure repository secrets METOFFICE_LAND_OBS_API_KEY, METOFFICE_MAP_IMAGES_API_KEY and METOFFICE_MODELS_API_KEY. Run UK weather archive on main for a manual refresh. The first job reads the sources and produces data only. A separate job without the provider keys checks allowed JSON or PNG files and saves them under uk/data. Authentication failures in the optional forecast products are reported independently. To check the forecast subscriptions only, run python scripts/met.py --models with those environment variables set locally. No forecasts replace station observations.
+
+* [Map images](https://datahub.metoffice.gov.uk/docs/f/category/map-images/how-to-build-your-order) needs a confirmed UK order before images appear. Choose a UK layer such as surface temperature with 3-hour steps through the first 24 hours. The collector discovers UK orders, requests images with land and legend, and retains the latest frame set with separate model start and valid times. With no order it can still publish the recorded model run times.
+* [Atmospheric models](https://datahub.metoffice.gov.uk/docs/f/category/atmospheric/overview) checks the run schedule and the availability of orders when the subscription permits access. This tool does not initiate purchases or download metered GRIB files. No order identifiers, credentials or signed request URLs belong in the website.
+
+Run node --test weather.test.mjs tests/*.test.mjs and python -m unittest discover -s tests -p 'test_*.py'. The UK browser check uses Python Playwright with Chromium, via python tests/uk_browser.py. Set CHROME_BIN if needed.

@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+from urllib.parse import quote, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 from urllib.error import HTTPError
 
@@ -27,7 +28,6 @@ def fetch(name, path):
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import re
-from collections import defaultdict
 from math import isfinite
 from time import sleep
 
@@ -120,7 +120,7 @@ def collect():
         raise ValueError('Station discovery or budget check failed')
     success=0
     by_day={}
-    for code in sorted(stations):
+    for idx,code in enumerate(sorted(stations)):
         try:
             records=normalize(fetch('LAND_OBS',code))
         except HTTPError as err:
@@ -130,7 +130,7 @@ def collect():
         except (ValueError, KeyError, OSError, TypeError):
             continue
         if records: success+=1
-        if success==0 and list(sorted(stations)).index(code)>=8:
+        if success==0 and idx>=8:
             raise ValueError('No valid observations')
         for instant,values in records.items():
             day=instant[:10]
@@ -150,6 +150,60 @@ def collect():
     print(success,'locations with readings',len(dates),'UTC dates through',end)
 
 
+def frame_data(path):
+    """Follow the provider's one-time download redirect without forwarding the key."""
+    req=Request(ROOT+FEEDS['MAP_IMAGES']+path,headers={
+        'apikey':os.environ['METOFFICE_MAP_IMAGES_API_KEY'].strip(),'Accept':'image/png'})
+    client=build_opener(Direct)
+    try:
+        response=client.open(req,timeout=25)
+    except HTTPError as err:
+        if err.code not in (302,303,307): raise
+        dest=err.headers['Location']
+        parsed=urlsplit(dest)
+        if parsed.scheme!='https' or not (parsed.hostname or '').endswith(('.amazonaws.com','.metoffice.gov.uk','.blob.core.windows.net')):
+            raise ValueError('Not a provider download host')
+        response=client.open(Request(dest),timeout=25)
+    with response:
+        payload=response.read(4_000_001)
+    if len(payload)>4_000_000 or not payload.startswith(b'\x89PNG\r\n\x1a\n'):
+        raise ValueError('Invalid map')
+    return payload
+
+
+def frame_info(info):
+    """Accept public product fields only. No API order name or signed URL is saved."""
+    start=datetime.fromisoformat(info['runDateTime'].replace('Z','+00:00')).astimezone(timezone.utc)
+    lead=int(info['timesteps'][0])
+    if lead<0 or lead>384: raise ValueError('Unexpected forecast hour')
+    label=' '.join(info['parameters']).replace('_',' ').strip()
+    if not re.fullmatch('[a-zA-Z0-9 .-]{1,100}', label): raise ValueError('Unexpected layer')
+    return dict(run=start.strftime('%Y-%m-%d %H:%M'),valid=(start+timedelta(hours=lead)).strftime('%Y-%m-%d %H:%M'),
+                hours=lead,layer=label)
+
+
+def maps(orders):
+    choices={}
+    for order in orders:
+        if 'uk' not in order['modelId'].lower(): continue
+        path='orders/'+quote(order['orderId'],safe='')+'/latest'
+        for item in fetch('MAP_IMAGES',path)['orderDetails']['files']:
+            info=frame_info(item)
+            if info['hours']>24 or info['hours']%3: continue
+            key=info['layer'],info['hours']
+            if key not in choices or info['run']>choices[key][0]['run']:
+                choices[key]=info,path+'/'+quote(item['fileId'],safe='')+'/data?includeLand=true&legend=true'
+    frames=[]
+    payloads=[]
+    for key,(info,path) in sorted(choices.items()):
+        payloads.append(frame_data(path))
+        frames.append(dict(**info,file='map-%03d.png'%(len(frames)+1)))
+    if frames:
+        for old in BASE.glob('map-*.png'): old.unlink()
+        for item,blob in zip(frames,payloads): (BASE/item['file']).write_bytes(blob)
+    return frames
+
+
 def model_info():
     result = read('models',{})
     for feed in ['MAP_IMAGES','MODELS']:
@@ -162,10 +216,13 @@ def model_info():
                     stamps=[datetime.fromisoformat(x['runDateTime'].replace('Z','+00:00')).isoformat() for x in entry['completeRuns']]
                     if stamps: rows[entry['modelId']]=sorted(set(stamps))
             if rows:
-                result[feed]={'checked':STAMP,'runs':rows}
+                result[feed]={**result.get(feed,{}),'checked':STAMP,'runs':rows}
             print(feed,'available models',len(rows))
             orders=fetch(feed,'orders'+suffix)['orders']
             print(feed,'order count',len(orders))
+            if feed=='MAP_IMAGES' and rows and orders:
+                frames=maps(orders)
+                if frames: result[feed]['frames']=frames
         except HTTPError as err:
             hints=err.read(1000).lower()
             tag=next((s for s in ('invalid api key','not subscribed','forbidden','quota','unauthorized','invalid subscription','invalid credentials') if s.encode() in hints),'')

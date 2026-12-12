@@ -52,3 +52,9 @@ select{font:inherit;color:var(--ink);background:#121d28;border:1px solid var(--l
 
 .weather-dates ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.5rem 1.25rem;list-style:none;padding:0}
 .weather-dates a{display:block;padding:.55rem 0;border-top:1px solid currentColor;text-underline-offset:.2em}
+
+.archive-views{display:flex;flex-wrap:wrap;gap:.35rem;padding:1rem 0 .35rem}
+.archive-views a{font-weight:680;padding:.45rem .8rem;border:1px solid var(--line);border-radius:.48rem;color:var(--ink);text-decoration:none}
+.archive-views a:hover{border-color:var(--accent)}
+.archive-views [aria-current=page]{color:var(--base);background:var(--accent)}
+@media(max-width:540px){.archive-views{gap:.25rem}.archive-views a{font-size:.86rem;padding:.4rem .45rem}}

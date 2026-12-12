@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_run:
+    workflows: [UK weather archive, Global climate archive]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -14,22 +18,28 @@ concurrency:
 
 jobs:
   build:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: main
           persist-credentials: false
       - uses: actions/configure-pages@v5
       - name: Check station comparisons, source flags and daily pagination
         run: |
-          node --test weather.test.mjs
+          node --test weather.test.mjs tests/*.test.mjs
           node scripts/build-examples.mjs --check
       - name: Prepare static files
         run: |
           mkdir -p dist
           cp index.html style.css app.mjs stations.mjs model.mjs sitemap.xml dist/
-          cp -R christmas comparisons groundhog weather-loom dist/
+          cp -R christmas comparisons groundhog weather-loom climate uk dist/
           mkdir -p dist/data
           cp data/stations.json data/groundhog.json dist/data/
       - uses: actions/upload-pages-artifact@v5

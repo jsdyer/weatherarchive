@@ -1,0 +1,29 @@
+"""Receive only checked public fields from the separate read-only collection job."""
+import json
+from pathlib import Path
+import re
+import shutil
+import sys
+
+def save(source, target):
+    files=list(source.iterdir())
+    for f in files:
+        if f.is_symlink() or not f.is_file() or f.stat().st_size>4_000_000:
+            raise ValueError('Unexpected archive item')
+        if re.fullmatch(r'(?:status|stations|models|\d{4}-\d\d-\d\d)\.json', f.name):
+            if not isinstance(json.loads(f.read_text()),dict): raise ValueError('Invalid document')
+        elif re.fullmatch(r'map-\d{3}\.png',f.name):
+            if not f.read_bytes().startswith(b'\x89PNG\r\n\x1a\n'): raise ValueError('Invalid image')
+        else:
+            raise ValueError('Unexpected filename')
+    status=json.loads((source/'status.json').read_text())
+    if status['checked']<json.loads((target/'status.json').read_text())['checked']:
+        raise ValueError('Stale replay')
+    if not all((source/(day+'.json')).is_file() for day in status['dates']):
+        raise ValueError('Incomplete download')
+    for old in target.glob('map-*.png'):
+        if not (source/old.name).is_file(): old.unlink()
+    for f in files: shutil.copyfile(f,target/f.name)
+
+if __name__=='__main__':
+    save(Path(sys.argv[1]),Path('uk/data'))

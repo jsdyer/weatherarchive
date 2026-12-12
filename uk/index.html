@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hourly UK weather map and station comparisons · Weather Archive</title>
+<meta name="description" content="Replay UK weather station readings hour by hour. Compare temperatures, wind, humidity, pressure and visibility across two places and find extremes.">
+<link rel="icon" href="../weather-loom/archive.svg" type="image/svg+xml"><link rel="canonical" href="https://coolcode.ca/weatherarchive/uk/">
+<link rel="stylesheet" href="../style.css?v=regions"><link rel="stylesheet" href="uk.css">
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<script type="module" src="uk.mjs"></script>
+</head>
+<body>
+<header class="top"><div><a href="https://coolcode.ca/">CoolCode</a><a href="https://datahub.metoffice.gov.uk/docs/g/category/observations/overview">Met Office data guide ↗</a></div></header>
+<main>
+<nav class="archive-views" aria-label="Weather Archive"><a href="../">Canadian stations</a><a href="../climate/">Global climate</a><a href="../uk/" aria-current="page">UK weather</a></nav>
+<section class="intro archive-intro"><div><h1>UK weather</h1><p>Where was it warmest, windiest or hardest to see? Replay an hour, then compare any two stations.</p></div></section>
+<div id="progress" role="status">Opening the saved UK weather archive…</div>
+<div id="dashboard" hidden>
+<section id="time" class="panel" aria-label="Choose a measurement and time">
+<div class="settings">
+<label>Measure<select id="metric"></select></label>
+<label>Archive date<select id="day"></select></label>
+<label>Hour (UTC)<select id="hour"></select></label>
+<button id="play" type="button">Play day</button>
+</div>
+<div class="scrub"><button class="secondary" id="back" aria-label="Previous hour">←</button><input type="range" min="0" max="23" value="0" id="cursor" aria-label="Hour on this date"><button class="secondary" id="next" aria-label="Next hour">→</button></div>
+<div class="section-head"><strong id="instant"></strong><a href="./" id="share">Link to this comparison</a></div>
+<div class="extremes">
+<button class="summary secondary" id="high"></button><button class="summary secondary alt" id="low"></button>
+<button id="opposites" title="Match the highest and lowest available readings">Compare extremes</button>
+</div>
+</section>
+<div class="explore">
+<section class="panel atlas">
+<h2>Station map</h2>
+<div class="actions map-pick"><label>Click a dot to set<select id="slot"><option value="a">Station A</option><option value="b">Station B</option></select></label><a href="#rank">Rank all stations ↓</a></div>
+<div class="mapbox"><svg id="map" viewBox="0 0 430 625" role="group" aria-label="Map of readings. Choose either station with the selectors alongside this map."></svg><output id="hover"></output></div>
+<div class="key"><span id="min"></span><div></div><span id="max"></span></div>
+<p class="quiet" id="coverage"></p>
+</section>
+<section class="panel pair" id="compare">
+<h2>Compare two stations</h2>
+<p class="quiet">Find the nearest station by town or coordinates, or choose straight from the lists.</p>
+<form id="lookup">
+<label for="town">UK town, area or latitude, longitude</label>
+<div class="actions"><input id="town" type="search" placeholder="Try Glasgow or 51.51, -0.13" list="cities" maxlength="100" required><datalist id="cities"></datalist>
+<button>Find</button></div>
+</form>
+<div id="results" role="status"></div>
+<div id="settings">
+<label class="a">Station A<select id="a"></select></label>
+<label class="b">Station B<select id="b"></select></label>
+</div>
+<div class="actions examples"><button class="secondary" id="capital">London and Edinburgh</button><button class="secondary" id="surprise">Surprise me</button></div>
+<div id="match"></div>
+<figure>
+<figcaption id="trend-name"></figcaption>
+<svg id="trend" viewBox="0 0 440 190" role="img" aria-labelledby="trend-name"></svg>
+<input type="range" id="plot-cursor" aria-label="Compare at this hour">
+<p id="summary"></p>
+</figure>
+<details><summary>All hourly readings for these stations</summary>
+<div class="tablewrap"><table id="details"></table></div></details>
+</section>
+</div>
+<section class="panel" id="rank">
+<div class="section-head"><h2>Rank the stations</h2><label>Order<select id="sort"><option value="high">Highest first</option><option value="low">Lowest first</option><option value="name">Area name</option></select></label></div>
+<label>Filter by area or station code<input type="search" id="filter" placeholder="Type an area or code"></label>
+<p id="rank-info"></p>
+<div class="scroll"><table id="rankings"></table></div>
+</section>
+<section id="forecast" class="panel" hidden>
+<h2>Forecast maps</h2>
+<p class="quiet">These are model forecasts. The dots above are actual observations.</p>
+<div class="actions"><label>Forecast<select id="product"></select></label><label>Valid time (UTC)<select id="valid"></select></label></div>
+<img id="image" alt="Met Office forecast map"><p id="issued"></p></section>
+<section id="sources" class="panel">
+<h2>Reading this archive</h2>
+<p id="fresh"></p>
+<p>Map dots mark the centre of each station’s geohash cell, generally within a kilometre. The provider reports a local area rather than a town name for some stations. Compare the distance before treating a reading as local. Mountain tops and exposed coasts can differ sharply from nearby towns.</p>
+<p>Colours run from low to high among reporting stations on the selected date. A grey ring marks a missing reading. Station instruments and reporting schedules vary. Wind and gust speeds are converted to km/h. All hours use UTC, including during British Summer Time.</p>
+<details id="runs" hidden><summary>Which forecast runs were available?</summary><p>Each time marks when a forecast model started, in UTC. Availability is checked with the archive. The observations above come directly from instruments.</p><div id="model-list"></div></details>
+<p><strong>Powered by Met Office data</strong> · <a href="https://datahub.metoffice.gov.uk/docs/g/category/observations/overview">Land observations</a> · <a href="https://datahub.metoffice.gov.uk/docs/f/category/map-images/overview">Map images</a> · Coastlines from <a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/">Natural Earth</a>.</p>
+<p>Place matching runs locally for the listed places. A separate place search can send the town name to <a href="https://open-meteo.com/">Open-Meteo</a> using GeoNames data. Enter coordinates to calculate distance entirely in this browser.</p>
+</section>
+</div></main>
+<footer><a href="../">Compare Canadian stations</a> · <a href="/warningreplay/">Warning Replay</a> · <a href="/report/?tool=weatherarchive">Report an issue</a></footer>
+</body></html>

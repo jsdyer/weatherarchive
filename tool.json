@@ -1,7 +1,7 @@
 {
   "id": "weatherarchive",
   "title": "Weather Archive",
-  "description": "Compare Canadian station weather, explore Christmas or a birthday across decades, and check the weather after Shubenacadie Sam’s predictions.",
+  "description": "Compare weather stations in Canada and worldwide, replay UK observations by the hour, or look up Christmas and birthday weather across decades.",
   "category": "places",
   "tags": [
     "eccc",
@@ -26,7 +26,14 @@
     "montréal",
     "st. john’s",
     "white Christmas",
-    "birthday weather"
+    "birthday weather",
+    "NOAA",
+    "ERA5",
+    "UK",
+    "Met Office",
+    "wind speed",
+    "visibility",
+    "global climate"
   ],
   "icon": "history",
   "url": "/weatherarchive/",
@@ -34,8 +41,9 @@
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "live",
-    "detail": "ECCC supplies live station queries and historical comparisons. Nova Scotia’s 1999–2023 groundhog predictions are paired with 42 archived days each."
+    "mode": "mixed",
+    "cadence": "Daily UK checks and weekly global checks",
+    "detail": "Canadian ECCC and global NOAA station lookups, archived hourly Met Office reports and global climate comparisons. ERA5 values are model estimates."
   },
   "use_cases": [
     {
@@ -65,6 +73,14 @@
     {
       "path": "christmas/",
       "title": "Was it a white Christmas? Weather on any calendar date"
+    },
+    {
+      "path": "uk/",
+      "title": "Replay an hourly UK weather map and compare two stations"
+    },
+    {
+      "path": "climate/",
+      "title": "Compare daily temperatures and precipitation worldwide"
     }
   ]
 }
