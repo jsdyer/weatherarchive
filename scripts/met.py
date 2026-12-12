@@ -270,7 +270,7 @@ def maps(orders):
             run=stamp.strftime('%Y-%m-%d %H:%M')
             existing=[item for item in old if item['run']==run and item.get('region')=='Europe']
             if existing and all((BASE/x['file']).is_file() for x in existing):
-                frames.extend(existing)
+                frames.extend([f for f in existing if f['product']!='land' or not frames])
                 continue
             products_by_hour={}
             for info,allowed,target in pool.map(lambda x:describe(x,path),rows):
@@ -349,14 +349,15 @@ def model_info():
                 if re.fullmatch(r'[a-zA-Z0-9._-]{1,48}',entry['modelId']):
                     stamps=[datetime.fromisoformat(x['runDateTime'].replace('Z','+00:00')).isoformat() for x in entry['completeRuns']]
                     if stamps: rows[entry['modelId']]=sorted(set(stamps))
-            if rows:
+            if rows and feed!='MAP_IMAGES':
                 result[feed]={**result.get(feed,{}),'checked':STAMP,'runs':rows}
             print(feed,'available models',len(rows))
             orders=fetch(feed,'orders'+suffix)['orders']
             print(feed,'order count',len(orders))
             if feed=='MAP_IMAGES' and rows and orders:
                 frames=maps(orders)
-                if frames: result[feed]['frames']=frames
+                if frames:
+                    result[feed]={'checked':STAMP,'runs':rows,'frames':frames}
         except HTTPError as err:
             hints=err.read(1000).lower()
             tag=next((s for s in ('invalid api key','not subscribed','forbidden','quota','unauthorized','invalid subscription','invalid credentials') if s.encode() in hints),'')

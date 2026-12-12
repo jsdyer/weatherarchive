@@ -76,12 +76,17 @@ def refresh(today):
         for year in years:
             months=[m for m in range(1,(12 if year!=end.year else end.month)+1)
                     if not (BASE/f'{year}-{m:02d}.bin').exists()
+                    or (BASE/f'{year}-{m:02d}.bin').stat().st_size!=360*181*2
                     or (end.year-year)*12+end.month-m<=3]
             if months:fetch([year],months)
     except Exception as exc:
         print('::warning::CDS check: '+scrub(exc)+'. Retaining earlier layers. NOAA collection is independent.')
+        return
     months=sorted([p.stem for p in BASE.glob('????-??.bin') if p.stat().st_size==360*181*2],reverse=True)
-    if months:
-        (BASE.parent/'layers.json').write_text(json.dumps(dict(months=months))+'\n')
+    expected={f'{year}-{m:02d}' for year in years
+              for m in range(1,(12 if year!=end.year else end.month)+1)}
+    if expected.issubset(months):
+        checked=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        (BASE.parent/'layers.json').write_text(json.dumps(dict(months=months,checked=checked))+'\n')
 
 if __name__=='__main__':refresh(dt.datetime.now(dt.timezone.utc).date())

@@ -69,3 +69,13 @@ class MetTests(unittest.TestCase):
             save_met.save(source,destination)
             (source/'index.html').write_text('bad')
             with self.assertRaises(ValueError): save_met.save(source,destination)
+
+    def test_missing_maps_do_not_advance_check(self):
+        old={'MAP_IMAGES':{'checked':'previous'}}
+        def fetch(feed,path):
+            if path.startswith('runs'):
+                return {'runs':[{'modelId':'model1','completeRuns':[{'runDateTime':'2026-12-12T00:00:00Z'}]}]}
+            return {'orders':[{}]}
+        with patch.object(met,'read',return_value=old),patch.object(met,'save') as save,patch.object(met,'fetch',side_effect=fetch),patch.object(met,'maps',return_value=[]):
+            met.model_info()
+            self.assertEqual(save.call_args.args[1]['MAP_IMAGES']['checked'],'previous')

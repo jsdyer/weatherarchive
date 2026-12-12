@@ -29,6 +29,7 @@ def check(page):
     page.fill('#search','London')
     page.locator('#places button').first.click()
     assert page.is_visible('#chosen')
+    assert 'Greater London' in page.inner_text('#place-label')
     assert 'lat=' in page.get_attribute('#share','href')
     assert page.locator('#maps .field i').first.is_visible()
     page.locator('#map1').click(position={'x':100,'y':115})

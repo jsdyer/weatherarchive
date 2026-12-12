@@ -325,6 +325,7 @@ async function init(){
  for(const m of maps.months.filter(d=>/^\d{4}-\d{2}$/.test(d)))$('layer').add(opt(m,m+' · ERA5 mean'));
  layers.push(...maps.months.filter(validMonth).sort());
  $('layers').hidden=!layers.length;
+ if(maps.checked)say('map-checked',layers.length+' monthly grids · ERA5 checked '+maps.checked.slice(0,10));
  $('map-time').max=String(Math.max(0,layers.length-1));
  if(layers.length&&p.has('layer')){
    if(p.has('lat')&&p.has('lon')&&Math.abs(+p.get('lat'))<=90&&Math.abs(+p.get('lon'))<=180){
@@ -332,7 +333,6 @@ async function init(){
    }
    $('change').checked=p.get('change')==='1';
    await changeMonth(layers.includes(p.get('layer'))?p.get('layer'):layers.at(-1));
-   if(location.hash==='#layers')$('layers').scrollIntoView();
    if(location.hash==='#layers')$('layers').scrollIntoView();
  }
 }

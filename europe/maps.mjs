@@ -168,6 +168,8 @@ function search(){
   if(!catalogue)return;
   const terms=fold($('search').value).split(/\s+/).filter(Boolean);
   const hits=terms.length?catalogue.filter(r=>terms.every(t=>r.key.includes(t))):[];
+  const rank=r=>terms.reduce((count,t)=>count+(r.words.includes(t)?1:0),0);
+  hits.sort((a,b)=>rank(b)-rank(a));
   $('matches').textContent=terms.length?hits.length.toLocaleString('en')+' matches · Select to pin this location.':'Search '+catalogue.length.toLocaleString('en')+' station locations by name, country or ID. Some stations are historical.';
   const box=$('places');
   box.replaceChildren();
@@ -200,7 +202,8 @@ $('where').ontoggle=async()=>{
     const rows=await result.json();
     catalogue=rows.filter(s=>project(s[2],s[3])).map(s=>{
       const label=s[1]+' · '+s[4];
-      return {s,label,key:fold(label+' '+s[0])};
+      const key=fold(label+' '+s[0]);
+      return {s,label,key,words:key.split(/[^\p{L}\p{N}]+/u)};
     });
     search();
   }catch{$('matches').textContent='Station search unavailable. Select a point on the map instead.';}
