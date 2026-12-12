@@ -14,6 +14,7 @@ concurrency:
   cancel-in-progress: false
 permissions:
   contents: read
+  actions: read
 jobs:
   collect:
     if: github.ref == 'refs/heads/main'
@@ -25,6 +26,11 @@ jobs:
           persist-credentials: false
       - name: Check feed handling
         run: python3 -m unittest discover -s tests -p 'test_met.py'
+      - name: Reuse the last verified map run
+        if: inputs.scope != 'check'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/restore_met.py uk/data --optional
       - name: Archive UK weather and model runs
         env:
           SCOPE: ${{ inputs.scope || 'auto' }}
@@ -62,7 +68,7 @@ jobs:
           path: ${{ runner.temp }}/uk-archive
       - name: Update validated public weather files only
         run: |
-          python3 scripts/save_met.py "$RUNNER_TEMP/uk-archive"
+          python3 scripts/save_met.py "$RUNNER_TEMP/uk-archive" "$GITHUB_RUN_ID"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- uk/data/

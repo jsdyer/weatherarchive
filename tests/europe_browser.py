@@ -1,4 +1,4 @@
-"""Local verification of the two model map viewers. Run python scripts/europe_stations.py . before testing."""
+"""Local verification of the two model map viewers. Prepare the map data as documented in README.md."""
 from playwright.sync_api import sync_playwright
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from threading import Thread

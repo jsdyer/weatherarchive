@@ -4,8 +4,12 @@ from pathlib import Path
 import re
 import shutil
 import sys
+if __package__:
+    from .restore_met import manifest, checksum, RUN
+else:
+    from restore_met import manifest, checksum, RUN
 
-def save(source, target):
+def save(source, target, run=None):
     files=list(source.iterdir())
     for f in files:
         if f.is_symlink() or not f.is_file() or f.stat().st_size>4_000_000:
@@ -21,9 +25,20 @@ def save(source, target):
         raise ValueError('Stale replay')
     if not all((source/(day+'.json')).is_file() for day in status['dates']):
         raise ValueError('Incomplete download')
+    if run:
+        if not RUN.fullmatch(run):raise ValueError('Invalid workflow run')
+        models=json.loads((source/'models.json').read_text())
+        data=models['MAP_IMAGES']
+        expected=manifest(data)
+        if set(expected)!={f.name for f in files if f.suffix=='.png'}:
+            raise ValueError('Missing or unexpected forecast maps')
+        for name,frame in expected.items():frame['sha256']=checksum(source/name)
+        data['artifactRun']=run
+        (source/'models.json').write_text(json.dumps(models,separators=(',',':'),sort_keys=True)+'\n')
+        files=[f for f in files if f.suffix=='.json']
     for old in target.glob('map-*.png'):
-        if not (source/old.name).is_file(): old.unlink()
+        if run or not (source/old.name).is_file(): old.unlink()
     for f in files: shutil.copyfile(f,target/f.name)
 
 if __name__=='__main__':
-    save(Path(sys.argv[1]),Path('uk/data'))
+    save(Path(sys.argv[1]),Path('uk/data'),sys.argv[2])

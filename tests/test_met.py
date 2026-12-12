@@ -79,3 +79,31 @@ class MetTests(unittest.TestCase):
         with patch.object(met,'read',return_value=old),patch.object(met,'save') as save,patch.object(met,'fetch',side_effect=fetch),patch.object(met,'maps',return_value=[]):
             met.model_info()
             self.assertEqual(save.call_args.args[1]['MAP_IMAGES']['checked'],'previous')
+
+    def test_rolling_maps_restored_with_only_verified_files(self):
+        from scripts import restore_met
+        with tempfile.TemporaryDirectory() as root:
+            source=Path(root)/'input'
+            destination=Path(root)/'site'
+            for folder in (source,destination):
+                folder.mkdir()
+                (folder/'status.json').write_text('{"dates":[],"checked":"today"}')
+            frames=[]
+            for layer in ('cloud','temperature','rain','pressure'):
+                for hours in range(0,25,3):
+                    name=f'map-2026010212-{layer}-{hours:02d}.png'
+                    frames.append(dict(file=name,region='Europe',product=layer,hours=hours))
+                    (source/name).write_bytes(b'\x89PNG\r\n\x1a\n'+name.encode())
+            (source/'models.json').write_text(json.dumps({'MAP_IMAGES':{'frames':frames}}))
+            save_met.save(source,destination,'456')
+            self.assertFalse(list(destination.glob('*.png')))
+            def download(cmd,**opts):
+                shutil.copytree(source,cmd[-1],dirs_exist_ok=True)
+            with patch.object(restore_met.subprocess,'run',side_effect=download):
+                restore_met.restore(destination)
+                self.assertEqual(len(list(destination.glob('*.png'))),36)
+                (source/frames[0]['file']).write_bytes(b'\x89PNG\r\n\x1a\ncorrupted')
+                with self.assertRaises(ValueError):
+                    restore_met.restore(destination)
+            (source/frames[0]['file']).unlink()
+            with self.assertRaises(ValueError):save_met.save(source,destination,'457')

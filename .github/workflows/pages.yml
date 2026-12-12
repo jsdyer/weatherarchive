@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: github-pages
@@ -43,6 +44,10 @@ jobs:
           mkdir -p dist/data
           cp data/stations.json data/groundhog.json dist/data/
           python3 scripts/europe_stations.py dist
+      - name: Restore and verify forecast images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/restore_met.py dist/uk/data
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
