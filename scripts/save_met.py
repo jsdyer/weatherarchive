@@ -5,8 +5,10 @@ import re
 import shutil
 import sys
 if __package__:
+    from .rain import validate
     from .restore_met import manifest, checksum, RUN
 else:
+    from rain import validate
     from restore_met import manifest, checksum, RUN
 
 def save(source, target, run=None):
@@ -16,6 +18,10 @@ def save(source, target, run=None):
             raise ValueError('Unexpected archive item')
         if re.fullmatch(r'(?:status|stations|models|\d{4}-\d\d-\d\d)\.json', f.name):
             if not isinstance(json.loads(f.read_text()),dict): raise ValueError('Invalid document')
+        elif f.name=='rain.json':
+            previous=target/f.name
+            if not previous.exists() or f.read_bytes()!=previous.read_bytes():
+                validate(json.loads(f.read_text()),json.loads(previous.read_text()) if previous.exists() else None)
         elif re.fullmatch(r'map-\d{10}-(temperature|cloud|pressure|rain|land)-\d{2}\.png',f.name):
             if not f.read_bytes().startswith(b'\x89PNG\r\n\x1a\n'): raise ValueError('Invalid image')
         else:

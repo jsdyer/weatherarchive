@@ -150,21 +150,25 @@ def collect():
     print(success,'locations with readings',len(dates),'UTC dates through',end)
 
 
-def frame_data(path, accept='image/png'):
+def product_data(feed, path, accept, timeout=25):
     """Follow the provider's one-time download redirect without forwarding the key."""
-    req=Request(ROOT+FEEDS['MAP_IMAGES']+path,headers={
-        'apikey':os.environ['METOFFICE_MAP_IMAGES_API_KEY'].strip(),'Accept':accept})
+    req=Request(ROOT+FEEDS[feed]+path,headers={
+        'apikey':os.environ['METOFFICE_'+feed+'_API_KEY'].strip(),'Accept':accept})
     client=build_opener(Direct)
     try:
-        response=client.open(req,timeout=25)
+        response=client.open(req,timeout=timeout)
     except HTTPError as err:
         if err.code not in (302,303,307): raise
         dest=err.headers['Location']
         parsed=urlsplit(dest)
         if parsed.scheme!='https' or not (parsed.hostname or '').endswith(('.amazonaws.com','.metoffice.gov.uk','.blob.core.windows.net')):
             raise ValueError('Not a provider download host')
-        response=client.open(Request(dest),timeout=25)
-    with response:
+        response=client.open(Request(dest),timeout=timeout)
+    return response
+
+
+def frame_data(path, accept='image/png'):
+    with product_data('MAP_IMAGES',path,accept) as response:
         payload=response.read(4_000_001)
     if len(payload)>4_000_000 or not payload.startswith(b'\x89PNG\r\n\x1a\n'):
         raise ValueError('Invalid map')

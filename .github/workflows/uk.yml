@@ -35,9 +35,12 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: main
           persist-credentials: false
       - name: Check feed handling
-        run: python3 -m unittest discover -s tests -p 'test_met.py'
+        run: |
+          python3 -m unittest discover -s tests -p 'test_met.py'
+          python3 -m unittest discover -s tests -p 'test_rain.py'
       - name: Reuse the last verified map run
         if: inputs.scope != 'check'
         env:
@@ -56,6 +59,47 @@ jobs:
             check) python3 scripts/met.py --check ;;
             *) exit 2 ;;
           esac
+      - name: Check for a new UK midnight precipitation file
+        id: rain
+        if: inputs.scope != 'check'
+        continue-on-error: true
+        env:
+          METOFFICE_MODELS_API_KEY: ${{ secrets.METOFFICE_MODELS_API_KEY }}
+        run: python3 scripts/rain.py --check
+      # The serialized job checks out current main on reruns. A date-only cache
+      # marker guards failures after the metered request but before publication.
+      - uses: actions/cache/restore@v5
+        id: attempted
+        if: steps.rain.outputs.day
+        with:
+          lookup-only: true
+          key: uk-precipitation-${{ steps.rain.outputs.day }}
+          path: ${{ runner.temp }}/rain-day
+      - name: Report an earlier uncommitted attempt
+        if: steps.attempted.outputs.cache-hit == 'true'
+        run: echo '::warning::UK grid already requested today. Preserving the previous forecast.'
+      - name: Prepare and test the grid reader
+        if: steps.rain.outputs.day && steps.attempted.outputs.cache-hit != 'true'
+        id: decoder
+        continue-on-error: true
+        env:
+          DAY: ${{ steps.rain.outputs.day }}
+        run: |
+          python3 -m pip install --only-binary=:all: -r scripts/requirements-rain.txt
+          python3 -m unittest discover -s tests -p 'test_rain.py'
+          echo "$DAY" > "$RUNNER_TEMP/rain-day"
+      - uses: actions/cache/save@v5
+        if: steps.decoder.outcome == 'success'
+        with:
+          key: uk-precipitation-${{ steps.rain.outputs.day }}
+          path: ${{ runner.temp }}/rain-day
+      - name: Estimate town precipitation rates from the midnight grid
+        if: steps.decoder.outcome == 'success'
+        continue-on-error: true
+        env:
+          DAY: ${{ steps.rain.outputs.day }}
+          METOFFICE_MODELS_API_KEY: ${{ secrets.METOFFICE_MODELS_API_KEY }}
+        run: python3 scripts/rain.py --collect "$DAY"
       - uses: actions/upload-artifact@v5
         if: inputs.scope != 'check'
         with:
@@ -85,7 +129,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- uk/data/
           if ! git diff --cached --quiet; then
-            git commit -m 'Save Met Office observations and run times'
+            git commit -m 'Save Met Office observations, model times and town forecasts'
             git pull --rebase origin main
             git push origin HEAD:main
           fi
