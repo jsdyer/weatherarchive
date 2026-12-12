@@ -2,3 +2,6 @@ main{padding-block:1rem}.intro{padding-block:1.45rem}.intro h1{font-size:clamp(2
 @media(max-width:790px){.mapcols,.pair,.pickers{grid-template-columns:1fr}.panel{padding:.8rem}#list{max-height:13rem}.paging{gap:.3rem}#chart{min-height:136px}.bar button{font-size:.95rem}.coords input{width:7rem}.pickers{gap:.5rem}.pair{gap:.5rem}#layers select{margin:0}}
 
 #layers #scale.delta:not(:empty)::before{background:linear-gradient(90deg,#265bbf,#a7d7f5,#faf7f0,#faad7d,#b12233)}#layers #scale{font-size:.9rem}#layers .bar{margin:.35rem 0}#layers{scroll-margin-top:2rem}#change{accent-color:var(--accent)}
+
+#city-hits{display:grid;gap:.3rem;max-height:12rem;overflow:auto;margin-bottom:.5rem}
+#city-hits button{text-align:left;border-color:var(--accent);font-size:.91rem;overflow-wrap:anywhere}

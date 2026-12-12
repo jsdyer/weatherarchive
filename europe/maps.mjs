@@ -170,7 +170,7 @@ function search(){
   const hits=terms.length?catalogue.filter(r=>terms.every(t=>r.key.includes(t))):[];
   const rank=r=>terms.reduce((count,t)=>count+(r.words.includes(t)?1:0),0);
   hits.sort((a,b)=>rank(b)-rank(a));
-  $('matches').textContent=terms.length?hits.length.toLocaleString('en')+' matches · Select to pin this location.':'Search '+catalogue.length.toLocaleString('en')+' station locations by name, country or ID. Some stations are historical.';
+  $('matches').textContent=terms.length?hits.length.toLocaleString('en')+' matches · Select to pin this location.':'Search '+catalogue.length.toLocaleString('en')+' cities and station locations by name, country or ID. Some stations are historical.';
   const box=$('places');
   box.replaceChildren();
   box.scrollTop=0;

@@ -25,7 +25,7 @@ let status,stations,ids,places,coast,points={},timer,archive={},day,metric=0,win
     observations={},pair=[],ranks=[],low,high,version=0,lookupVersion=0;
 const line=n=>n===null?'No reading':format(n)+' '+metrics[metric][1];
 const title=id=>stations[id][0]+' · '+id;
-const stationLabels={};
+const stationLabels={},towns={};
 const choose=(k,v)=>{if([...$(k).options].some(o=>o.value===v)) $(k).value=v;};
 function setPair(a,b){
   if(a===b)b=ids.find(v=>v!==a);
@@ -94,6 +94,7 @@ function showRanks(){
     const row=html('tr'),area=html('td'),number=html('td',format(n)),actions=html('td');
     if(pair.includes(id)) row.dataset.station=id===pair[0]?'a':'b';
     area.append(html('b',stations[id][0]),html('small',stations[id][1]+' · '+id));
+    if(towns[id])area.append(html('small','Nearest to '+towns[id].join(', ')));
     for(const k of ['a','b']){
       const btn=html('button',k.toUpperCase(),{className:k==='a'?'':'secondary'});
       btn.setAttribute('aria-label','Select '+title(id)+' as '+k.toUpperCase());
@@ -112,6 +113,7 @@ function showPair(){
     const wind=(metric===3||metric===4)&&r?.[6]?' from '+r[6]:'';
     card.append(html('span',(i?'B':'A')+' · '+stations[id][0]),html('strong',line(value(r,metric))+wind),
                 html('small',country+' · '+lat.toFixed(2)+', '+lon.toFixed(2)));
+    if(towns[id])card.append(html('small','Nearest to '+towns[id].join(', ')));
     $('match').append(card);
   }
   const data=Array.from({length:24},(_,i)=>[i,...pair.map(id=>value(archive[stamp(i)]?.[id],metric))]);
@@ -234,7 +236,8 @@ function nearby() {
   const loc=coordinates(q);
   if(loc) return closest(...loc,q);
   const area=q.toLowerCase();
-  const match=places.find(([name])=>name.toLowerCase()===area);
+  const prefix=places.filter(([name])=>name.toLowerCase().startsWith(area));
+  const match=places.find(([name])=>name.toLowerCase()===area)||(q.length>=3&&prefix.length===1?prefix[0]:null);
   if(match) return closest(match[1],match[2],match[0]);
   const options=ids.filter(id=>stationLabels[id].toLowerCase().includes(area));
   const results=$('results');
@@ -251,13 +254,14 @@ function nearby() {
     results.append(html('p','This sends only the place name to Open-Meteo.'),btn);
   }
 }
-function capital(){
-  setPair(...['London','Edinburgh'].map(place=>nearest(stations,...places.find(r=>r[0]===place).slice(1)).id));
+function capital(first='London'){
+  setPair(...[first,'Edinburgh'].map(place=>nearest(stations,...places.find(r=>r[0]===place).slice(1)).id));
 }
 function setStations(){
   pair=[$('a').value,$('b').value];stop();draw();
 }
 function events(){
+  $('scotland').onclick=()=>{capital('Glasgow');setStations();};
   $('town').oninput=()=>{lookupVersion++;$('results').replaceChildren();};
   $('lookup').onsubmit=e=>{e.preventDefault();nearby();};
   $('day').onchange=()=>openDay();
@@ -301,6 +305,13 @@ async function init(){
   [status,stations,coast,places]=await Promise.all(['data/status','data/stations','coast','places'].map(p=>json(p+'.json')));
   ids=Object.keys(stations).sort((a,b)=>title(a).localeCompare(title(b)));
   for(const id of ids) stationLabels[id]=title(id)+' · '+stations[id][1];
+  for(const [place,lat,lon] of places){
+    const {id,km}=nearest(stations,lat,lon);
+    if(km<=40&&!stations[id][0].toLowerCase().includes(place.toLowerCase())){
+      (towns[id]??=[]).push(place+' ('+km+' km)');
+    }
+  }
+  for(const [id,locations] of Object.entries(towns))stationLabels[id]+=' · nearest to '+locations.join(', ');
   $('cities').replaceChildren(...places.map(([name])=>new Option(name,name)));
   for(const k of ['a','b']) $(k).replaceChildren(...ids.map(id=>new Option(stationLabels[id],id)));
   $('metric').replaceChildren(...metrics.map(([name,u],i)=>new Option(name+' · '+u,i)));

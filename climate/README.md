@@ -1,5 +1,13 @@
 # Global climate
 
+[Compare cities](https://coolcode.ca/weatherarchive/climate/cities/) uses the same saved ERA5 monthly grids for both places. Search by name, region or country, try Vancouver and Glasgow or [Vancouver and Edinburgh](https://coolcode.ca/weatherarchive/climate/cities/?a=6173331&b=2650225), and select a month to open daily estimates. The daily view requests Open-Meteo data only after the visitor chooses to compare. Its native grid can differ from the one-degree sampling on the monthly chart.
+
+## Place directory and map reuse
+
+* [GeoNames city directory](https://download.geonames.org/export/dump/readme.txt) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The weekly Global climate archive action runs `python scripts/cities.py --refresh`. It joins [cities15000.zip](https://download.geonames.org/export/dump/cities15000.zip) with [admin1CodesASCII.txt](https://download.geonames.org/export/dump/admin1CodesASCII.txt), retaining the last validated file on a download failure. No account or API key is required for these bulk downloads. The index covers cities above 15,000 people and capitals. For smaller locations, the world map accepts coordinates. The search runs locally in the browser.
+* Other tools can reuse the compact `climate/cities/places.json` rows of GeoNames ID, name, latitude, longitude, ISO country and region. Rows are ordered by population. `climate/cities/model.mjs` provides accent-insensitive matching and nearest grid indexing. The Europe map merges city pins with NOAA and Met Office stations. Pins labelled City describe coordinates, with no implied station.
+* Run `python scripts/cities.py .` to package ten-row latitude bands locally. Pages does this at build time using the saved layers in chronological order. Two places require at most two band downloads. Use `python tests/cities_browser.py` with Chromium installed to verify mobile and desktop comparisons. The direct entry points use stable numeric GeoNames IDs. CSVs contain the source, city names, months, and differences.
+
 [Open the monthly comparison](https://coolcode.ca/weatherarchive/climate/). Select high, low or precipitation. Search a station by name, country or GHCN ID, or choose a map point to sort by great-circle distance. Set A and B separately. “Same place a year earlier” changes B. The comparison matches day numbers with two observations, and gives a sum for precipitation or a mean for temperature. Check the number of matches before comparing. NOAA station times and UTC model estimates can represent different periods. A map point is a sampled grid location rather than a weather station.
 
 ## Automatic collection

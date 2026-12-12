@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare city temperatures worldwide · Weather Archive</title>
+<meta name="description" content="Explore monthly temperatures near two cities worldwide. See when one was warmer, find the largest gap and compare daily weather.">
+<link rel="canonical" href="https://coolcode.ca/weatherarchive/climate/cities/">
+<link rel="icon" href="../../weather-loom/archive.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css?v=cities"><link rel="stylesheet" href="../climate.css"><link rel="stylesheet" href="cities.css">
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<script type="module" src="cities.mjs"></script>
+</head><body>
+<header class="top"><div><a href="https://coolcode.ca/">CoolCode</a><a href="../../">Weather Archive</a></div></header>
+<main>
+<nav class="archive-views" aria-label="Weather Archive"><a href="../../">Canadian stations</a><a href="./" aria-current="page">Compare cities</a><a href="../">Global climate</a><a href="../../uk/">UK weather</a><a href="../../europe/">Europe maps</a></nav>
+<section class="intro"><h1>Which city was warmer?</h1>
+<p>Compare monthly mean air temperatures near two cities using the same ERA5 grid. Each point represents a region, so local weather can differ. <a class="mobile-only" href="#plot">See the chart ↓</a></p></section>
+<section class="panel">
+<div class="pair">
+<section class="side"><h2 id="a">Vancouver</h2><label>Change first city<input type="search" id="qa" placeholder="Try Tokyo or Toronto" autocomplete="off" disabled></label><div id="ra" class="suggest"></div></section>
+<section class="side"><h2 id="b">Glasgow</h2><label>Change second city<input type="search" id="qb" placeholder="Try Edinburgh or Lagos" autocomplete="off" disabled></label><div id="rb" class="suggest"></div></section>
+</div>
+<div class="bar" id="presets" hidden><button id="glasgow">Vancouver &amp; Glasgow</button><button id="edinburgh">Vancouver &amp; Edinburgh</button><button id="swap">Swap cities</button><button id="shuffle">Surprise me</button></div>
+<div class="hint" id="info"></div>
+<p id="status" role="status">Opening the city directory…</p>
+<div id="output" hidden>
+<h2 id="summary"></h2><p class="hint" id="context"></p>
+<svg id="plot" role="img" aria-label="Monthly mean temperatures in degrees Celsius. The first city has a solid line and the second a dashed line. Values are in the table below."></svg>
+<label class="scrub">Inspect month <input id="month" type="range" min="0" step="1"></label>
+<p id="reading" aria-live="polite"></p>
+<div class="bar"><button id="peak">Biggest gap</button><a id="daily">Explore this month day by day</a><a id="share">Link to this pair</a></div>
+<details><summary>Monthly values and grid locations</summary>
+<div class="bar"><a id="gridA">First grid point</a><a id="gridB">Second grid point</a><button id="csv">Download CSV</button></div>
+<div class="overflow"><table><thead><tr><th>Month</th><th id="ha"></th><th id="hb"></th><th>First − second</th></tr></thead><tbody id="rows"></tbody></table></div>
+</details></div></section>
+<footer><p>Each value is the monthly mean temperature two metres above the surface at the nearest saved 1° grid point. Coastal waters, city elevation and terrain can all affect the comparison. Each month counts once. A short run of months cannot establish a climate trend.</p>
+<p>Need a smaller place? <a href="../">Use coordinates or a station on the world map</a>. City lookup runs locally. Sharing the link includes your selections.</p>
+<p>Names and coordinates adapted from <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). <a href="https://doi.org/10.24381/cds.f17050d7">ERA5 monthly data</a> · Contains modified Copernicus Climate Change Service information. Neither the European Commission nor ECMWF is responsible for any use that may be made of this information.</p></footer>
+</main></body></html>

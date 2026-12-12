@@ -1,4 +1,5 @@
 import {measures,units,daysIn,searchKey,range,stationMonth,values,compare,distance,gridded,eraDays} from './model.mjs';
+import {indexCities,findCities} from './cities/model.mjs';
 const $=id=>document.getElementById(id), say=(id,text)=>$(id).textContent=text;
 const opt=(v,label)=>new Option(label,v);
 const world=$('world'), ctx=world.getContext('2d');
@@ -46,7 +47,39 @@ function list(){
  }
  $('list').scrollTop=0;
 }
+let cityRows,cityRequest;
+function citySeries(city){return ['',city.place,city.lat,city.lon,'city-'+city.id];}
+async function loadCities(){
+ if(!cityRequest)cityRequest=get('cities/places.json').then(indexCities).catch(()=>[]);
+ cityRows=await cityRequest;
+}
+function cityResults(){
+ const out=$('city-hits'),term=$('query').value.trim();
+ out.replaceChildren();
+ if(term.length<2)return;
+ if(!cityRows){loadCities().then(cityResults);return;}
+ const current=$('country').value;
+ const region=new Intl.DisplayNames(['en'],{type:'region'});
+ const hits=findCities(cityRows,term).filter(c=>!current||region.of(c.cc)===countries[current]);
+ let offset=0;
+ function more(){
+   for(const city of hits.slice(offset,offset+8)){
+     const button=document.createElement('button');
+     button.textContent=city.place+' · ERA5 grid';
+     button.onclick=()=>choose(citySeries(city));
+     out.append(button);
+   }
+   offset+=8;
+   if(offset<hits.length){
+     const button=document.createElement('button');button.textContent='More cities';
+     button.onclick=()=>{button.remove();const i=offset;more();out.children[i].focus();};
+     out.append(button);
+   }
+ }
+ more();
+}
 function filter(){
+ cityResults();
  offset=0;
  const words=searchKey($('query').value).split(/\s+/).filter(Boolean);
  matches=rows.filter(r=>(!$('country').value||r.s[0].slice(0,2)===$('country').value)&&r.s[4+metric()*2]&&words.every(word=>r.key.includes(word)));
@@ -271,8 +304,9 @@ async function run(){
  if(![...a,...b].some(Number.isFinite))return;
  view={a,b,k,N:Math.max(a.length,b.length),unit:units[k]};
  say('source',data.map((d,i)=>(i?'B · ':'A · ')+d.via).join(' / '));
- $('link').hidden=selected.some(s=>!s[0]);
- const q=new URLSearchParams({a:selected[0][0],b:selected[1][0],ma:month(0).value,mb:month(1).value,k});
+ const key=s=>s[0]||s[4];
+ $('link').hidden=selected.some(s=>!key(s));
+ const q=new URLSearchParams({a:key(selected[0]),b:key(selected[1]),ma:month(0).value,mb:month(1).value,k});
  $('link').href='?'+q+'#comparison';
  draw();
 }
@@ -309,7 +343,7 @@ function start(useLink){
  });
  labels();paint();filter();
  if(!useLink||selected.every((s,i)=>sample.examples[s[0]]&&month(i).value===sample.month))run();
- else{markChanged();say('status','Pair restored. Choose Compare months to request the records from NOAA.');}
+ else{markChanged();say('status','Pair restored. Choose Compare months to load daily values from the sources above.');}
 }
 async function init(){
  for(const b of document.querySelectorAll('main button,main input,main select'))b.disabled=true;
@@ -320,7 +354,13 @@ async function init(){
  say('checked',rows.length.toLocaleString('en-CA')+' NOAA stations with a high, low or precipitation series · Directory checked '+sample.checked.slice(0,10)+'. The map shows stations with the selected measure at any time in the archive.');
  for(const b of document.querySelectorAll('main button,main input,main select'))b.disabled=false;
  $('examples').onclick=()=>start(false);
+ const cityKeys=[p.get('a'),p.get('b')].filter(key=>/^city-\d+$/.test(key));
+ if(cityKeys.length){
+   await loadCities();
+   for(const c of cityRows)if(cityKeys.includes('city-'+c.id))local.set('city-'+c.id,citySeries(c));
+ }
  start(p.has('a')&&p.has('b'));
+ if(cityKeys.length&&location.hash==='#comparison')$('comparison').scrollIntoView();
  const maps=await get('layers.json').catch(()=>({months:[]}));
  for(const m of maps.months.filter(d=>/^\d{4}-\d{2}$/.test(d)))$('layer').add(opt(m,m+' · ERA5 mean'));
  layers.push(...maps.months.filter(validMonth).sort());
