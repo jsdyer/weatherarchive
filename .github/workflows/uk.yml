@@ -7,14 +7,20 @@ jobs:
   collect:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Test UK data feeds
+      - name: Archive UK weather and model runs
         env:
           METOFFICE_LAND_OBS_API_KEY: ${{ secrets.METOFFICE_LAND_OBS_API_KEY }}
           METOFFICE_MAP_IMAGES_API_KEY: ${{ secrets.METOFFICE_MAP_IMAGES_API_KEY }}
           METOFFICE_MODELS_API_KEY: ${{ secrets.METOFFICE_MODELS_API_KEY }}
-        run: python3 scripts/met.py --test
+        run: python3 scripts/met.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: met-office-archive
+          path: uk/data/*.json
+          if-no-files-found: error
+          retention-days: 7

@@ -24,19 +24,163 @@ def fetch(name, path):
         return json.load(resp)
 
 
-def check():
-    errors = 0
-    for name in FEEDS:
-        for path in (['nearest?lat=51.51&lon=-0.13&max=5'] if name=='LAND_OBS' else ['runs','orders']):
-            try:
-                reply = fetch(name,path)
-                count = len(reply if name == 'LAND_OBS' else reply[path])
-                print(name, path.split('?')[0], 'OK', count)
-            except Exception as err:
-                print(name, path.split('?')[0], 'Failed', type(err).__name__, getattr(err,'code',''))
-                errors += 1
-    return int(errors > 0)
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import re
+from collections import defaultdict
+from math import isfinite
+from time import sleep
+
+BASE = Path('uk/data')
+NOW = datetime.now(timezone.utc).replace(microsecond=0)
+STAMP = NOW.isoformat().replace('+00:00', 'Z')
+METRICS = ['temperature','humidity','mslp','wind_speed','wind_gust','visibility','wind_direction','pressure_tendency','weather_code']
+ALPHABET = '0123456789bcdefghjkmnpqrstuvwxyz'
 
 
-if __name__=='__main__' and '--test' in sys.argv:
-    sys.exit(check())
+def read(name, fallback):
+    p = BASE / (name+'.json')
+    return json.loads(p.read_text()) if p.is_file() else fallback
+
+
+def save(name, value):
+    p = BASE / (name+'.json')
+    p.parent.mkdir(parents=True,exist_ok=True)
+    p.write_text(json.dumps(value, allow_nan=False, separators=(',',':'), sort_keys=True)+'\n')
+
+
+def decode(code):
+    """Cell centre, not an instrument's exact coordinates."""
+    if len(code) != 6 or any(c not in ALPHABET for c in code):
+        raise ValueError('Invalid geohash')
+    bounds = [[-180,180],[-90,90]]
+    dim = 0
+    for letter in code:
+        n = ALPHABET.index(letter)
+        for mask in (16,8,4,2,1):
+            interval = bounds[dim]
+            interval[0 if n & mask else 1] = sum(interval)/2
+            dim = 1-dim
+    return [round(sum(part)/2,4) for part in bounds[::-1]]
+
+
+def locations():
+    # Grid of points around the UK including NI, islands and Scottish Highlands.
+    # Fetch up to five near each point and reuse the geohashes between checks.
+    out = dict(read('stations', {}))
+    positions = [(60.3,-1.2),(59,-3),(58,-6.3),(57.2,-7.2),(55,-7.7),
+                 (54.3,-7.7),(54.4,-6.1),(51.5,-.1),(49.4,-2.4),(49.9,-6.3)]
+    for i,(west,east) in enumerate([(-6,1),(-5,1),(-5,2),(-5,2),(-5,2),(-5,1),
+                                   (-5,1),(-5,0),(-6,-1),(-6,-1),(-6,-1),(-6,-2)]):
+        positions += [(50+i*.75,j) for j in range(west,east+1)]
+    for lat,lon in positions:
+        rows = fetch('LAND_OBS',f'nearest?lat={lat}&lon={lon}&max=5')
+        for loc in rows:
+            code = loc['geohash']
+            coords = decode(code)
+            if not (49 <= coords[0] <= 61 and -9 <= coords[1] <= 2.5):
+                continue
+            out[code] = [loc.get('area') or code, loc.get('country') or '', *coords]
+        sleep(.15)
+    print('Discovery lookups',len(positions),'locations',len(out))
+    return out
+
+
+def normalize(raw):
+    if not isinstance(raw,list):
+        raise ValueError('Invalid observations')
+    result={}
+    for obs in raw:
+        stamp = datetime.fromisoformat(obs['datetime'].replace('Z','+00:00'))
+        if stamp.tzinfo is None or stamp.minute or stamp.second or not (NOW-timedelta(days=3) <= stamp <= NOW+timedelta(hours=1)):
+            continue
+        fields=[]
+        for name in METRICS:
+            v=obs.get(name)
+            if name in ['wind_direction','pressure_tendency']:
+                if v is not None and not re.fullmatch('[A-Za-z-]{1,14}',str(v)):
+                    v=None
+            elif type(v) not in (int,float) or not isfinite(v):
+                v=None
+            fields.append(v)
+        if any(x is not None for x in fields[:6]):
+            result[stamp.astimezone(timezone.utc).strftime('%Y-%m-%dT%H')]=fields
+    return result
+
+
+def collect():
+    prev=read('status',{})
+    discovered=prev.get('discovered')
+    if not discovered or NOW.date().isoformat() >= (datetime.fromisoformat(discovered)+timedelta(days=28)).date().isoformat():
+        stations=locations()
+        discovered=STAMP
+    else:
+        stations=read('stations',{})
+    if not 5 <= len(stations) <= 245:
+        raise ValueError('Station discovery or budget check failed')
+    success=0
+    by_day={}
+    for code in sorted(stations):
+        try:
+            records=normalize(fetch('LAND_OBS',code))
+        except HTTPError as err:
+            if err.code in (401,403,429):
+                raise
+            continue
+        except (ValueError, KeyError, OSError, TypeError):
+            continue
+        if records: success+=1
+        if success==0 and list(sorted(stations)).index(code)>=8:
+            raise ValueError('No valid observations')
+        for instant,values in records.items():
+            day=instant[:10]
+            if day not in by_day: by_day[day]=read(day,{})
+            by_day[day].setdefault(instant,{})[code]=values
+        sleep(.2)
+    if success < len(stations)*.6 or not by_day:
+        raise ValueError('Too few valid responses, preserving prior archive')
+    end=max(t for observations in by_day.values() for t in observations)
+    if prev.get('last','') > end or datetime.fromisoformat(end+'+00:00')<NOW-timedelta(hours=12):
+        raise ValueError('Source not current')
+    for day,observations in by_day.items():
+        save(day,observations)
+    save('stations',stations)
+    dates=sorted(set(prev.get('dates',[]))|set(by_day))
+    save('status',dict(checked=STAMP,last=end,dates=dates,count=success,discovered=discovered,fields=METRICS))
+    print(success,'locations with readings',len(dates),'UTC dates through',end)
+
+
+def model_info():
+    result = read('models',{})
+    for feed in ['MAP_IMAGES','MODELS']:
+        suffix='?dataSpec=1.1.0' if feed=='MODELS' else ''
+        try:
+            payload = fetch(feed,'runs'+suffix)
+            rows={}
+            for entry in payload['runs']:
+                if re.fullmatch(r'[a-zA-Z0-9._-]{1,48}',entry['modelId']):
+                    stamps=[datetime.fromisoformat(x['runDateTime'].replace('Z','+00:00')).isoformat() for x in entry['completeRuns']]
+                    if stamps: rows[entry['modelId']]=sorted(set(stamps))
+            if rows:
+                result[feed]={'checked':STAMP,'runs':rows}
+            print(feed,'available models',len(rows))
+            orders=fetch(feed,'orders'+suffix)['orders']
+            print(feed,'order count',len(orders))
+        except HTTPError as err:
+            hints=err.read(1000).lower()
+            tag=next((s for s in ('invalid api key','not subscribed','forbidden','quota','unauthorized','invalid subscription','invalid credentials') if s.encode() in hints),'')
+            print('::warning::',feed, 'HTTP',err.code,tag)
+        except Exception as err:
+            print('::warning::',feed,type(err).__name__)
+    if result:
+        save('models',result)
+
+
+if __name__=='__main__':
+    try:
+        model_info()
+        if '--models' not in sys.argv:
+            collect()
+    except Exception as err:
+        print('::error::Met Office request failed',type(err).__name__,getattr(err,'code',''))
+        sys.exit(1)
