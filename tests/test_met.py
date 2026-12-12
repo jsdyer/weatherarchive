@@ -21,6 +21,20 @@ class MetTests(unittest.TestCase):
         self.assertEqual(output.getvalue().count('HTTP 403 forbidden'),2)
         self.assertEqual(output.getvalue().count('OK 1 runs'),2)
 
+    def test_no_metered_diagnostic_or_identifiers(self):
+        import io
+        from contextlib import redirect_stdout
+        output=io.StringIO()
+        order=dict(modelId='mo-uk',format='GRIB2',requiredLatestRuns=['00'],orderId='PRIVATE')
+        row=dict(fileId='PRIVATE',runDateTime='2026-12-12T00:00:00Z',timesteps=['3','6'],
+                 parameters=['total-precipitation-rate','PRIVATE'])
+        responses=[{'orderDetails':{'files':[row]}},{'fileDetails':{'file':row}}]
+        with patch.object(met,'fetch',side_effect=responses) as req, redirect_stdout(output):
+            met.atmospheric_inventory([order])
+        self.assertNotIn('PRIVATE',output.getvalue())
+        self.assertIn('total-precipitation-rate',output.getvalue())
+        self.assertTrue(all('/data' not in args.args[1] for args in req.call_args_list))
+
     def test_decode(self):
         latitude,longitude=met.decode('gcpvj0')
         self.assertAlmostEqual(latitude,51.507,places=2)

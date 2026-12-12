@@ -369,6 +369,25 @@ def model_info():
         save('models',result)
 
 
+def atmospheric_inventory(orders):
+    """Inspect only UK standard file descriptions, never a metered /data URL."""
+    for order in orders:
+        if order['modelId']!='mo-uk' or order['format']!='GRIB2':continue
+        print('UK standard midnight only',order['requiredLatestRuns']==['00'],
+              'requested hours',sorted({int(x) for x in order.get('timesteps',[])}))
+        path='orders/'+quote(order['orderId'],safe='')+'/latest'
+        files=fetch('MODELS',path+'?detail=FULL')['orderDetails']['files']
+        print('UK standard file entries',len(files))
+        if not files:continue
+        latest=max(files,key=lambda f:run_time(f['runDateTime']))
+        meta=fetch('MODELS',path+'/'+quote(latest['fileId'],safe=''))['fileDetails']['file']
+        rain=[label for label in meta['parameters']
+              if re.fullmatch(r'(?:total[-_ ])?precipitation[-_ ]rate(?:[-_ ]ground)?',label,re.I)]
+        print('Latest UK grid',run_time(meta['runDateTime']).isoformat(),
+              'precipitation rates',rain,'parameter count',len(meta['parameters']),
+              'hours',sorted({int(x) for x in meta['timesteps']}))
+
+
 def atmospheric_access():
     """Metadata only. Never log credentials, error bodies, IDs, names or files."""
     if not os.getenv('METOFFICE_MODELS_API_KEY','').strip():
@@ -382,6 +401,7 @@ def atmospheric_access():
                 if not isinstance(entries,list):
                     raise ValueError('Unexpected response')
                 print('Atmospheric', path, 'OK', len(entries), resource)
+                if resource=='orders' and suffix:atmospheric_inventory(entries)
             except HTTPError as err:
                 body=err.read(2000).lower()
                 hint=next((label for label in ('invalid api key', 'invalid credentials',
