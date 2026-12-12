@@ -204,6 +204,36 @@ def maps(orders):
     return frames
 
 
+def check_orders():
+    """Test each feed without collecting station data or writing any files."""
+    for feed in ('MAP_IMAGES','MODELS'):
+        try:
+            suffix='?dataSpec=1.1.0' if feed=='MODELS' else ''
+            orders=fetch(feed,'orders'+suffix)['orders']
+            print(feed,'order count',len(orders),flush=True)
+            if feed!='MAP_IMAGES':
+                continue
+            for order in orders[:3]:
+                path='orders/'+quote(order['orderId'],safe='')+'/latest'
+                files=fetch(feed,path)['orderDetails']['files']
+                print('Map files available',len(files),flush=True)
+                for label in sorted(set(str(item['parameters'][0]) for item in files if item.get('parameters'))):
+                    if not re.fullmatch(r'[a-zA-Z0-9 ._()-]{1,90}',label):
+                        print('Unrecognized layer label')
+                        continue
+                    rows=[x for x in files if x.get('parameters',[None])[0]==label]
+                    first=rows[0]
+                    region=first.get('region',{}).get('name')
+                    print('Layer',label,'files',len(rows),'region',region if region in ('Europe','UK') else 'other',flush=True)
+                    try:
+                        data=frame_data(path+'/'+quote(first['fileId'],safe='')+'/data?includeLand=true&legend=true')
+                        print('PNG size',int.from_bytes(data[16:20],'big'),int.from_bytes(data[20:24],'big'),len(data),flush=True)
+                    except Exception as err:
+                        print('Map request',type(err).__name__,getattr(err,'code',''))
+        except Exception as err:
+            print(feed,type(err).__name__,getattr(err,'code',''))
+
+
 def model_info():
     result = read('models',{})
     for feed in ['MAP_IMAGES','MODELS']:
@@ -235,9 +265,12 @@ def model_info():
 
 if __name__=='__main__':
     try:
-        model_info()
-        if '--models' not in sys.argv:
-            collect()
+        if '--check' in sys.argv:
+            check_orders()
+        else:
+            model_info()
+            if '--models' not in sys.argv and read('status',{}).get('checked','')[:10]!=STAMP[:10]:
+                collect()
     except Exception as err:
         print('::error::Met Office request failed',type(err).__name__,getattr(err,'code',''))
         sys.exit(1)

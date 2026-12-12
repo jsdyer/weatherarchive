@@ -1,6 +1,12 @@
 name: UK weather archive
 on:
   workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Products to check (station reports collected only once per UTC day)'
+        type: choice
+        default: auto
+        options: [auto, models, check]
   schedule:
     - cron: '46 3 * * *'
 concurrency:
@@ -21,11 +27,19 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_met.py'
       - name: Archive UK weather and model runs
         env:
-          METOFFICE_LAND_OBS_API_KEY: ${{ secrets.METOFFICE_LAND_OBS_API_KEY }}
+          SCOPE: ${{ inputs.scope || 'auto' }}
+          METOFFICE_LAND_OBS_API_KEY: ${{ (inputs.scope == 'auto' || github.event_name == 'schedule') && secrets.METOFFICE_LAND_OBS_API_KEY || '' }}
           METOFFICE_MAP_IMAGES_API_KEY: ${{ secrets.METOFFICE_MAP_IMAGES_API_KEY }}
           METOFFICE_MODELS_API_KEY: ${{ secrets.METOFFICE_MODELS_API_KEY }}
-        run: python3 scripts/met.py
+        run: |
+          case "$SCOPE" in
+            auto) python3 scripts/met.py ;;
+            models) python3 scripts/met.py --models ;;
+            check) python3 scripts/met.py --check ;;
+            *) exit 2 ;;
+          esac
       - uses: actions/upload-artifact@v5
+        if: inputs.scope != 'check'
         with:
           name: met-office-archive
           path: uk/data/
@@ -33,7 +47,7 @@ jobs:
           retention-days: 7
   save:
     needs: collect
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && inputs.scope != 'check'
     permissions:
       contents: write
     runs-on: ubuntu-latest
