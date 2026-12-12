@@ -150,10 +150,10 @@ def collect():
     print(success,'locations with readings',len(dates),'UTC dates through',end)
 
 
-def frame_data(path):
+def frame_data(path, accept='image/png'):
     """Follow the provider's one-time download redirect without forwarding the key."""
     req=Request(ROOT+FEEDS['MAP_IMAGES']+path,headers={
-        'apikey':os.environ['METOFFICE_MAP_IMAGES_API_KEY'].strip(),'Accept':'image/png'})
+        'apikey':os.environ['METOFFICE_MAP_IMAGES_API_KEY'].strip(),'Accept':accept})
     client=build_opener(Direct)
     try:
         response=client.open(req,timeout=25)
@@ -217,6 +217,30 @@ def check_orders():
                 path='orders/'+quote(order['orderId'],safe='')+'/latest'
                 files=fetch(feed,path)['orderDetails']['files']
                 print('Map files available',len(files),flush=True)
+                if files and not files[0].get('parameters'):
+                    first=files[0]
+                    print('Properties',sorted(k for k in first if re.fullmatch(r'[A-Za-z_]{1,30}',k)))
+                    target=path+'/'+quote(first['fileId'],safe='')
+                    try:
+                        info=fetch(feed,target)['fileDetails']
+                        print('Metadata keys',sorted(k for k in info if re.fullmatch(r'[a-zA-Z_]{1,30}',k)))
+                        print('Metadata file keys',sorted(k for k in info['file'] if re.fullmatch(r'[A-Za-z_]{1,30}',k)))
+                        labels=info['file'].get('parameters',[])
+                        for key in labels:
+                            if re.fullmatch(r'[a-zA-Z0-9 ._()-]{1,90}',key):print('Metadata layer',key)
+                    except Exception as err:
+                        print('Metadata retrieval',type(err).__name__,getattr(err,'code',''))
+                    terms={'temperature','rain','pressure','cloud','temp','surface','rate','cover','wind','land','sea','precipitation','mslp','landsea','mask','total','reduced','level'}
+                    for key in first:
+                        if type(first[key]) in (list,str,dict):
+                            words={k for k in re.findall('[a-z]+',str([x[key] for x in files if key in x]).lower()) if k in terms}
+                            if words and re.fullmatch(r'[A-Za-z_]{1,30}',key):print('Preview parameter vocabulary',key,sorted(words))
+                    for accept in ['image/png','application/x-grib']:
+                        try:
+                            data=frame_data(target+'/data?includeLand=true&legend=true',accept)
+                            print('PNG size',int.from_bytes(data[16:20],'big'),int.from_bytes(data[20:24],'big'),len(data),flush=True)
+                            break
+                        except Exception as err:print('Preview download',accept,type(err).__name__,getattr(err,'code',''))
                 for label in sorted(set(str(item['parameters'][0]) for item in files if item.get('parameters'))):
                     if not re.fullmatch(r'[a-zA-Z0-9 ._()-]{1,90}',label):
                         print('Unrecognized layer label')
