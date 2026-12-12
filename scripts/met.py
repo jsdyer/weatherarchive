@@ -226,6 +226,34 @@ def describe(row, path):
     return frame_info(row), european(row), target
 
 
+def diagnostics(path,rows):
+    """Summarize only the meteorological fields defined by the product."""
+    print('Metadata row count',len(rows))
+    labels=set()
+    for r in rows:
+        target=path+'/'+quote(r['fileId'],safe='')
+        row=fetch('MAP_IMAGES',target)['fileDetails']['file']
+        label=row['parameters'][0]
+        if label in labels:continue
+        labels.add(label)
+        if re.fullmatch(r'[a-zA-Z0-9 ._()-]{1,90}',label):
+            print('Metadata layer',label)
+        region=row.get('region',{})
+        print('Metadata region fields',sorted(k for k in region if re.fullmatch(r'[a-zA-Z_]{1,30}',k)),'matches',european(row))
+        for name in ['x','y']:
+            extent=region.get('extent',{}).get(name,{})
+            for bound in ['lowerBound','upperBound']:
+                if bound in extent:
+                    print('Metadata extent',name,bound,round(float(extent[bound]),3))
+        print('Metadata time fields',len(row['timesteps']),type(row['timesteps'][0]).__name__,str(row['runDateTime'])[:16] if re.match(r'^\d{4}-\d\d-\d\dT\d\d:\d\d',row['runDateTime']) else 'unexpected date')
+        try:
+            current=frame_info(row)
+            print('Metadata interpreted',products(current['layer']),current['hours'])
+        except Exception as exc:
+            import traceback
+            print('Metadata issue',type(exc).__name__,[x.lineno for x in traceback.extract_tb(exc.__traceback__)])
+
+
 def order_files(order):
     path='orders/'+quote(order['orderId'],safe='')+'/latest'
     files=fetch('MAP_IMAGES',path)['orderDetails']['files']
@@ -311,6 +339,7 @@ def check_orders():
             if feed!='MAP_IMAGES' or not orders:continue
             path,groups=order_files(orders[0])
             if groups:
+                diagnostics(path,groups[max(groups)][:50])
                 info,allowed,target=describe(groups[max(groups)][0],path)
                 print('Metadata',info['layer'],info['run'],'Europe',allowed)
                 data=frame_data(target+'/data?includeLand=true&legend=true')
@@ -343,7 +372,8 @@ def model_info():
             tag=next((s for s in ('invalid api key','not subscribed','forbidden','quota','unauthorized','invalid subscription','invalid credentials') if s.encode() in hints),'')
             print('::warning::',feed, 'HTTP',err.code,tag)
         except Exception as err:
-            print('::warning::',feed,type(err).__name__)
+            import traceback
+            print('::warning::',feed,type(err).__name__,[x.lineno for x in traceback.extract_tb(err.__traceback__) if x.filename.endswith('/met.py')])
     if result:
         save('models',result)
 
