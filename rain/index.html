@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UK and Ireland rain forecast by town · Weather Archive</title>
+<meta name="description" content="Compare the forecast precipitation rate in two towns across the UK and Ireland. Explore a map and chart in three-hour steps through 54 hours.">
+<link rel="canonical" href="https://coolcode.ca/weatherarchive/rain/">
+<link rel="icon" href="../weather-loom/archive.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css?v=regions"><link rel="stylesheet" href="rain.css">
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<script type="module" src="rain.mjs"></script>
+</head>
+<body>
+<header class="top"><div><a href="https://coolcode.ca/">CoolCode</a><a href="../">Weather Archive</a></div></header>
+<main>
+<nav class="archive-views" aria-label="Weather Archive"><a href="../">Canadian stations</a><a href="../climate/cities/">Compare cities</a><a href="../climate/">Global climate</a><a href="../uk/">UK weather</a><a href="./" aria-current="page">UK &amp; Ireland rain</a><a href="../europe/">Europe maps</a></nav>
+<section class="intro archive-intro">
+<h1>When will it rain?</h1>
+<p>Compare two places in the UK and Ireland. Each bar shows the precipitation rate at one forecast time, including snow and hail as liquid water.</p>
+</section>
+<p id="status" role="status">Opening the saved midnight forecast…</p>
+<div id="forecast" hidden>
+<div class="mast"><p id="edition"></p><a href="#guide">Powered by Met Office data</a></div>
+<div class="layout">
+<section class="panel compare" aria-label="Compare forecasts">
+<div id="searches"></div>
+<div class="actions shortcuts" id="examples"></div>
+<p class="quiet" id="choices"></p>
+<div class="time">
+<button type="button" id="prev" class="secondary" aria-label="Previous forecast time">←</button>
+<select id="hour" aria-label="Forecast time in UTC"></select>
+<button type="button" id="next" class="secondary" aria-label="Next forecast time">→</button>
+</div>
+<div id="rates" aria-live="polite"></div>
+<figure aria-labelledby="caption"><figcaption id="caption">Precipitation rate · mm/h</figcaption>
+<div id="chart" role="group" aria-label="Select a forecast time"></div>
+<input type="range" id="time" min="0" step="1" aria-label="Move through the forecast">
+</figure>
+<p class="quiet" id="difference"></p>
+<div class="section-head bottom"><a href="./" id="share">Link to this comparison</a><a href="#rows" id="numbers">All forecast times ↓</a></div>
+</section>
+<section class="panel atlas">
+<div class="section-head"><h2 id="mapTitle">Rain map</h2><button type="button" id="play">Play</button></div>
+<div class="actions"><label>Tap a dot to set <select id="pick"><option value="0">Place A</option><option value="1">Place B</option></select></label><button type="button" class="secondary" id="highest">Find highest</button></div>
+<svg id="map" viewBox="0 0 430 625" role="img" aria-label="Precipitation rates at town locations. Use search to select a town by name."></svg>
+<p id="tip" role="status"></p>
+<div class="legend" aria-label="Precipitation rate in millimetres per hour"><span>0</span><span>&lt;0.5</span><span>0.5–&lt;2</span><span>2–&lt;5</span><span>5+ mm/h</span></div>
+</section>
+</div>
+<details class="panel" id="rows">
+<summary>All forecast times and place coordinates</summary>
+<p class="quiet" id="details"></p>
+<div id="places"></div>
+<table><thead id="columns"></thead><tbody id="series"></tbody></table>
+</details>
+</div>
+<section class="panel guide" id="guide">
+<h2>Reading the forecast</h2>
+<p>For example, compare Glasgow and Edinburgh, then select a peak. A forecast of 2 mm/h means water would reach 2 mm in an hour if that rate held. The model samples are three hours apart. Showers can pass between samples, so adding bars cannot give a rainfall total.</p>
+<p>CoolCode averages the nine nearest grid points to each place, all within 6 km, and multiplies the rate in kg/m²/s by 3,600 to give mm/h. The result is rounded to two decimals. Zero can include trace amounts. Gaps are missing estimates. The map shows only the sampled towns. The selected time can be in the past and still shows a forecast.</p>
+<p><strong>Powered by Met Office data</strong> · <a href="https://datahub.metoffice.gov.uk/docs/f/category/atmospheric/overview">UK 2 km standard grid</a> · <a href="https://datahub.metoffice.gov.uk/docs/glossary">Total precipitation rate at ground</a>. CoolCode calculates these local estimates from the 00:00 UTC run. The original files require a DataHub subscription. Do not reverse engineer the source data. <a href="https://datahub.metoffice.gov.uk/support/faqs">Usage terms</a></p>
+<p>Compare <a href="../uk/">hourly UK station observations</a>, <a href="../uk/#runs">model run times</a> or <a href="../europe/?layer=rain">Europe’s precipitation maps</a>. For current warnings check the <a href="https://weather.metoffice.gov.uk/warnings-and-advice">Met Office</a> or <a href="https://www.met.ie/warnings">Met Éireann</a>.</p>
+</section>
+</main>
+<footer><a href="../">Weather Archive</a> · <a href="/report/?tool=weatherarchive">Report an issue</a>
+<p>Place names and positions adapted from <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and the UK station finder. Coastlines from <a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/">Natural Earth</a>.</p></footer>
+</body></html>

@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://coolcode.ca/weatherarchive/</loc></url>
   <url><loc>https://coolcode.ca/weatherarchive/uk/</loc></url>
+  <url><loc>https://coolcode.ca/weatherarchive/rain/</loc></url>
   <url><loc>https://coolcode.ca/weatherarchive/europe/</loc></url>
   <url><loc>https://coolcode.ca/weatherarchive/climate/</loc></url>
   <url><loc>https://coolcode.ca/weatherarchive/climate/cities/</loc></url>

@@ -1,7 +1,7 @@
 {
   "id": "weatherarchive",
   "title": "Weather Archive",
-  "description": "Compare stations in Canada and worldwide, replay UK observations, watch European forecasts change or look up Christmas and birthday weather.",
+  "description": "Compare Canadian and global weather records, replay UK observations, explore rain forecasts for UK and Irish towns or compare European maps.",
   "category": "places",
   "tags": [
     "eccc",
@@ -38,7 +38,13 @@
     "cloud cover",
     "pressure",
     "temperature change",
-    "Met Office maps"
+    "Met Office maps",
+    "Ireland",
+    "Dublin",
+    "Glasgow",
+    "Edinburgh",
+    "rain forecast",
+    "precipitation rate"
   ],
   "icon": "history",
   "url": "/weatherarchive/",
@@ -47,8 +53,8 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "cadence": "Twice-daily European maps, daily UK stations and weekly global checks",
-    "detail": "Compare Canadian ECCC and global NOAA stations, replay UK Met Office reports and model maps, or compare monthly ERA5 temperature estimates."
+    "cadence": "Twice-daily European maps, daily UK stations and rain forecasts, weekly global checks",
+    "detail": "Compare ECCC and NOAA stations, ERA5 temperatures, Met Office UK reports, town precipitation rates and European forecasts."
   },
   "use_cases": [
     {
@@ -90,6 +96,10 @@
     {
       "path": "europe/",
       "title": "Compare European forecasts for the same hour across model runs"
+    },
+    {
+      "path": "rain/",
+      "title": "Compare rain forecasts for Glasgow, Edinburgh and other UK and Irish towns"
     }
   ]
 }

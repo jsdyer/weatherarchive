@@ -19,6 +19,7 @@ A station archive, including a series with a listed last observation date, may h
 Open Was it a white Christmas? and compare December 25 at Halifax Stanfield with Fort Langley. Select a year to distinguish fresh snowfall from snow already on the ground. Search for a station and choose your birthday to repeat this across its archive.
 Search by place or station name. Province and archive years help distinguish stations with the same name. Compare rainfall, snowfall, snow depth, gusts, humidity and temperature on matching station dates. Explore published examples from Whitehorse and Yellowknife, Regina and Winnipeg, Halifax and St. John’s, or Toronto and Montréal. Trace and missing values stay visible in the daily tables. Explore 25 Shubenacadie Sam predictions alongside the next 42 days of highs, means, lows and snow depth at Halifax Stanfield. Weather Loom plots these observations in a 25-by-42 grid. Switch measures, then select a cell or use the arrow keys to follow daily conditions.
 Choose UK weather to play a day on the map. Select Compare extremes to follow the highest and lowest stations through the same day. Switch to Global climate to compare two NOAA station records in different months, or play the monthly ERA5 temperature map and compare the same month a year earlier. In Europe maps, pair cloud cover with precipitation or choose the other run to see two forecasts for the same hour.
+Open UK & Ireland rain and compare Glasgow with Edinburgh. Select a peak to see the rate in both towns at the same time, or search for Dublin and play the map. The three-hour samples show precipitation rates in mm/h. You cannot add them to get a daily total.
 <!-- /coolcode:guide -->
 
 Choose **Compare last calendar month** to use the selected stations and the complete previous calendar month in your browser’s local calendar. The URL stores the exact dates. ECCC may still have gaps. Changing a station or date clears the old results and download controls until you compare again. When the selected measurement has no matching numeric days, the tool offers up to three other measurements with actual shared dates. For rain and snow, it offers total precipitation first when available and explains the difference.
@@ -58,7 +59,7 @@ Add climate IDs from data/stations.json to scripts/christmas-stations.txt. Run `
 
 ## International weather
 
-The top navigation keeps Canadian stations, [Compare cities](https://coolcode.ca/weatherarchive/climate/cities/), [Global climate](climate/README.md), [UK weather](https://coolcode.ca/weatherarchive/uk/) and [Europe maps](https://coolcode.ca/weatherarchive/europe/) separate. Pages publishes the main branch on push and after a successful scheduled collection in this repository. The schedule guard covers both collectors and its own schedule.
+The top navigation keeps Canadian stations, [Compare cities](https://coolcode.ca/weatherarchive/climate/cities/), [Global climate](climate/README.md), [UK weather](https://coolcode.ca/weatherarchive/uk/), UK & Ireland rain and [Europe maps](https://coolcode.ca/weatherarchive/europe/) separate. Pages publishes the main branch on push and after a successful scheduled collection in this repository. The schedule guard covers both collectors and its own schedule.
 
 ### Hourly UK replay
 
@@ -79,6 +80,14 @@ Forecast images use a rolling archive. The UK workflow stores each checked set o
 For a local checkout run `python scripts/restore_met.py uk/data` and `python scripts/europe_stations.py .` to prepare the same map data. The smaller station directory combines the Met Office locations, GeoNames cities and NOAA stations inside the map. Test locally with `python tests/europe_browser.py`.
 
 Run node --test weather.test.mjs tests/*.test.mjs and python -m unittest discover -s tests -p 'test_*.py'. The UK browser check uses Python Playwright with Chromium, via python tests/uk_browser.py. Set CHROME_BIN if needed.
+
+### UK and Ireland precipitation forecasts
+
+Visit https://coolcode.ca/weatherarchive/rain/ and type a town or coordinates for place A or B. Search stays in the browser. Coordinates list the nearest saved places within 100 km. Try 53.33, -6.25, then choose Dublin. Play the map, select a bar or use the slider. The two colours follow A and B through the same forecast times. Find highest picks the highest town at the selected time. The table lists every sample and links to each GeoNames location when available. The shared URL retains both places and the lead time. It flags a newer issue after the daily forecast rolls over.
+
+The map and chart compare model estimates. They are independent of the observations under UK weather and the Map Images product under Europe maps. For example, the midnight 12 December 2026 run forecast 1.38 mm/h in Glasgow and 1.36 mm/h in Edinburgh at 12:00 UTC. The difference was 0.02 mm/h. This compares two instantaneous rates. Snow and hail count by their liquid water equivalent, and showers between samples may be missed.
+
+Edit the default pair and quick comparisons in rain/rain.mjs. Edit the search radius in rain/model.mjs. After changing the navigation or routes run node scripts/build-examples.mjs to regenerate sitemap.xml, then node scripts/build-examples.mjs --check. Run node --test weather.test.mjs tests/*.test.mjs and python3 tests/rain_browser.py with Playwright and Chromium. Set CHROME_BIN to a local Chromium executable if needed.
 
 ### UK and Ireland precipitation collection
 
