@@ -171,89 +171,150 @@ def frame_data(path, accept='image/png'):
     return payload
 
 
+def run_time(value):
+    stamp=datetime.fromisoformat(value.replace('Z','+00:00'))
+    if stamp.tzinfo is None:
+        raise ValueError('Missing forecast time zone')
+    return stamp.astimezone(timezone.utc)
+
+
 def frame_info(info):
-    """Accept public product fields only. No API order name or signed URL is saved."""
-    start=datetime.fromisoformat(info['runDateTime'].replace('Z','+00:00')).astimezone(timezone.utc)
-    lead=int(info['timesteps'][0])
-    if lead<0 or lead>384: raise ValueError('Unexpected forecast hour')
-    label=' '.join(info['parameters']).replace('_',' ').strip()
-    if not re.fullmatch('[a-zA-Z0-9 .-]{1,100}', label): raise ValueError('Unexpected layer')
-    return dict(run=start.strftime('%Y-%m-%d %H:%M'),valid=(start+timedelta(hours=lead)).strftime('%Y-%m-%d %H:%M'),
-                hours=lead,layer=label)
+    """Keep only meteorological fields. The order ID and signed URL stay on the runner."""
+    start=run_time(info['runDateTime'])
+    step,=info['timesteps']
+    lead=int(step)
+    if lead<0 or lead>384:
+        raise ValueError('Unexpected forecast hour')
+    layer,=info['parameters']
+    if not re.fullmatch('[a-zA-Z0-9 ._()-]{1,90}', layer):
+        raise ValueError('Unexpected layer')
+    return dict(run=start.strftime('%Y-%m-%d %H:%M'),
+                valid=(start+timedelta(hours=lead)).strftime('%Y-%m-%d %H:%M'),
+                hours=lead,layer=layer.replace('_',' ').strip())
+
+
+def products(label):
+    words=label.lower().split()
+    if 'cloud' in words:return 'cloud'
+    if 'temperature' in words:return 'temperature'
+    if 'precipitation' in words or 'rainfall' in words:return 'rain'
+    if 'pressure' in words:return 'pressure'
+    if 'land' in words or 'landsea' in words:return 'land'
+    raise ValueError('Unsupported parameter')
+
+
+def european(info):
+    region=info.get('region',{})
+    if str(region.get('name','')).strip().lower() in ('europe','eur'):
+        return True
+    extent=region.get('extent',{})
+    x,y=extent.get('x',{}),extent.get('y',{})
+    try:
+        return all(abs(float(v)-expected)<.2 for v,expected in (
+            (x['lowerBound'],-14),(x['upperBound'],37),
+            (y['lowerBound'],33),(y['upperBound'],68)))
+    except (KeyError,TypeError,ValueError):
+        return False
+
+
+def describe(row, path):
+    target=path+'/'+quote(row['fileId'],safe='')
+    # The order listing can omit product, area and lead time. Read the
+    # individual description rather than deriving any of these from file names.
+    if not all(row.get(k) for k in ('timesteps','parameters','region')):
+        row=fetch('MAP_IMAGES',target)['fileDetails']['file']
+    return frame_info(row), european(row), target
+
+
+def order_files(order):
+    path='orders/'+quote(order['orderId'],safe='')+'/latest'
+    files=fetch('MAP_IMAGES',path)['orderDetails']['files']
+    print('Map files available',len(files),flush=True)
+    groups={}
+    for row in files:
+        groups.setdefault(run_time(row['runDateTime']),[]).append(row)
+    return path,groups
 
 
 def maps(orders):
-    choices={}
-    for order in orders:
-        if 'uk' not in order['modelId'].lower(): continue
-        path='orders/'+quote(order['orderId'],safe='')+'/latest'
-        for item in fetch('MAP_IMAGES',path)['orderDetails']['files']:
-            info=frame_info(item)
-            if info['hours']>24 or info['hours']%3: continue
-            key=info['layer'],info['hours']
-            if key not in choices or info['run']>choices[key][0]['run']:
-                choices[key]=info,path+'/'+quote(item['fileId'],safe='')+'/data?includeLand=true&legend=true'
+    """Save two complete runs of the Europe order, reusing already validated files."""
+    from concurrent.futures import ThreadPoolExecutor
+    if not orders:return []
+    path,groups=order_files(orders[0])
+    old=read('models',{}).get('MAP_IMAGES',{}).get('frames',[])
     frames=[]
-    payloads=[]
-    for key,(info,path) in sorted(choices.items()):
-        payloads.append(frame_data(path))
-        frames.append(dict(**info,file='map-%03d.png'%(len(frames)+1)))
-    if frames:
-        for old in BASE.glob('map-*.png'): old.unlink()
-        for item,blob in zip(frames,payloads): (BASE/item['file']).write_bytes(blob)
-    return frames
+    payloads={}
+    with ThreadPoolExecutor(3) as pool:
+        for stamp in sorted(groups,reverse=True)[:2]:
+            rows=groups[stamp]
+            if len(rows)>60:
+                raise ValueError('Unexpected number of files per run')
+            run=stamp.strftime('%Y-%m-%d %H:%M')
+            existing=[item for item in old if item['run']==run and item.get('region')=='Europe']
+            if existing and all((BASE/x['file']).is_file() for x in existing):
+                frames.extend(existing)
+                continue
+            products_by_hour={}
+            for info,allowed,target in pool.map(lambda x:describe(x,path),rows):
+                if not allowed:
+                    raise ValueError('Unexpected map extent')
+                if info['run']!=run:
+                    raise ValueError('Run changed during download')
+                kind=products(info['layer'])
+                hour=info['hours']
+                if hour>24 or hour%3:continue
+                # A land/sea mask has no weather. The other four layers already
+                # include it. Save just one copy for reading the coastlines.
+                if kind=='land' and (frames or hour!=0):continue
+                fname='map-'+stamp.strftime('%Y%m%d%H')+'-'+kind+'-%02d.png'%hour
+                entry=dict(**info,product=kind,file=fname,region='Europe')
+                products_by_hour[kind,hour]=(entry,target)
+            print('Frame counts for',run, sorted({kind:sum(key[0]==kind for key in products_by_hour)
+                                                for kind,h in products_by_hour}.items()),flush=True)
+            expected={(p,h) for p in ('temperature','rain','pressure','cloud') for h in range(0,25,3)}
+            if not expected.issubset(products_by_hour):
+                raise ValueError('Incomplete run')
+            def download(pair):
+                entry,url=pair
+                params='?includeLand=true&legend=true' if entry['product']!='land' else ''
+                try:
+                    data=frame_data(url+'/data'+params)
+                except Exception as err:
+                    if entry['product']!='land':raise
+                    print('Land layer unavailable',type(err).__name__,getattr(err,'code',''))
+                    return None
+                return entry,data
+            for item in pool.map(download,products_by_hour.values()):
+                if item:
+                    entry,data=item
+                    payloads[entry['file']]=data
+                    frames.append(entry)
+    if not frames:return []
+    if old and max(f['run'] for f in frames)<max(f['run'] for f in old):
+        raise ValueError('Stale weather maps')
+    for filename,blob in payloads.items():
+        (BASE/filename).write_bytes(blob)
+    files={item['file'] for item in frames}
+    for previous in BASE.glob('map-*.png'):
+        if previous.name not in files: previous.unlink()
+    print('Frame totals',len(frames),'downloaded',len(payloads),flush=True)
+    return sorted(frames,key=lambda f:(f['run'],f['product'],f['hours']))
 
 
 def check_orders():
-    """Test each feed without collecting station data or writing any files."""
+    """Verify map delivery and model access without collecting observations."""
     for feed in ('MAP_IMAGES','MODELS'):
         try:
             suffix='?dataSpec=1.1.0' if feed=='MODELS' else ''
             orders=fetch(feed,'orders'+suffix)['orders']
             print(feed,'order count',len(orders),flush=True)
-            if feed!='MAP_IMAGES':
-                continue
-            for order in orders[:3]:
-                path='orders/'+quote(order['orderId'],safe='')+'/latest'
-                files=fetch(feed,path)['orderDetails']['files']
-                print('Map files available',len(files),flush=True)
-                if files and not files[0].get('parameters'):
-                    first=files[0]
-                    print('Properties',sorted(k for k in first if re.fullmatch(r'[A-Za-z_]{1,30}',k)))
-                    target=path+'/'+quote(first['fileId'],safe='')
-                    try:
-                        info=fetch(feed,target)['fileDetails']
-                        print('Metadata keys',sorted(k for k in info if re.fullmatch(r'[a-zA-Z_]{1,30}',k)))
-                        print('Metadata file keys',sorted(k for k in info['file'] if re.fullmatch(r'[A-Za-z_]{1,30}',k)))
-                        labels=info['file'].get('parameters',[])
-                        for key in labels:
-                            if re.fullmatch(r'[a-zA-Z0-9 ._()-]{1,90}',key):print('Metadata layer',key)
-                    except Exception as err:
-                        print('Metadata retrieval',type(err).__name__,getattr(err,'code',''))
-                    terms={'temperature','rain','pressure','cloud','temp','surface','rate','cover','wind','land','sea','precipitation','mslp','landsea','mask','total','reduced','level'}
-                    for key in first:
-                        if type(first[key]) in (list,str,dict):
-                            words={k for k in re.findall('[a-z]+',str([x[key] for x in files if key in x]).lower()) if k in terms}
-                            if words and re.fullmatch(r'[A-Za-z_]{1,30}',key):print('Preview parameter vocabulary',key,sorted(words))
-                    for accept in ['image/png','application/x-grib']:
-                        try:
-                            data=frame_data(target+'/data?includeLand=true&legend=true',accept)
-                            print('PNG size',int.from_bytes(data[16:20],'big'),int.from_bytes(data[20:24],'big'),len(data),flush=True)
-                            break
-                        except Exception as err:print('Preview download',accept,type(err).__name__,getattr(err,'code',''))
-                for label in sorted(set(str(item['parameters'][0]) for item in files if item.get('parameters'))):
-                    if not re.fullmatch(r'[a-zA-Z0-9 ._()-]{1,90}',label):
-                        print('Unrecognized layer label')
-                        continue
-                    rows=[x for x in files if x.get('parameters',[None])[0]==label]
-                    first=rows[0]
-                    region=first.get('region',{}).get('name')
-                    print('Layer',label,'files',len(rows),'region',region if region in ('Europe','UK') else 'other',flush=True)
-                    try:
-                        data=frame_data(path+'/'+quote(first['fileId'],safe='')+'/data?includeLand=true&legend=true')
-                        print('PNG size',int.from_bytes(data[16:20],'big'),int.from_bytes(data[20:24],'big'),len(data),flush=True)
-                    except Exception as err:
-                        print('Map request',type(err).__name__,getattr(err,'code',''))
+            if feed!='MAP_IMAGES' or not orders:continue
+            path,groups=order_files(orders[0])
+            if groups:
+                info,allowed,target=describe(groups[max(groups)][0],path)
+                print('Metadata',info['layer'],info['run'],'Europe',allowed)
+                data=frame_data(target+'/data?includeLand=true&legend=true')
+                print('PNG size',int.from_bytes(data[16:20],'big'),int.from_bytes(data[20:24],'big'),len(data),flush=True)
         except Exception as err:
             print(feed,type(err).__name__,getattr(err,'code',''))
 

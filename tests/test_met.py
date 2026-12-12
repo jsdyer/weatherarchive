@@ -23,12 +23,30 @@ class MetTests(unittest.TestCase):
 
     def test_map_selection(self):
         with tempfile.TemporaryDirectory() as root:
-            run=dict(runDateTime='2026-02-02T12:00:00Z',timesteps=['18'],parameters=['temperature'],fileId='foo/+01')
-            with patch.object(met,'BASE',Path(root)),patch.object(met,'fetch',return_value={'orderDetails':{'files':[run]}}),patch.object(met,'frame_data',return_value=b'demo') as download:
-                frames=met.maps([dict(modelId='mo-uk-mimg',orderId='private')])
-                self.assertEqual(frames[0]['file'],'map-001.png')
+            run='2026-02-02T12:00:00Z'
+            files=[]
+            details={}
+            for label in ['temperature','pressure','cloud_amount_total','precipitation','land_cover']:
+                for i in range(0,25,3):
+                    key=label+'foo/+%02d'%i
+                    row=dict(runDateTime=run,fileId=key)
+                    files.append(row)
+                    details[key]=dict(**row,timesteps=[str(i)],parameters=[label],region={'name':'Europe'})
+            def fetch(feed,path):
+                if path.endswith('/latest'):return {'orderDetails':{'files':files}}
+                from urllib.parse import unquote
+                return {'fileDetails':{'file':details[unquote(path.rsplit('/',1)[1])]}}
+            with patch.object(met,'BASE',Path(root)),patch.object(met,'fetch',side_effect=fetch),patch.object(met,'frame_data',return_value=b'demo') as download:
+                orders=[dict(modelId='mo-uk-mimg',orderId='private')]
+                frames=met.maps(orders)
+                self.assertEqual(len(frames),37)
                 self.assertNotIn('private',json.dumps(frames))
-                self.assertIn('foo%2F%2B01',download.call_args[0][0])
+                self.assertTrue(any('foo%2F%2B00' in c.args[0] for c in download.call_args_list))
+                self.assertEqual(download.call_count,37)
+                met.save('models',{'MAP_IMAGES':{'frames':frames}})
+                self.assertEqual(frames,met.maps(orders))
+                self.assertEqual(download.call_count,37)
+                self.assertFalse(met.european({'region':{'name':'UK'}}))
 
     def test_saved_and_sanitized(self):
         with tempfile.TemporaryDirectory() as root:

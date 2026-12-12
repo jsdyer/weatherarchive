@@ -12,7 +12,7 @@ def save(source, target):
             raise ValueError('Unexpected archive item')
         if re.fullmatch(r'(?:status|stations|models|\d{4}-\d\d-\d\d)\.json', f.name):
             if not isinstance(json.loads(f.read_text()),dict): raise ValueError('Invalid document')
-        elif re.fullmatch(r'map-\d{3}\.png',f.name):
+        elif re.fullmatch(r'map-\d{10}-(temperature|cloud|pressure|rain|land)-\d{2}\.png',f.name):
             if not f.read_bytes().startswith(b'\x89PNG\r\n\x1a\n'): raise ValueError('Invalid image')
         else:
             raise ValueError('Unexpected filename')
