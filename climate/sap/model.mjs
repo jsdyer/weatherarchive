@@ -30,3 +30,17 @@ export function summarize(data,year,scope=0){
   }
   return {year,days,count,usable,longest,start,end};
 }
+
+export function sharedWeather(primary,second){
+  const other=new Map(second.days.map(d=>[d.date,d]));
+  let usable=0,left=0,right=0,both=0;
+  for(const d of primary.days){
+    const peer=other.get(d.date);
+    if(!peer||peer.kind==='missing'||d.kind==='missing')continue;
+    usable++;
+    if(d.kind==='cross')left++;
+    if(peer.kind==='cross')right++;
+    if(d.kind==='cross'&&peer.kind==='cross')both++;
+  }
+  return {usable,left,right,both};
+}

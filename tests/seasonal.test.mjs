@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 import {rank} from '../climate/matches/model.mjs';
 import {coordinates,grid,readBand,years,extreme} from '../climate/history/model.mjs';
-import {classify,summarize} from '../climate/sap/model.mjs';
+import {classify,summarize,sharedWeather} from '../climate/sap/model.mjs';
 
 const load=path=>JSON.parse(readFileSync('climate/'+path));
 test('Month rankings can shift the candidate month, retain one row per station, and respect fixed matches',()=>{
@@ -51,4 +51,11 @@ test('ECCC missing, trace, estimates, zero boundary and leap-day streaks',()=>{
     assert.equal(days.length,new Set(days.map(d=>d[0])).size);
     assert.ok(days.length>1500);
   }
+});
+
+test('two-station counts match calendar days and exclude unusable dates at either station',()=>{
+ const a={days:[['a',-3,4],['b',-2,1],['c',-5,0],['d',-3,1],['e',-1,1],['f',null,3]].map(classify)};
+ const b={days:[['f',-3,3],['d',-5,1,null,'M'],['c',-5,4],['a',-3,5],['b',3,4]].map(classify)};
+ assert.deepEqual(sharedWeather(a,b),{usable:3,left:2,right:2,both:1});
+ assert.deepEqual(sharedWeather(a,{days:[]}),{usable:0,left:0,right:0,both:0});
 });

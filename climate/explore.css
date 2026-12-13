@@ -47,3 +47,16 @@ details{margin:.8rem auto}summary{font-weight:640;color:var(--accent);cursor:poi
 #note{margin-top:1rem}
 #strips strong{overflow-wrap:anywhere}
 @media(max-width:800px){#query .fields{grid-template-columns:repeat(2,minmax(0,1fr))}#query .station-field,#query .actions{grid-column:1/-1}#query .actions{margin:0}}
+
+@media(min-width:801px){#query.maple-pair .fields{grid-template-columns:repeat(2,minmax(0,2fr)) repeat(2,minmax(0,1fr)) auto}}
+#pairs{align-items:center}
+#shared{line-height:1.5}
+#months .split{background:linear-gradient(90deg,var(--key) 49%,#ffffff 49% 51%,var(--peer) 51%);text-shadow:0 0 2px #fff}
+#months .split span{display:inline-block;background:#ffffffd9;border-radius:.25rem;padding:0 .12rem;color:#0c2131}
+#bars .pair-track{display:grid;gap:.2rem}
+#bars .pair-track i+ i{background:#f9be80}
+#bars .pair-track i{height:.52rem}
+#bars .pair-stat{font-variant-numeric:tabular-nums}
+#detail{font-size:.94rem}
+@media(max-width:650px){#shared:not([hidden])+#cards>div:last-child{grid-column:1/-1}}
+@media(max-width:375px){#shared:not([hidden])+#cards{grid-template-columns:1fr}}

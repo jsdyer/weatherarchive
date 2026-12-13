@@ -16,6 +16,7 @@ A station archive, including a series with a listed last observation date, may h
 [Forecast Receipt](https://coolcode.ca/forecastreceipt/) compares saved forecasts with hourly readings at Langley Regional and Halifax Stanfield.
 
 <!-- coolcode:guide -->
+Open Maple season and choose Sherbrooke & Fort Langley. Compare the same March dates and select a split square to see the high and low at each station. Try your own pair of Canadian stations.
 Open Climate matches and choose Halifax Stanfield. Among stations at least 500 km away, Wiarton, Ontario has the closest monthly temperatures. Switch to precipitation or choose winter to see which places move up.
 Open Was it a white Christmas? and compare December 25 at Halifax Stanfield with Fort Langley. Select a year to distinguish fresh snowfall from snow already on the ground. Search for a station and choose your birthday to repeat this across its archive.
 Search by place or station name. Province and archive years help distinguish stations with the same name. Compare rainfall, snowfall, snow depth, gusts, humidity and temperature on matching station dates. Explore published examples from Whitehorse and Yellowknife, Regina and Winnipeg, Halifax and St. John’s, or Toronto and Montréal. Trace and missing values stay visible in the daily tables. Explore 25 Shubenacadie Sam predictions alongside the next 42 days of highs, means, lows and snow depth at Halifax Stanfield. Weather Loom plots these observations in a 25-by-42 grid. Switch measures, then select a cell or use the arrow keys to follow daily conditions.
@@ -136,7 +137,7 @@ Run `python scripts/temperature_history.py` with the weekly Global climate archi
 
 ## Maple weather
 
-[Maple season](https://coolcode.ca/weatherarchive/climate/sap/) compares January through May in up to 30 years at one Canadian climate ID. A day counts when its low is strictly below zero and its high is strictly above. Missing data and unusable flags break streaks. ECCC estimates count and are labelled. Daily extrema do not establish the order of events, sap flow or syrup production.
+[Maple season](https://coolcode.ca/weatherarchive/climate/sap/) compares January through May in up to 30 years at one or two Canadian climate IDs. [Sherbrooke and Fort Langley in March](https://coolcode.ca/weatherarchive/climate/sap/#id=7028123&other=1102912&first=2015&last=2026&date=2024-03-08&month=3) show common dates and days classified at only one station. Totals require usable daily pairs at both stations. Streaks use all usable dates at the respective station. Split colours retain gaps and the CSV exports both sets of daily values. A day counts when its low is strictly below zero and its high is strictly above. Missing data and unusable flags break streaks. ECCC estimates count and are labelled. Daily extrema do not establish the order of events, sap flow or syrup production.
 
 The archive action runs `python scripts/maple_days.py` for six station examples, rolling forward each July. Add `--force` to recheck earlier values. Custom requests go directly from browser to ECCC GeoMet with the chosen station and interval. Use the ECCC query link to check the rows. See the ECCC links above for API and licence details.
 
