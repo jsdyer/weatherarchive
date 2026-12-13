@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find Canadian communities with similar climates · Weather Archive</title>
+<meta name="description" content="Find a distant Canadian climate match by season. Compare monthly temperatures and precipitation across Environment Canada stations using 1991–2020 normals.">
+<link rel="canonical" href="https://coolcode.ca/weatherarchive/climate/matches/">
+<link rel="icon" href="../../weather-loom/archive.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css?v=cities"><link rel="stylesheet" href="match.css">
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<script type="module" src="app.mjs"></script>
+</head><body>
+<header class="top"><div><a href="https://coolcode.ca/">CoolCode</a><a href="../../">Weather Archive</a></div></header>
+<main>
+<nav class="archive-views" aria-label="Weather Archive"><a href="../../">Canadian stations</a><a href="./" aria-current="page">Climate matches</a><a href="../cities/">Compare cities</a><a href="../../portugal/">Portugal &amp; Canada</a><a href="../">Global climate</a><a href="../../uk/">UK weather</a><a href="../../rain/">UK &amp; Ireland rain</a><a href="../../europe/">Europe maps</a></nav>
+<h1>Who shares your climate?</h1>
+<p class="deck">Start in Canada and skip the neighbours. Find places with similar temperatures or precipitation, month by month, using 1991–2020 averages.</p>
+<p id="loading" role="status">Loading climate records…</p>
+<noscript>This comparison needs JavaScript. See the national climate records below.</noscript>
+<section id="desk" hidden>
+<div id="shortcuts" class="actions"></div>
+<div class="filters">
+<label>Find a station<input id="find" type="search" placeholder="Try Halifax, BC or Montréal" autocomplete="off"></label>
+<label>Start from<select id="base"></select></label>
+<label>Match by<select id="metric"><option value="t">Temperature</option><option value="p">Precipitation</option><option value="both">Both together</option></select></label>
+<label>Season<select id="season"></select></label>
+<label>Look in<select id="region"><option value="">All of Canada</option><option value="other">Outside home province or territory</option></select></label>
+<label>Minimum distance (km)<input id="km" type="number" min="0" max="8000" step="any" value="500"></label>
+</div>
+<p id="status" role="status"></p>
+<div id="grid" hidden>
+<section id="comparison" tabindex="-1" class="panel">
+<div class="section-head"><span id="distance"></span><a id="link">Link to pair</a></div>
+<h2 id="headline"></h2><p id="story"></p>
+<div class="actions" id="views"><button id="temp">Temperature</button><button id="wet">Precipitation</button></div>
+<div id="legend"></div>
+<div id="plot"></div>
+<label for="read" id="month"></label><input id="read" type="range" min="0" max="11" value="0">
+<p id="numbers"></p>
+<div class="actions"><button id="swap" class="secondary">Start from this match</button><button id="csv" class="secondary">Save monthly CSV</button></div>
+<details><summary>All 12 months and source codes</summary><div id="table"></div></details>
+</section>
+<section id="results"><h2>Closest matches</h2>
+<p id="why"></p><p class="hint">Select a place to compare it. Smaller gaps are closer.</p>
+<div id="list"></div><button id="more" class="secondary">Show more</button>
+</section></div>
+</section>
+<details class="about"><summary>How the match works</summary>
+<p>Each gap is the average of the absolute differences between corresponding months. Seasons cover three months each, with winter running from December to February. Precipitation includes rain and the water equivalent of snow. The year gives each month the same weight.</p>
+<p>“Both together” ranks the eligible stations twice, once by each gap, then adds the two ranks. Smaller totals come first. Equal gaps share a rank and equal totals sort by name. Changing the distance or region can change the rankings.</p>
+<p id="coverage"></p>
+<p>A composite may combine multiple sites. Distance is approximate, based on their average coordinates. Stations reflect local conditions, which can differ across a community. A similar average can hide differences in extremes, wind, humidity and snowfall.</p>
+<p>Search runs in your browser. Shared links include the stations and filters you choose.</p></details>
+</main>
+<footer><p>Adapted from <a href="https://climate.weather.gc.ca/climate_normals/">Environment and Climate Change Canada climate normals</a> · <a href="https://collaboration.cmc.ec.gc.ca/cmc/climate/Normals/Canadian_Climate_Normals_1991_2020_Calculation_Information.pdf">Calculation guide and codes</a> · <a href="https://eccc-msc.github.io/open-data/licence/readme_en/">Licence</a> · <a href="https://climate.weather.gc.ca/climate_normals/download/1991_e.html?area=canada_wide&amp;product%5B%5D=data&amp;product%5B%5D=station_inventory">National data and inventory (ZIP)</a> · <a href="stations.json">Station data</a></p><p id="stamp"></p></footer>
+</body></html>

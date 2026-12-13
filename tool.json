@@ -1,7 +1,7 @@
 {
   "id": "weatherarchive",
   "title": "Weather Archive",
-  "description": "Compare hourly weather in Canada and Portugal, explore global climate records, replay UK observations and view European forecasts.",
+  "description": "Find Canadian places with similar climates, compare hourly weather in Portugal and Canada, or replay global records and European forecasts.",
   "category": "places",
   "tags": [
     "eccc",
@@ -51,7 +51,11 @@
     "Porto",
     "Madeira",
     "Azores",
-    "hourly weather"
+    "hourly weather",
+    "climate match",
+    "climate twins",
+    "climate normals",
+    "similar climates"
   ],
   "icon": "history",
   "url": "/weatherarchive/",
@@ -61,9 +65,13 @@
   "data_info": {
     "mode": "mixed",
     "cadence": "Hourly IPMA and ECCC reports on demand, twice-daily European maps, daily UK stations and rain forecasts, weekly global checks",
-    "detail": "Compare Canadian and Portuguese stations with IPMA and ECCC reports. Explore NOAA stations, ERA5 temperatures, Met Office UK reports, rain rates and European forecasts."
+    "detail": "Compare Canadian stations with ECCC 1991–2020 normals, hourly reports with IPMA and ECCC, and global conditions with NOAA, ERA5 and Met Office data."
   },
   "use_cases": [
+    {
+      "path": "climate/matches/",
+      "title": "Find Canadian communities with similar climates"
+    },
     {
       "path": "comparisons/whitehorse-yellowknife-snow-depth/",
       "title": "Snow depth in Whitehorse and Yellowknife"
