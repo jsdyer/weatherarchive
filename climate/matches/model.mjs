@@ -1,5 +1,5 @@
 export const months='January February March April May June July August September October November December'.split(' ');
-export const seasons={Year:months.map((_,i)=>i), Winter:[11,0,1], Spring:[2,3,4], Summer:[5,6,7], Autumn:[8,9,10]};
+export const seasons={Year:months.map((_,i)=>i), Winter:[11,0,1], Spring:[2,3,4], Summer:[5,6,7], Autumn:[8,9,10],...Object.fromEntries(months.map((name,i)=>[name,[i]]))};
 export const label=s=>s.name+', '+s.region;
 export const clean=text=>text.normalize('NFD').replace(/\p{Mark}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 export const key=s=>s.region+'-'+clean(s.name).replaceAll(' ','-');
@@ -10,24 +10,29 @@ export function distance(a,b) {
   return 12742*Math.asin(Math.sqrt(Math.min(1,h)));
 }
 
-export function gaps(a,b,metric,indices) {
+export function gaps(a,b,metric,indices,otherIndices=indices) {
   if(!a[metric]||!b[metric])return null;
-  const diff=indices.map(i=>Math.abs(a[metric][i]-b[metric][i]));
+  const diff=indices.map((i,k)=>Math.abs(a[metric][i]-b[metric][otherIndices[k]]));
   const largest=Math.max(...diff);
   return {mean:diff.reduce((s,v)=>s+v,0)/indices.length,largest,index:indices[diff.indexOf(largest)]};
 }
 
-export function rank(stations,base,{season='Year',metric='t',region='',minKm=0}={}) {
-  if (!Object.hasOwn(seasons,season)||!['t','p','both'].includes(metric) || !Number.isFinite(minKm)||minKm<0)
+export function rank(stations,base,{season='Year',metric='t',region='',minKm=0,target='any'}={}) {
+  if (!Object.hasOwn(seasons,season)||!['t','p','both'].includes(metric) || !Number.isFinite(minKm)||minKm<0||!['any','same',...months].includes(target))
     throw new Error('Invalid match settings');
   const rows=[];
   for (const other of stations) {
     if(key(base)===key(other) || (region==='other'?base.region===other.region:region&&region!==other.region))continue;
     const km=distance(base,other);
     if(km<minKm) continue;
-    const t=gaps(base,other,'t',seasons[season]),p=gaps(base,other,'p',seasons[season]);
-    if(!t||(!p&&metric!=='t'))continue;
-    rows.push({other,km,t,p});
+    const indices=seasons[season], single=indices.length===1;
+    const options=single&&target==='any'?seasons.Year.map(i=>[i]):
+      [single&&target!=='same'?seasons[target]:indices];
+    for(const check of options){
+      const t=gaps(base,other,'t',indices,check),p=gaps(base,other,'p',indices,check);
+      if(!t||(!p&&metric!=='t'))continue;
+      rows.push({other,km,t,p,matchedMonth:single?check[0]:null});
+    }
   }
   // Use ordinal ranks for mixed units. Equal gaps share the same rank.
   for(const variable of (metric==='both'?['t','p']:[metric])) {
@@ -39,5 +44,8 @@ export function rank(stations,base,{season='Year',metric='t',region='',minKm=0}=
       row.score=(row.score||0)+place;
     }
   }
-  return rows.sort((a,b)=>a.score-b.score||label(a.other).localeCompare(label(b.other),'en-CA'));
+  rows.sort((a,b)=>a.score-b.score||label(a.other).localeCompare(label(b.other),'en-CA')||a.matchedMonth-b.matchedMonth);
+  // Rank all station–month pairs first. Show just the best month at each station.
+  const shown=new Set();
+  return rows.filter(row=>!shown.has(row.other)&&shown.add(row.other));
 }

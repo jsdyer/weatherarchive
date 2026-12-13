@@ -1,4 +1,4 @@
-import {clean,key,label,months,rank,seasons} from './model.mjs';
+import {clean,key,label,months,rank,seasons} from './model.mjs?v=months';
 
 const $=id=>document.getElementById(id);
 const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
@@ -22,8 +22,9 @@ function main({stations,retrieved}) {
   $('coverage').textContent=stations.length+' stations have all 12 temperature averages. Of those, '+stations.filter(s=>s.p).length+' also have all 12 precipitation values. We require complete monthly profiles even for seasonal comparisons. Published averages can cover fewer than 30 years. See each element’s source code in the monthly table.';
   $('stamp').textContent='1991–2020 reference downloaded '+retrieved+'. This independent comparison is not endorsed by ECCC.';
   for(const k of Object.keys(seasons)) $('season').add(new Option(k==='Year'?'All year':k,k));
+  for(const month of months) $('target').add(new Option(month,month));
   for(const k of [...new Set(stations.map(s=>s.region))].sort()) $('region').add(new Option(k,k));
-  for(const id of ['season','metric','region']) if([...$(id).options].some(o=>o.value===state.get(id))) $(id).value=state.get(id);
+  for(const id of ['season','metric','region','target']) if([...$(id).options].some(o=>o.value===state.get(id))) $(id).value=state.get(id);
   if(state.get('km') && Number(state.get('km'))>=0 && Number(state.get('km'))<=8000) $('km').value=state.get('km');
   for(const [title,id] of [...examples,['Surprise me',null]]) {
     if(id&&!byId.has(id))continue;
@@ -35,6 +36,9 @@ function main({stations,retrieved}) {
     };
     $('shortcuts').append(button);
   }
+  const monthButton=el('button','Match my July to any month');
+  monthButton.onclick=()=>{$('season').value='July';$('target').value='any';refresh();};
+  $('shortcuts').append(monthButton);
   function start(station){
     base=station;$('find').value='';options();refresh();
   }
@@ -52,16 +56,18 @@ function main({stations,retrieved}) {
     history.replaceState(null,'',location.pathname);
   }
   function refresh(prefer){
+    $('matchMonth').hidden=!months.includes($('season').value);
     if(!$('base').value)return empty('No station found. Try a shorter name or a province code.');
     if(!$('km').value||!$('km').validity.valid)return empty('Choose a minimum distance from 0 to 8,000 km.');
     base=byId.get($('base').value);
     const metric=$('metric').value, season=$('season').value;
     if(metric!=='t'&&!base.p)return empty(label(base)+' has incomplete precipitation data. Choose temperature or a different station.');
-    rows=rank(stations,base,{season,metric,region:$('region').value,minKm:+$('km').value});
+    rows=rank(stations,base,{season,metric,target:$('target').value,region:$('region').value,minKm:+$('km').value});
     if(!rows.length)return empty('No eligible match. Widen the region or lower the minimum distance.');
     $('grid').hidden=false;
     $('status').textContent=label(base)+' · '+rows.length+' eligible '+(rows.length===1?'match':'matches')+' · '+(season==='Year'?'12 months':seasons[season].map(i=>months[i].slice(0,3)).join(' / '));
     $('why').textContent=metric==='both'?'Sorted by the sum of the temperature and precipitation ranks.':'Sorted by average monthly '+(metric==='t'?'temperature':'precipitation')+' gap.';
+    if(months.includes(season))$('why').textContent+=' Best match per station for '+season+' at '+base.name+'.';
     const pos=rows.findIndex(r=>key(r.other)===prefer);
     selected=rows[Math.max(0,pos)];
     limit=Math.max(8,pos+1);
@@ -73,7 +79,7 @@ function main({stations,retrieved}) {
   function list(){
     const buttons=rows.slice(0,limit).map((r,i)=>{
       const button=document.createElement('button');
-      button.append(el('strong',(i+1)+'  '),label(r.other),
+      button.append(el('strong',(i+1)+'  '),label(r.other)+(r.matchedMonth===null?'':' · '+months[r.matchedMonth]),
         el('small',fmt(r.km)+' km · '+tip(r.t.mean,'t')+' · '+(r.p?tip(r.p.mean,'p'):'precipitation unavailable')));
       if($('metric').value==='both')button.append(el('small','Temperature #'+r.t.rank+' + precipitation #'+r.p.rank+' = '+r.score));
       button.onclick=()=>{
@@ -98,6 +104,11 @@ function main({stations,retrieved}) {
     $('headline').textContent=label(base)+' and '+label(other);
     $('legend').replaceChildren(el('span','● '+base.name),el('span','◆ '+other.name));
     $('story').textContent='Monthly temperatures differ by '+tip(t.mean,'t')+' on average'+(p?' and precipitation by '+tip(p.mean,'p')+'.':'. One station has incomplete precipitation data.')+' The widest '+(view==='t'?'temperature':'precipitation')+' gap in this selection is '+show(selected[view].largest,view)+' in '+months[selected[view].index]+'.';
+    if(selected.matchedMonth!==null){
+      const a=months.indexOf($('season').value),b=selected.matchedMonth;
+      const reading=(s,i)=>months[i]+' in '+s.name+' averages '+show(s.t[i],'t')+(p?' and '+show(s.p[i],'p')+' of precipitation':'');
+      $('story').textContent=reading(base,a)+'. '+reading(other,b)+'. The '+(view==='t'?'temperature':'precipitation')+' gap is '+show(selected[view].mean,view)+'. The rings mark the two selected months.';
+    }
     for(const id of ['temp','wet']) $(id).setAttribute('aria-pressed',String((id==='temp')===(view==='t')));
     const table=document.createElement('table');
     for(let i=-1;i<12;i++){
@@ -128,7 +139,7 @@ function main({stations,retrieved}) {
     graphic.setAttribute('aria-label',(view==='t'?'Monthly daily average in °C':'Monthly precipitation in mm')+'. Circles for '+base.name+', diamonds for '+selected.other.name+'. Monthly values in the table below.');
     const active=seasons[$('season').value];
     for(let i=0;i<12;i++){
-      const on=active.includes(i);
+      const on=active.includes(i)||i===selected.matchedMonth;
       if(on&&active.length<12)add('rect',{x:x(i)-step/2,y:9,width:step,height:213,fill:'#2e4657'});
       add('text',{x:x(i),y:243,'text-anchor':'middle',fill:on?'#eef8ff':'#a0b4c4','font-size':17},months[i].slice(0,3));
     }
@@ -141,6 +152,10 @@ function main({stations,retrieved}) {
     pair.forEach((s,i)=>{
       const colour=i?'#f5bd8c':'#9de1ce',series=s[view];
       add('polyline',{points:series.map((v,j)=>x(j)+','+y(v)).join(' '),fill:'none',stroke:colour,'stroke-width':3,'stroke-dasharray':i?'7 4':'none'});
+      if(selected.matchedMonth!==null){
+        const j=i?selected.matchedMonth:active[0];
+        add('circle',{cx:x(j),cy:y(series[j]),r:i?12:9,fill:'none',stroke:colour,'stroke-width':2});
+      }
       series.forEach((v,j)=>i?add('rect',{x:-4,y:-4,width:8,height:8,fill:colour,transform:'translate('+x(j)+' '+y(v)+') rotate(45)'}):add('circle',{cx:x(j),cy:y(v),r:5,fill:'#1c2936',stroke:colour,'stroke-width':3}));
     });
     graphic.onclick=e=>{
@@ -153,9 +168,11 @@ function main({stations,retrieved}) {
     const i=+$('read').value, a=base[view][i],b=selected.other[view][i];
     for(const attr of ['x1','x2'])$('cursor').setAttribute(attr,left+step*i);
     $('month').textContent=months[i]+' · '+show(Math.abs(a-b),view)+' apart'+(seasons[$('season').value].includes(i)?'':' · outside selected season');
+    if(selected.matchedMonth!==null)$('month').textContent='Inspect both in '+months[i]+' · '+show(Math.abs(a-b),view)+' apart';
     $('numbers').textContent=base.name+' '+show(a,view)+' · '+selected.other.name+' '+show(b,view);
     $('read').setAttribute('aria-valuetext',$('month').textContent+' '+$('numbers').textContent);
     const params=new URLSearchParams({from:key(base),to:key(selected.other),season:$('season').value,metric:$('metric').value,km:$('km').value,region:$('region').value,view,month:i+1});
+    if(selected.matchedMonth!==null)params.set('target',$('target').value);
     $('link').href='#'+params;
     history.replaceState(null,'','#'+params);
   }
@@ -169,11 +186,11 @@ function main({stations,retrieved}) {
   };
   $('more').onclick=()=>{const next=limit;limit+=20;list();$('list').children[next]?.focus();};
   $('read').oninput=read;
-  $('swap').onclick=()=>{$('region').value='';start(selected.other);};
+  $('swap').onclick=()=>{$('region').value='';if(selected.matchedMonth!==null){$('season').value=months[selected.matchedMonth];$('target').value='any';}start(selected.other);};
   $('temp').onclick=()=>{view='t';compare();};
   $('wet').onclick=()=>{view='p';compare();};
   $('find').oninput=()=>{options();refresh();};
-  for(const id of ['base','season','metric','region','km'])$(id).onchange=()=>{
+  for(const id of ['base','season','metric','region','km','target'])$(id).onchange=()=>{
     if(id==='metric')view=$('metric').value==='p'?'p':'t';
     refresh();
   };

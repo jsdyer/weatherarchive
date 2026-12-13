@@ -121,3 +121,23 @@ The source is the [Environment and Climate Change Canada 1991–2020 national cl
 For each selected month take the absolute difference in average daily temperature or total precipitation. Give months equal weight and rank by the mean of these differences. Combined mode adds the two ranks among eligible candidates, giving equal positions for ties. Remaining ties sort alphabetically. Distances use the haversine formula on the mean of each composite's distinct inventory coordinate pairs, so they approximate station-to-station distances. The calculation ignores wind, humidity and extremes.
 
 Run `python3 scripts/climate_matches.py` to replace the 1991–2020 reference from both national CSV products after ECCC corrections. Review the diff and date. The file is a historical edition, independent of the UK and global schedules. Update examples in climate/matches/app.mjs if desired. Test with `node --test weather.test.mjs tests/*.test.mjs` and `node scripts/build-examples.mjs --check`. A push to main publishes the static page and the snapshot together.
+
+## Compare a particular month
+
+[Which other month feels like July in Halifax?](https://coolcode.ca/weatherarchive/climate/matches/#from=NS-halifax-stanfield-airport&season=July&metric=both&target=any) Use Period or month to rank station–month pairs by temperature, precipitation or the sum of their separate ranks. The best month for each station appears once. Equal totals within one station favour January over later months. Restrict the second month to compare two specific months or only the same calendar month. Two coloured rings mark the months used in the score. The slider still reads both traces for the same month. Month totals for precipitation can vary with month length.
+
+## Climate history
+
+[Climate history](https://coolcode.ca/weatherarchive/climate/history/) compares 2° × 2° GISTEMP v4 monthly land–ocean temperature departures starting January 1880. Enter a city or coordinates, choose a month, select a span and inspect any year on the colour strips. The base is the local 1951–1980 average for each calendar month. Whole-year departures require all 12 monthly estimates and weight them equally. Missing values appear as gaps. Use the original ERA5 Compare cities tool for recent absolute air temperatures.
+
+GISTEMP Team, 2026. [GISS Surface Temperature Analysis version 4](https://data.giss.nasa.gov/gistemp/), NASA Goddard Institute for Space Studies. [Download date, SHA-256, source and latest included month](climate/history/index.json). [Lenssen et al., 2024, A GISTEMPv4 observational uncertainty ensemble](https://doi.org/10.1029/2023JD040179). Uses estimates with 1,200 km smoothing, including ocean temperatures in coastal cells. GeoNames places are attributed in the [climate notes](climate/README.md).
+
+Run `python scripts/temperature_history.py` with the weekly Global climate archive dependencies. The weekly workflow checks for a new release when the most recent complete month is missing. It retains earlier months as revised by NASA. A gzip-compressed source file can also be supplied as an argument. This public feed requires no key. The importer validates the grid, time axis, scale and reference period and stores one file for each latitude row, from 89° south to 89° north. Each month has 180 little-endian signed 16-bit anomalies in hundredths of a degree Celsius from 179° west to 179° east. 32767 denotes no estimate. The browser loads at most two bands per pair.
+
+## Maple weather
+
+[Maple season](https://coolcode.ca/weatherarchive/climate/sap/) compares January through May in up to 30 years at one Canadian climate ID. A day counts when its low is strictly below zero and its high is strictly above. Missing data and unusable flags break streaks. ECCC estimates count and are labelled. Daily extrema do not establish the order of events, sap flow or syrup production.
+
+The archive action runs `python scripts/maple_days.py` for six station examples, rolling forward each July. Add `--force` to recheck earlier values. Custom requests go directly from browser to ECCC GeoMet with the chosen station and interval. Use the ECCC query link to check the rows. See the ECCC links above for API and licence details.
+
+Run `node --test weather.test.mjs tests/*.test.mjs` and `node scripts/build-examples.mjs --check`. After installing Playwright, run `python tests/history_browser.py` locally or pass `--live` for the published views. Optionally set CHROMIUM_PATH to a local browser executable.

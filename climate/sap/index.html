@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When does maple weather arrive? · Weather Archive</title>
+<meta name="description" content="Compare Canadian springs using station lows and highs. Find freeze–thaw dates and the longest runs of maple weather.">
+<link rel="canonical" href="https://coolcode.ca/weatherarchive/climate/sap/">
+<link rel="icon" href="../../weather-loom/archive.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css?v=cities"><link rel="stylesheet" href="../explore.css">
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<script type="module" src="app.mjs"></script>
+</head><body>
+<header class="top"><div><a href="https://coolcode.ca/">CoolCode</a><a href="../../">Weather Archive</a></div></header>
+<main>
+<nav class="archive-views" aria-label="Weather Archive"><a href="../../">Canadian stations</a><a href="../matches/">Climate matches</a><a href="../history/">Climate history</a><a href="./" aria-current="page">Maple season</a><a href="../cities/">Compare cities</a><a href="../../portugal/">Portugal &amp; Canada</a><a href="../">Global climate</a><a href="../../uk/">UK weather</a><a href="../../rain/">UK &amp; Ireland rain</a><a href="../../europe/">Europe maps</a></nav>
+<h1>When does maple weather arrive?</h1>
+<p class="deck">Look for days with a low below 0 °C and a high above it. These readings indicate possible maple weather. They cannot tell us whether the freeze came first or how much sap ran.</p>
+<section class="panel">
+<div id="places" class="actions"></div>
+<form id="query">
+<div class="fields">
+<div class="station-field"><label for="site">Canadian station or climate ID</label>
+<input type="search" id="site" autocomplete="off" data-id="7028123" value="SHERBROOKE" role="combobox" aria-autocomplete="list" aria-controls="site-list" aria-expanded="false" aria-describedby="site-note" required>
+<div class="station-options" id="site-list" role="listbox" hidden></div><small id="site-note"></small></div>
+<label>First spring<input id="from" type="number" required min="1800"></label>
+<label>Last spring<input id="to" type="number" required min="1800"></label>
+<div class="actions"><button type="submit">Compare years</button></div>
+</div></form>
+<p class="hint">Each spring covers January through May. Choose up to 30 years. Other stations or years request the station ID and date range from Environment and Climate Change Canada (ECCC).</p>
+<p id="status" role="status">Opening the weather record…</p>
+</section>
+<noscript>JavaScript is needed for the calendar. ECCC links are below.</noscript>
+<section id="out" hidden>
+<div class="panel" id="calendar">
+<div class="section-head"><h2 id="title"></h2><a id="link">Link to day</a></div>
+<div class="actions">
+<label>Spring <select id="year"></select></label>
+<label>Look at <select id="scope"><option value="0">January to May</option></select></label>
+<button id="best" class="secondary">Longest run</button>
+<a href="#series">Compare years ↓</a>
+</div>
+<div class="cards" id="cards"></div>
+<div class="key" id="key"></div>
+<p id="detail" aria-live="polite"></p>
+<div class="calendars" id="months"></div>
+<p class="hint" id="note"></p>
+</div>
+<div id="series" class="panel">
+<h2>How many days spanned freezing?</h2>
+<p class="hint" id="overview"></p>
+<div id="bars" class="barlist"></div>
+<div class="actions"><a href="#calendar">Back to calendar ↑</a><button id="save" class="secondary">Daily CSV</button><a id="source" target="_blank" rel="noopener">ECCC query</a></div>
+</div>
+</section>
+<details><summary>How to interpret these dates</summary>
+<p>Sugar maples can run during cold nights and milder days. We count a date if its recorded minimum was strictly below 0 °C and its maximum was strictly above 0 °C. A reading exactly at zero does not cross that threshold. Daily extrema cannot show which came first or establish sap flow, sugar concentration or syrup yield.</p>
+<p>Each missing or excluded temperature breaks a streak. Only unflagged values and ECCC estimates marked E are used. A day with both endpoints at 0 °C counts as at or below freezing. Totals for incomplete seasons are lower bounds. Early station records can have many gaps.</p>
+<p>Choose a place above to reset to a saved example. A change to the station or date range takes effect when you select Compare years. Saved links include the chosen station, dates and view. The CSV includes both source flags for every spring in the range.</p></details>
+</main>
+<footer><p>Adapted from <a href="https://api.weather.gc.ca/collections/climate-daily">ECCC daily climate observations</a> · <a href="https://eccc-msc.github.io/open-data/licence/readme_en/">Data licence</a> · <a href="https://blogs.cornell.edu/cornellmaple/files/2021/04/beginner-notebook-1st-ed-with-bookmarks.pdf#page=74">Cornell maple sugaring guide</a> · <a href="https://coolcode.ca/datadrawer/?drawer=maple">Compare actual Canadian maple production</a></p></footer></body></html>

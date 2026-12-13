@@ -24,6 +24,12 @@ jobs:
           python-version: '3.12'
       - run: pip install cdsapi==0.7.7 netCDF4==1.7.2 numpy==2.2.6
       - run: node --test tests/era.test.mjs && python -m unittest discover -s tests -p 'test_era.py'
+      - name: Refresh GISTEMP after new publication
+        continue-on-error: true
+        run: python scripts/temperature_history.py
+      - name: Refresh completed maple seasons each July
+        continue-on-error: true
+        run: python scripts/maple_days.py
       - name: Refresh NOAA station coverage and monthly comparisons
         env:
           NOAA_CDO_TOKEN: ${{ secrets.NOAA_CDO_TOKEN }}
@@ -41,7 +47,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- climate/cities/places.json climate/month.json climate/stations.json climate/layers.json
+          git add -- climate/history/bands climate/history/index.json climate/sap/*.json climate/cities/places.json climate/month.json climate/stations.json climate/layers.json
           if [ -d climate/grids ]; then git add -- climate/grids/*.bin; fi
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh the global weather archive'

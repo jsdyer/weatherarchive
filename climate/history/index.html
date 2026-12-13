@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Climate history since 1880 · Weather Archive</title>
+<meta name="description" content="Compare temperature changes near two places on Earth using NASA GISTEMP monthly records.">
+<link rel="canonical" href="https://coolcode.ca/weatherarchive/climate/history/">
+<link rel="icon" href="../../weather-loom/archive.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css?v=cities"><link rel="stylesheet" href="../explore.css">
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<script type="module" src="app.mjs"></script>
+</head><body>
+<header class="top"><div><a href="https://coolcode.ca/">CoolCode</a><a href="../../">Weather Archive</a></div></header>
+<main>
+<nav class="archive-views" aria-label="Weather Archive"><a href="../../">Canadian stations</a><a href="../matches/">Climate matches</a><a href="./" aria-current="page">Climate history</a><a href="../sap/">Maple season</a><a href="../cities/">Compare cities</a><a href="../../portugal/">Portugal &amp; Canada</a><a href="../">Global climate</a><a href="../../uk/">UK weather</a><a href="../../rain/">UK &amp; Ireland rain</a><a href="../../europe/">Europe maps</a></nav>
+<h1>Climate history since 1880</h1>
+<p class="deck">Which places had an unusually warm year? Compare each region with its own 1951–1980 average. The colours show how far temperatures rose above or fell below that reference.</p>
+<p role="status" id="status">Opening the historical grid…</p>
+<noscript>JavaScript is needed for these comparisons. NASA links are below.</noscript>
+<div id="tool" hidden>
+<section class="panel">
+<div class="filters">
+<div><label>First place<input id="q0" type="search" autocomplete="off" placeholder="City or coordinates, e.g. 49.1, -122.6"></label><small id="name0"></small><div id="hits0" class="results"></div></div>
+<div><label>Second place<input id="q1" type="search" autocomplete="off" placeholder="City or latitude, longitude"></label><small id="name1"></small><div id="hits1" class="results"></div></div>
+</div>
+<div class="actions"><button id="pair" class="secondary">Vancouver &amp; Glasgow</button><button id="arctic" class="secondary">Montréal &amp; Tokyo</button><button id="swap" class="secondary">Swap places</button><button id="random" class="secondary">Surprise me</button></div>
+<p class="hint">Try a city name or enter latitude, longitude in degrees. Use negative numbers for west and south. Lookups stay in your browser.</p>
+</section>
+<section id="plot" class="panel" hidden>
+<div class="section-head"><h2>Above or below the local average?</h2><a id="link">Link to this view</a></div>
+<div class="actions">
+<label>Compare <select id="month"><option value="0">Whole years</option></select></label>
+<label>From <select id="from"></select></label>
+<label>To <select id="to"></select></label>
+<button id="all" class="secondary">All years</button></div>
+<div id="legend" class="key"></div>
+<div id="strips"></div>
+<label for="year" id="byYear">Inspect <span id="yearValue"></span></label>
+<input id="year" type="range" step="1">
+<div class="cards" id="cards"></div>
+<p id="story" aria-live="polite"></p>
+<div class="actions"><button id="warm">Warmest for first place</button><button class="secondary" id="cold">Coldest</button><button id="save" class="secondary">Monthly CSV</button></div>
+<p class="hint" id="range"></p>
+</section></div>
+<details><summary>How to read the colours and compare places</summary>
+<p>A red stripe shows a period warmer than that place’s norm, and a blue stripe shows a cooler one. Pale stripes are near average. Grey gaps indicate missing estimates. Both strips use one scale. Annual values average all 12 monthly differences equally. Incomplete years remain blank.</p>
+<p>We use the nearest centre of a 2° × 2° NASA GISTEMP v4 land–ocean cell. Estimates draw on observations up to 1,200 km away. Mountains, ocean and sparse early readings can affect the regional estimate. The two locations can share a cell. These figures describe regional changes. For absolute temperatures, try <a href="../cities/">Compare cities</a>.</p>
+<p>Saved links include the selected GeoNames IDs or coordinates, period and year. Downloads include all available months in the chosen years.</p>
+</details>
+</main><footer><p id="source"></p>
+<p>GISTEMP Team · <a href="https://data.giss.nasa.gov/gistemp/">GISS Surface Temperature Analysis, version 4</a> · NASA Goddard Institute for Space Studies · <a href="https://doi.org/10.1029/2023JD040179">Lenssen et al. (2024), A GISTEMPv4 observational uncertainty ensemble</a> · <a href="index.json">File details</a>.</p>
+<p>Place names and coordinates adapted from <a href="https://www.geonames.org/">GeoNames</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></footer></body></html>
