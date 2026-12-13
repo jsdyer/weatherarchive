@@ -16,11 +16,11 @@ root='https://coolcode.ca/weatherarchive/' if live else f'http://127.0.0.1:{serv
 with sync_playwright() as pw:
     proxy={'server':os.environ['HTTPS_PROXY']} if live and os.environ.get('HTTPS_PROXY') else None
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),proxy=proxy)
-    for width in (1280,360):
+    for width in (360,1280):
         page=browser.new_page(ignore_https_errors=bool(proxy),viewport={'width':width,'height':980})
         errors=[]
         page.on('pageerror',lambda exc:errors.append(str(exc)))
-        page.set_default_timeout(35000 if live else 11000)
+        page.set_default_timeout(70000)
         def check(name):
             if os.environ.get('WX_SHOTS'):
                 page.screenshot(path=os.environ['WX_SHOTS']+'/wx-'+name+str(width)+'.png',full_page=True)

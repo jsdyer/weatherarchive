@@ -1,7 +1,7 @@
 {
   "id": "weatherarchive",
   "title": "Weather Archive",
-  "description": "Find Canadian places with similar climates, compare hourly weather in Portugal and Canada, or replay global records and European forecasts.",
+  "description": "Find Canadian climate matches by month, explore maple season, compare regional temperatures since 1880 or replay weather forecasts and observations.",
   "category": "places",
   "tags": [
     "eccc",
@@ -55,7 +55,14 @@
     "climate match",
     "climate twins",
     "climate normals",
-    "similar climates"
+    "similar climates",
+    "maple season",
+    "freeze-thaw",
+    "sap days",
+    "NASA GISTEMP",
+    "climate history",
+    "monthly climate matches",
+    "warming stripes"
   ],
   "icon": "history",
   "url": "/weatherarchive/",
@@ -65,12 +72,20 @@
   "data_info": {
     "mode": "mixed",
     "cadence": "Hourly IPMA and ECCC reports on demand, twice-daily European maps, daily UK stations and rain forecasts, weekly global checks",
-    "detail": "Compare Canadian stations with ECCC 1991–2020 normals, hourly reports with IPMA and ECCC, and global conditions with NOAA, ERA5 and Met Office data."
+    "detail": "Match Canadian 1991–2020 ECCC climate normals, chart daily freeze–thaw runs, replay NASA GISTEMP departures since 1880 and compare weather with IPMA, NOAA, ERA5 and Met Office data."
   },
   "use_cases": [
     {
       "path": "climate/matches/",
       "title": "Find Canadian communities with similar climates"
+    },
+    {
+      "path": "climate/history/",
+      "title": "Compare regional temperature changes since 1880"
+    },
+    {
+      "path": "climate/sap/",
+      "title": "Explore Canadian spring freeze–thaw calendars"
     },
     {
       "path": "comparisons/whitehorse-yellowknife-snow-depth/",
