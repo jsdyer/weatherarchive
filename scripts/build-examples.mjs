@@ -60,5 +60,5 @@ const pairs = /<!-- Saved station comparisons -->[\s\S]*?<!-- End station compar
 if (!pairs.test(home)) throw new Error('Missing station comparison markers');
 await emit('index.html', home.replace(pairs, () => renderStationPairs(examples,retrieved)));
 for (const example of examples) await build(example);
-const urls = [site,site+"uk/",site+"rain/",site+"europe/",site+"climate/",site+"climate/cities/",site+"christmas/",site+"weather-loom/",...examples.map(e=>exampleUrl(e.slug)),...await buildGroundhog(emit)];
+const urls = [site,site+"portugal/",site+"uk/",site+"rain/",site+"europe/",site+"climate/",site+"climate/cities/",site+"christmas/",site+"weather-loom/",...examples.map(e=>exampleUrl(e.slug)),...await buildGroundhog(emit)];
 await emit('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(url=>`  <url><loc>${url}</loc></url>`).join('\n')+'\n</urlset>\n');

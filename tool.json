@@ -1,7 +1,7 @@
 {
   "id": "weatherarchive",
   "title": "Weather Archive",
-  "description": "Compare Canadian and global weather records, replay UK observations, explore rain forecasts for UK and Irish towns or compare European maps.",
+  "description": "Compare hourly weather in Canada and Portugal, explore global climate records, replay UK observations and view European forecasts.",
   "category": "places",
   "tags": [
     "eccc",
@@ -44,7 +44,14 @@
     "Glasgow",
     "Edinburgh",
     "rain forecast",
-    "precipitation rate"
+    "precipitation rate",
+    "Portugal",
+    "IPMA",
+    "Lisbon",
+    "Porto",
+    "Madeira",
+    "Azores",
+    "hourly weather"
   ],
   "icon": "history",
   "url": "/weatherarchive/",
@@ -53,8 +60,8 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "cadence": "Twice-daily European maps, daily UK stations and rain forecasts, weekly global checks",
-    "detail": "Compare ECCC and NOAA stations, ERA5 temperatures, Met Office UK reports, town precipitation rates and European forecasts."
+    "cadence": "Hourly IPMA and ECCC reports on demand, twice-daily European maps, daily UK stations and rain forecasts, weekly global checks",
+    "detail": "Compare Canadian and Portuguese stations with IPMA and ECCC reports. Explore NOAA stations, ERA5 temperatures, Met Office UK reports, rain rates and European forecasts."
   },
   "use_cases": [
     {
@@ -100,6 +107,10 @@
     {
       "path": "rain/",
       "title": "Compare rain forecasts for Glasgow, Edinburgh and other UK and Irish towns"
+    },
+    {
+      "path": "portugal/",
+      "title": "Find the closest weather match in Portugal for a Canadian station"
     }
   ]
 }

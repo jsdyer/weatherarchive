@@ -20,6 +20,7 @@ Open Was it a white Christmas? and compare December 25 at Halifax Stanfield with
 Search by place or station name. Province and archive years help distinguish stations with the same name. Compare rainfall, snowfall, snow depth, gusts, humidity and temperature on matching station dates. Explore published examples from Whitehorse and Yellowknife, Regina and Winnipeg, Halifax and St. John’s, or Toronto and Montréal. Trace and missing values stay visible in the daily tables. Explore 25 Shubenacadie Sam predictions alongside the next 42 days of highs, means, lows and snow depth at Halifax Stanfield. Weather Loom plots these observations in a 25-by-42 grid. Switch measures, then select a cell or use the arrow keys to follow daily conditions.
 Choose UK weather to play a day on the map. Select Compare extremes to follow the highest and lowest stations through the same day. Switch to Global climate to compare two NOAA station records in different months, or play the monthly ERA5 temperature map and compare the same month a year earlier. In Europe maps, pair cloud cover with precipitation or choose the other run to see two forecasts for the same hour.
 Open UK & Ireland rain and compare Glasgow with Edinburgh. Select a peak to see the rate in both towns at the same time, or search for Dublin and play the map. The three-hour samples show precipitation rates in mm/h. You cannot add them to get a daily total.
+Choose Portugal & Canada to compare the last 24 hourly reports in Halifax and Lisbon, or search for your own pair. Pick a Canadian station and see which places in Portugal had the most similar temperatures or humidity over the same hours.
 <!-- /coolcode:guide -->
 
 Choose **Compare last calendar month** to use the selected stations and the complete previous calendar month in your browser’s local calendar. The URL stores the exact dates. ECCC may still have gaps. Changing a station or date clears the old results and download controls until you compare again. When the selected measurement has no matching numeric days, the tool offers up to three other measurements with actual shared dates. For rain and snow, it offers total precipitation first when available and explains the difference.
@@ -60,6 +61,16 @@ Add climate IDs from data/stations.json to scripts/christmas-stations.txt. Run `
 ## International weather
 
 The top navigation keeps Canadian stations, [Compare cities](https://coolcode.ca/weatherarchive/climate/cities/), [Global climate](climate/README.md), [UK weather](https://coolcode.ca/weatherarchive/uk/), UK & Ireland rain and [Europe maps](https://coolcode.ca/weatherarchive/europe/) separate. Pages publishes the main branch on push and after a successful scheduled collection in this repository. The schedule guard covers both collectors and its own schedule.
+
+### Portugal and Canada
+
+[Compare hourly reports](https://coolcode.ca/weatherarchive/portugal/) from the Portuguese mainland, Madeira and the Azores with Canada or another Portuguese station. The shared URL restores stations and the measure, then loads the latest window.
+
+The browser requests IPMA [stations](https://api.ipma.pt/open-data/observation/meteorology/stations/stations.json) and [observations](https://api.ipma.pt/open-data/observation/meteorology/stations/observations.json) and the ECCC [GeoMet SWOB](https://api.weather.gc.ca/collections/swob-realtime) station list on opening or refresh. The Canadian picker lists stations with temperature or humidity in a recent hourly report and accepts climate IDs. Only a selected Canadian station needs a day of reports. Search text stays in the browser. No credentials, polling or saved observations. GitHub Pages publishes the static comparison. Run `node --test tests/portugal.test.mjs` to check matching, ranking and missing data.
+
+IPMA provides hourly averages. Canadian reports are taken on the hour. Match UTC labels, skip gaps, and rank Portuguese stations by mean absolute difference only when every available reference hour has a counterpart and at least 12 hours qualify. These short comparisons describe weather, not climate.
+
+Portuguese observations and linked [logo](https://api.ipma.pt/img/www/ipma.17-vertical-logo.png) courtesy of [IPMA](https://www.ipma.pt/), Instituto Português do Mar e da Atmosfera. Keep the source link and logo with this noncommercial display under the [IPMA terms](https://api.ipma.pt/#legal). Contains information licenced under the [Data Server End-use Licence of Environment and Climate Change Canada](https://eccc-msc.github.io/open-data/licence/readme_en/).
 
 ### Hourly UK replay
 
