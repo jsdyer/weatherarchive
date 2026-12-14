@@ -1,4 +1,5 @@
-import './comparisons/pair-picker.mjs';
+import './comparisons/pair-picker.mjs?v=gaps';
+import {dayControls} from './comparisons/day-gaps.mjs';
 import {station,stationPicker} from './stations.mjs';
 import {aggregate,csvFor,comparisonCsv,daysBetween,distance,fields,metrics,compareMetric,observation,number,statisticLabel,reading,resource,stationId,rangeProblem,collectDailyPages,previousMonth,alternatives} from './model.mjs?v=recent-month';
 
@@ -14,6 +15,10 @@ const num = new Intl.NumberFormat('en-CA',{maximumFractionDigits:1});
 const format = value => value === null ? '—' : num.format(value);
 const dateLabel = value => value?.slice(0,10) || 'Unknown';
 const monthLabel = month => new Intl.DateTimeFormat('en-CA',{month:'short',timeZone:'UTC'}).format(new Date(Date.UTC(2000,month-1,1)));
+const viewMenu = document.querySelector('.archive-menu');
+viewMenu.hidden = false;
+viewMenu.onclick = () => viewMenu.setAttribute('aria-expanded',String(viewMenu.getAttribute('aria-expanded')!=='true'));
+
 let queryController;
 let nearbyController;
 let visible = {days:[],results:[]};
@@ -162,8 +167,8 @@ function renderPairedTable() {
   thead.append(head);
   const body = make('tbody');
   const month = $('pair-month').value;
-  for (const {date,samples,difference} of comparison.rows) {
-    if (!date.startsWith(month)) continue;
+  const monthRows = comparison.rows.filter(row=>row.date.startsWith(month));
+  for (const {date,samples,difference} of monthRows) {
     const row = make('tr');
     row.append(Object.assign(make('th',date),{scope:'row'}));
     samples.forEach(sample => row.append(make('td',sample.text)));
@@ -171,6 +176,41 @@ function renderPairedTable() {
     body.append(row);
   }
   $('paired').replaceChildren(thead,body);
+  const panel = $('day-comparison');
+  const url = new URL(location.href);
+  const day = url.searchParams.get('day');
+  const wanted = monthRows.findIndex(row=>row.date===day);
+  const matched = monthRows.filter(row=>row.difference!==null).length;
+  panel.hidden = results.length!==2 || !matched;
+  panel.replaceChildren();
+  if (day && (wanted<0 || panel.hidden)) {
+    url.searchParams.delete('day');
+    if (panel.hidden) url.hash='';
+    history.replaceState(null,'',url);
+  }
+  if (panel.hidden) return;
+
+  const readout = make('p',undefined,'pair-readout');
+  readout.setAttribute('aria-live','polite');
+  const controls = make('div',undefined,'day-gaps');
+  panel.append(make('p',month+' · '+metric.label+' · '+matched+' of '+monthRows.length+' days compared','quiet'),readout,controls);
+  const show = dayControls(controls,{
+    rows:monthRows, ids:results.map(r=>r.id), names:results.map(r=>r.name),metric,choose
+  });
+  function choose(i,save=true) {
+    const {date,samples} = monthRows[i];
+    const values = samples.map((sample,k)=>results[k].name+' '+sample.text+(sample.value===null ? '' : ' '+metric.unit));
+    readout.replaceChildren(make('strong',date),' · '+values.join(' · '));
+    for (const row of body.rows) row.classList.toggle('selected-day',row.rowIndex===i+1);
+    show(i,save);
+  }
+  [...body.rows].forEach((row,i)=>{
+    const button = make('button',monthRows[i].date,'date-choice');
+    button.type = 'button';
+    button.onclick = ()=>{choose(i);panel.scrollIntoView({block:'nearest'});};
+    row.cells[0].replaceChildren(button);
+  });
+  choose(wanted<0 ? monthRows.findIndex(row=>row.difference!==null) : wanted,false);
 }
 
 function updateChart() {
@@ -236,6 +276,8 @@ function render(days,results) {
   $('summaries').replaceChildren(...results.map((result,index)=>renderSummary(result,days,index)));
   const months = [...new Set(days.map(date=>date.slice(0,7)))];
   for (const id of ['daily-month','pair-month']) $(id).replaceChildren(...months.map(month=>new Option(month,month)));
+  const day = new URL(location.href).searchParams.get('day');
+  if (days.includes(day)) $('pair-month').value=day.slice(0,7);
   renderTable();
   $('results').hidden = false;
   $('csv').disabled = !results.some(result=>result.observed.size);
@@ -253,6 +295,7 @@ function render(days,results) {
   }
   $('paired-csv').disabled = $('csv').disabled;
   renderSelectedMetric();
+  if (day && location.hash==='#day-comparison') $('day-comparison').scrollIntoView();
 }
 
 function renderTable() {
@@ -306,7 +349,10 @@ async function compare() {
   const controller = new AbortController();
   queryController = controller;
   const url = new URL(location.href);
+  const day = url.searchParams.get('a')===a && url.searchParams.get('b')===b && url.searchParams.get('day');
   url.search = new URLSearchParams({a,b,from,through,metric:selectedMetric().key});
+  if (day && day>=from && day<=through && b && a!==b) url.searchParams.set('day',day);
+  else url.hash='';
   history.replaceState(null,'',url);
   $('archive-pairs').hidden = true;
   $('browse-pairs').hidden = false;
@@ -395,7 +441,8 @@ function selectionChanged() {
   $('results').hidden = true;
   $('status').textContent = 'Selection changed. Choose Compare stations to load these dates.';
   const url = new URL(location.href);
-  for (const key of ['a','b','from','through','metric']) url.searchParams.delete(key);
+  for (const key of ['a','b','from','through','metric','day']) url.searchParams.delete(key);
+  url.hash='';
   history.replaceState(null,'',url);
 }
 $('compare').addEventListener('input',selectionChanged);

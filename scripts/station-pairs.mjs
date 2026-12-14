@@ -41,13 +41,13 @@ function stationCase(example, i) {
     if (sample.kind === 'trace') return 'trace';
     if (sample.kind === 'missing') return 'missing' + (sample.text.includes('[') ? ' ' + sample.text.slice(sample.text.indexOf('[')) : '');
     return sample.text + ' ' + metric.unit;
-  })]);
+  }),row.difference]);
   const inlineData = JSON.stringify(readings).replace(/</g,'\\u003c');
   const query = new URLSearchParams({a:stations[0].id,b:stations[1].id,from:start,through:end,metric:metric.key});
   const period = new Intl.DateTimeFormat('en-CA',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(start));
   const winterStudy = stations.some(station => ['8202250','8202251'].includes(station.id))
     ? '<a href="./weather-loom/">Compare 25 winters at Halifax Stanfield</a>' : '';
-  return `<figure class="station-case" data-pair="${html(slug)}"${i ? ' hidden' : ''}>
+  return `<figure class="station-case" data-pair="${html(slug)}" data-metric="${html(metric.key)}" data-ids="${html(stations.map(s=>s.id).join(','))}"${i ? ' hidden' : ''}>
 <h3>${html(metric.label)} · ${html(period)}</h3>
 <p class="month">${comparison.matched} of ${readings.length} dates have numeric readings at both stations.</p>
 <div class="pair-legend">${cityNames.map(city=>'<span>'+html(city)+'</span>').join('')}</div>
@@ -55,6 +55,7 @@ ${chart(comparison.rows,metric)}
 <p class="pair-dates"><span>${dateLabel(start)}</span><span>${dateLabel(end)}</span></p>
 <div class="pair-tool" hidden><label>Inspect day<input type="range" class="pair-range" min="0" max="${readings.length-1}" value="0"></label></div>
 <p class="pair-readout" aria-live="polite"><strong>${dateLabel(start)}</strong> · ${html(stations[0].city)} ${html(readings[0][1])} · ${html(stations[1].city)} ${html(readings[0][2])}</p>
+<div class="day-gaps"></div>
 <figcaption class="pair-links"><a href="./comparisons/${html(slug)}/">Daily table and ECCC sources</a><a href="./?${html(query)}">Explore other measurements for these stations</a>${winterStudy}</figcaption>
 <script type="application/json" class="pair-days">${inlineData}</script></figure>`;
 }

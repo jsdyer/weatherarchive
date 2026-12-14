@@ -79,8 +79,11 @@ def check_loom(browser, base="https://coolcode.ca/weatherarchive/"):
         expect(case.locator(".pair-readout")).to_contain_text("Whitehorse missing [M]")
         page.route("https://api.weather.gc.ca/**",lambda route: route.fulfill(json={"features": [], "links": []}))
         case.get_by_role("link",name="Explore other measurements for these stations").click()
-        expect(page.locator("#station-a")).to_have_value("2101300")
-        expect(page.locator("#station-b")).to_have_value("2204100")
+        # The station picker shows names in the search fields and IDs in the notes.
+        expect(page.locator("#station-a-note")).to_contain_text("2101300")
+        expect(page.locator("#station-b-note")).to_contain_text("2204100")
+        query = parse_qs(urlsplit(page.url).query)
+        assert query['a']==['2101300'] and query['b']==['2204100']
         expect(page.locator("#metric")).to_have_value("SNOW_ON_GROUND")
         expect(page.locator("#archive-pairs")).to_be_hidden()
         expect(page.locator("#results")).to_be_visible()
