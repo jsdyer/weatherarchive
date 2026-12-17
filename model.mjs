@@ -166,3 +166,30 @@ export function comparisonCsv(comparison,results,metric) {
   });
   return encodeCsv([columns,...lines]);
 }
+
+// Build only from the selected station and a published matched hour.
+// A neighbouring station with the same or a similar name is never a substitute.
+export function savedForecastDays(index, id, days) {
+  const station=index?.stations?.[id];
+  if (index?.schema!==1 || !/^[A-Z0-9]{7}$/.test(id) ||
+      !/^[a-z]+$/.test(station?.station || '') || !station?.zone || !station.days) return [];
+  let clock;
+  try {
+    clock=new Intl.DateTimeFormat('en-CA',{timeZone:station.zone,year:'numeric',month:'2-digit',day:'2-digit',
+      hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  } catch {return [];}
+  const matches=[];
+  for(const day of days) {
+    const pair=station.days[day];
+    if(!Array.isArray(pair) || pair.length!==2) continue;
+    const [capture,valid]=pair;
+    if(!(Date.parse(capture)<Date.parse(valid) && Date.parse(valid)<=Date.parse(index.checked))) continue;
+    const parts=Object.fromEntries(clock.formatToParts(new Date(valid)).map(p=>[p.type,p.value]));
+    if(day!==[parts.year,parts.month,parts.day].join('-')) continue;
+    const url='https://coolcode.ca/forecastreceipt/?'+new URLSearchParams({
+      station:station.station,climate:id,provider:'noaa-gfs',on:day
+    })+'#hour-panel';
+    matches.push({day,clock:parts.hour+':'+parts.minute,url});
+  }
+  return matches;
+}

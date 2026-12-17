@@ -1,7 +1,7 @@
 import './comparisons/pair-picker.mjs?v=gaps';
 import {dayControls} from './comparisons/day-gaps.mjs';
 import {station,stationPicker} from './stations.mjs';
-import {aggregate,csvFor,comparisonCsv,daysBetween,distance,fields,metrics,compareMetric,observation,number,statisticLabel,reading,resource,stationId,rangeProblem,collectDailyPages,previousMonth,alternatives} from './model.mjs?v=recent-month';
+import {savedForecastDays,aggregate,csvFor,comparisonCsv,daysBetween,distance,fields,metrics,compareMetric,observation,number,statisticLabel,reading,resource,stationId,rangeProblem,collectDailyPages,previousMonth,alternatives} from './model.mjs?v=receipts1';
 
 const $ = id => document.getElementById(id);
 const make = (tag,text,cls) => {
@@ -76,6 +76,41 @@ async function stationResult(id,from,through,signal,progress) {
     error: daily.status === 'rejected' ? 'Daily download failed. '+(daily.reason?.message || 'Please try again.') : null, normalError:normal.status === 'rejected'};
 }
 
+let receiptIndex;
+async function addForecast(tile,result,days) {
+  // The first archived forecast is from November 2026. One shared public
+  // index is requested for both stations, without coordinates or referrer.
+  if (days.at(-1)<'2026-11-01') return;
+  try {
+    receiptIndex ??= fetch('/forecastreceipt/data/station-days.json',{
+      referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)
+    }).then(r=>{if(!r.ok)throw Error();return r.json();});
+    const matches=savedForecastDays(await receiptIndex,result.id,days).reverse();
+    if (!matches.length || !tile.isConnected) return;
+    const box=make('section',undefined,'receipt-day');
+    const go=make('a'),note=make('p',undefined,'quiet');
+    go.referrerPolicy='no-referrer';
+    const select=make('select');
+    for (const item of matches) select.append(new Option(item.day,item.day));
+    box.append(make('h4','How close was the temperature forecast?'));
+    if (matches.length>1) {
+      const label=make('label','Date with a saved forecast ');
+      label.append(select);
+      box.append(label);
+    }
+    function update() {
+      const item=matches[select.selectedIndex];
+      go.href=item.url;
+      go.textContent='Check '+item.day+' at '+item.clock+' in Forecast Receipt →';
+      note.textContent=(result.observed.has(item.day)?'':'No daily record loaded for this date. ')+
+        'Compare saved NOAA predictions with one hourly temperature at station '+result.id+'. The daily high and low cover a different interval.';
+    }
+    select.onchange=update;
+    update();
+    box.append(go,note);tile.append(box);
+  } catch {receiptIndex=null;} // The ECCC comparison works independently.
+}
+
 function renderSummary(result,days,index) {
   const tile = make('article',undefined,'panel summary'+(index?' alt':''));
   tile.append(make('h3',result.name),make('p',result.id+' · Daily archive '+dateLabel(result.metadata?.DLY_FIRST_DATE)+' to '+dateLabel(result.metadata?.DLY_LAST_DATE),'quiet'));
@@ -110,6 +145,7 @@ function renderSummary(result,days,index) {
     sources.append(study);
   }
   tile.append(sources);
+  addForecast(tile,result,days);
   return tile;
 }
 
@@ -349,10 +385,11 @@ async function compare() {
   const controller = new AbortController();
   queryController = controller;
   const url = new URL(location.href);
+  const jump = url.hash==='#results';
   const day = url.searchParams.get('a')===a && url.searchParams.get('b')===b && url.searchParams.get('day');
   url.search = new URLSearchParams({a,b,from,through,metric:selectedMetric().key});
   if (day && day>=from && day<=through && b && a!==b) url.searchParams.set('day',day);
-  else url.hash='';
+  else if(!jump) url.hash='';
   history.replaceState(null,'',url);
   $('archive-pairs').hidden = true;
   $('browse-pairs').hidden = false;
@@ -372,6 +409,7 @@ async function compare() {
       else result.name = $(index?'station-b':'station-a').value;
     });
     render(daysBetween(from,through),results);
+    if(jump) $('results').scrollIntoView({block:'start'});
   }
 }
 

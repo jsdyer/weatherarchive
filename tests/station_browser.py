@@ -43,6 +43,21 @@ def check_stations(browser, base='https://coolcode.ca/weatherarchive/'):
         expect(page.locator('#results')).to_be_visible()
         assert 'WINNIPEG' in a.input_value()
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        page.route('**/forecastreceipt/data/station-days.json', lambda route: route.fulfill(json={
+            "schema":1, "checked":"2026-12-08T00:00:00Z", "stations":{
+                "8202251":{"station":"halifax","zone":"America/Halifax","days":{
+                    "2026-12-06":["2026-12-06T14:00:00Z","2026-12-06T15:00:00Z"],
+                    "2026-12-07":["2026-12-07T14:00:00Z","2026-12-07T15:00:00Z"]}}}}))
+        sample='?a=8202251&from=2026-12-06&through=2026-12-07#results'
+        page.goto(base+sample)
+        expect(page.locator('.receipt-day a')).to_contain_text('2026-12-07')
+        page.select_option('.receipt-day select','2026-12-06')
+        link=page.locator('.receipt-day a').get_attribute('href')
+        assert 'climate=8202251&provider=noaa-gfs&on=2026-12-06' in link
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        page.goto(base+sample.replace('8202251','8202250'))
+        expect(page.locator('#results')).to_be_visible()
+        expect(page.locator('.receipt-day')).to_have_count(0)
         assert not errors, errors
     finally:
         page.close()

@@ -77,3 +77,10 @@ tr.selected-day>* {background:#234e68}
   .archive-menu[aria-expanded=false]::after {content:' ▾'}
   .archive-menu[aria-expanded=true]::after {content:' ▴'}
 }
+#results{scroll-margin-top:1rem}
+.receipt-day{border-top:1px solid #a8b8b5;margin-top:1rem;padding-top:1rem;overflow-wrap:anywhere}
+.receipt-day h4{margin:0 0 .5rem;font-size:1.05rem}
+.receipt-day label{display:block;margin-bottom:.7rem}
+.receipt-day select{margin-block:.25rem;max-width:100%}
+.receipt-day a{display:inline-block;font-weight:700;padding-block:.45rem}
+.receipt-day p{margin-bottom:0}

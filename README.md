@@ -13,8 +13,6 @@ Refresh the directory with `python3 scripts/import-stations.py`. The importer sa
 
 A station archive, including a series with a listed last observation date, may have missing values or changes in equipment. The CSV includes ECCC flags for the measurements displayed in the tool.
 
-[Forecast Receipt](https://coolcode.ca/forecastreceipt/) compares saved forecasts with hourly readings at Langley Regional and Halifax Stanfield.
-
 <!-- coolcode:guide -->
 Choose Closest in the Whitehorse and Yellowknife snow depth chart. On February 19, 2007 Whitehorse had 39 cm on the ground and Yellowknife had 40 cm. Choose Largest gap to jump to February 1, when the difference was 27 cm. Copy a link to the day or compare daylight in both city centres in Sun Ledger.
 Open Maple season and choose Sherbrooke & Fort Langley. Compare the same March dates and select a split square to see the high and low at each station. Try your own pair of Canadian stations.
@@ -24,7 +22,14 @@ Search by place or station name. Province and archive years help distinguish sta
 Choose UK weather to play a day on the map. Select Compare extremes to follow the highest and lowest stations through the same day. Switch to Global climate to compare two NOAA station records in different months, or play the monthly ERA5 temperature map and compare the same month a year earlier. In Europe maps, pair cloud cover with precipitation or choose the other run to see two forecasts for the same hour.
 Open UK & Ireland rain and compare Glasgow with Edinburgh. Select a peak to see the rate in both towns at the same time, or search for Dublin and play the map. The three-hour samples show precipitation rates in mm/h. You cannot add them to get a daily total.
 Choose Portugal & Canada to compare the last 24 hourly reports in Halifax and Lisbon, or search for your own pair. Pick a Canadian station and see which places in Portugal had the most similar temperatures or humidity over the same hours.
+Choose Halifax Stanfield station 8202251 for December 6, 2026. Below the daily observations, open Forecast Receipt for the 11 a.m. temperature check. On longer visits, pick another date with a saved forecast.
 <!-- /coolcode:guide -->
+
+## From daily observations to an hourly forecast
+
+[Try Halifax Stanfield on December 6, 2026](https://coolcode.ca/weatherarchive/?a=8202251&from=2026-12-06&through=2026-12-06&metric=MEAN_TEMPERATURE#results). Each station card can open a checked forecast for a date in the selected period. The comparison uses a single hourly ECCC temperature nearest local noon. The daily minimum, mean and maximum span a different interval.
+
+The optional public schedule at `/forecastreceipt/data/station-days.json` loads once for recent periods. Matching uses the ECCC climate ID and station-local date, including at airports with older records under other identifiers. A delayed daily report can still have a usable hourly match. Missing schedule data leaves station comparisons available. The request sends no search terms or coordinates.
 
 Choose **Compare last calendar month** to use the selected stations and the complete previous calendar month in your browser’s local calendar. The URL stores the exact dates. ECCC may still have gaps. Changing a station or date clears the old results and download controls until you compare again. When the selected measurement has no matching numeric days, the tool offers up to three other measurements with actual shared dates. For rain and snow, it offers total precipitation first when available and explains the difference.
 
