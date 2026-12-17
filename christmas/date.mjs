@@ -1,5 +1,5 @@
 import { resource } from "../model.mjs";
-import { fields, days, read, decode, stats } from "./model.mjs";
+import { fields, days, read, decode, stats, usableYears, nearby } from "./model.mjs";
 const $ = (id) => document.getElementById(id),
   el = (t, s) => {
     const e = document.createElement(t);
@@ -116,8 +116,37 @@ async function start() {
     history.replaceState(null, "", u);
     $("share").href = u;
   }
+  $("year").onchange = () => select(+$("year").value);
+  function alternatives() {
+    const box = $("choices");
+    box.replaceChildren();
+    const years = usableYears(rows, i);
+    if (!years.includes(y)) {
+      const outside = y < +names.get(k)[3].slice(0, 4) ||
+        y > +names.get(k)[4].slice(0, 4);
+      box.append(el("strong", outside
+        ? y + " falls outside this station ID’s reporting years."
+        : "No usable reading for this measure in " + y + "."));
+    }
+    if (m !== 12 || d !== 25 || !saved.stations[k]) return;
+    const options = nearby(saved.stations, k, i, y);
+    if (!options.length) return;
+    box.append(el("div", "Other local records for this measure · each climate ID is separate."));
+    for (const {id, year, same} of options) {
+      const o = read(saved.stations[id][year], i);
+      const value = o.kind === "trace" ? o.text : o.text + (i < 2 ? " cm" : " °C");
+      const a = el("a", (same ? "" : "Latest · ") + year + " · " + value +
+        " · " + names.get(id)[1] + " (" + id + ") →");
+      a.href = "?" + new URLSearchParams({
+        station: id, month: m, day: d, metric: fields[i], year,
+      });
+      box.append(a);
+    }
+  }
   function select(year) {
     y = year;
+    $("year").value = y;
+    alternatives();
     share();
     for (const b of $("years").children)
       b.setAttribute("aria-pressed", String(+b.dataset.year === y));
@@ -150,6 +179,9 @@ async function start() {
   }
   function render() {
     $("years").replaceChildren();
+    $("year").replaceChildren();
+    $("year").disabled = true;
+    $("choices").replaceChildren();
     $("picked").textContent = "";
     $("detail").replaceChildren();
     $("legend").replaceChildren();
@@ -159,6 +191,7 @@ async function start() {
     share();
     const years = Object.keys(rows).map(Number);
     if (!years.length) return;
+    const requested = y;
     const bins = [
       ["Below 2", "2 to under 10", "10 or more"],
       ["None", "Above 0 to under 5", "5 or more"],
@@ -174,6 +207,7 @@ async function start() {
     ];
     for (let j = Math.min(...years); j <= Math.max(...years); j++) {
       if (d > days(m, j)) continue;
+      $("year").add(new Option(j, j), 0);
       const v = read(rows[j], i),
         b = el("button", j);
       b.dataset.year = j;
@@ -188,12 +222,18 @@ async function start() {
         ...fields.flatMap((_, h) => rows[j]?.[h] || [null, null]),
       ]);
     }
-    select(
-      years.includes(y)
-        ? y
-        : years.filter((j) => read(rows[j], i).value != null).at(-1) ||
-            years.at(-1),
-    );
+    $("year").disabled = false;
+    if (Number.isInteger(requested) && requested >= 1800 &&
+        requested <= new Date().getFullYear() && d <= days(m, requested) &&
+        (requested < years[0] || requested > years.at(-1))) {
+      $("year").add(new Option(requested, requested),
+        requested < years[0] ? null : 0);
+    }
+    const exact = Array.from($("year").options).some((o) => +o.value === requested);
+    select(exact ? requested : usableYears(rows, i).at(-1) || years.at(-1));
+    if (requested && !exact) {
+      $("choices").prepend(el("strong", "That year is unavailable for this date. Showing " + y + ". "));
+    }
     if (csv) URL.revokeObjectURL(csv);
     csv = URL.createObjectURL(
       new Blob([csvRows.map((r) => r.join(",")).join("\r\n") + "\r\n"], {

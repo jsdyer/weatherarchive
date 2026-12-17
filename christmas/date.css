@@ -161,3 +161,17 @@ nav {
 #years button {
   scroll-margin-top: 6rem;
 }
+
+#year {
+  width: 10rem;
+}
+#choices:not(:empty) {
+  border-left: 3px solid #0a526d;
+  margin: 0.6rem 0 0.9rem;
+  padding: 0.5rem 0.75rem;
+  background: #f1f6fa;
+}
+#choices a {
+  display: block;
+  padding: 0.4rem 0;
+}

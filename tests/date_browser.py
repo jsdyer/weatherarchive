@@ -28,6 +28,18 @@ with sync_playwright() as pw:
         expect(p.locator("#status")).to_contain_text(
             "51 recorded depths", timeout=60000
         )
+        p.locator("#year").select_option("1996")
+        expect(p.locator("#detail")).to_contain_text("13.1")
+        expect(p.locator("#detail")).to_contain_text("7.6")
+        p.locator("#year").select_option("2025")
+        expect(p.locator("#choices")).to_contain_text("outside")
+        p.locator('#choices a[href*="8202251"]').click()
+        expect(p.locator("#detail strong")).to_contain_text("2025-12-25", timeout=60000)
+        expect(p.locator("#detail")).to_contain_text("Trace")
+        expect(p.locator("#detail")).to_contain_text("3.2")
+        p.get_by_text("Whitehorse", exact=True).click()
+        p.locator("#year").select_option("2025")
+        expect(p.locator("#choices")).to_contain_text("38 cm")
         p.get_by_text("Fort Langley", exact=True).click()
         expect(p.locator("#status")).to_contain_text("21 recorded depths")
         p.locator("#years button").first.click()
