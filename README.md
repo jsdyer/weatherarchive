@@ -154,3 +154,17 @@ Run `python scripts/temperature_history.py` with the weekly Global climate archi
 The archive action runs `python scripts/maple_days.py` for six station examples, rolling forward each July. Add `--force` to recheck earlier values. Custom requests go directly from browser to ECCC GeoMet with the chosen station and interval. Use the ECCC query link to check the rows. See the ECCC links above for API and licence details.
 
 Run `node --test weather.test.mjs tests/*.test.mjs` and `node scripts/build-examples.mjs --check`. After installing Playwright, run `python tests/history_browser.py` locally or pass `--live` for the published views. Optionally set CHROMIUM_PATH to a local browser executable.
+
+## AEMET and MET Norway observations and failed checks
+
+Use the [AEMET OpenData](https://opendata.aemet.es/) API key (new credentials expire in three months) and just the [Frost](https://frost.met.no/authentication.html) client ID for public observations. Each station needs at least 24 readings in the previous 31 days with a recent value. Madrid airport 3129 uses tmed. Oslo Blindern SN18700:0 uses mean(air_temperature P1D). Dates, units and station IDs are checked independently.
+
+Add `AEMET_API_KEY` and `FROST_CLIENT_ID` under Settings → Secrets and variables → Actions → Repository secrets.
+The Pages workflow runs `scripts/provider.py` after successful UK and global climate jobs and on main builds. After replacing a key, run
+`pages.yml` manually on main. Check the workflow summary and the public
+[`api-health.json`](https://coolcode.ca/weatherarchive/api-health.json) receipt. Each row reports
+a secret name, status, UTC check time and last successful capture time. A missing
+or rejected credential, quota limit, provider outage or invalid response produces
+an error annotation. The workflow can still deploy the receipt and last validated
+observations. No private value or raw error message belongs in those files.
+Local builds and tests do not need the credentials.

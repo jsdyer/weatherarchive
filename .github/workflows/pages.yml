@@ -18,7 +18,44 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  readings:
+    permissions:
+      contents: write
+    concurrency:
+      group: daily-provider-check
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'))
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Test credential failure and retention
+        run: python3 -m unittest discover -s tests -p test_provider.py
+      - name: Check public observations and record API health
+        env:
+          FROST_CLIENT_ID: ${{ secrets.FROST_CLIENT_ID }}
+          AEMET_API_KEY: ${{ secrets.AEMET_API_KEY }}
+        run: python3 scripts/provider.py
+      - name: Retain validated readings and the latest check
+        run: |
+          git add -- api-health.json
+          for table in madrid.json oslo.json; do
+            if [ -f "$table" ]; then git add -- "$table"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Retain dated observations and API status"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
   build:
+    needs: readings
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name != 'workflow_run' ||
@@ -39,6 +76,10 @@ jobs:
       - name: Prepare static files
         run: |
           mkdir -p dist
+          cp api-health.json dist/
+          for sample in madrid.json oslo.json; do
+            if [ -f "$sample" ]; then cp "$sample" dist/; fi
+          done
           cp index.html style.css app.mjs stations.mjs model.mjs sitemap.xml dist/
           cp -R christmas comparisons groundhog weather-loom climate uk rain europe portugal dist/
           mkdir -p dist/data
