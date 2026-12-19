@@ -5,6 +5,7 @@ from pathlib import Path
 import json
 import math
 import os
+import re
 import urllib.error
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -54,6 +55,35 @@ def number(value, low, high):
     return value
 
 
+def aemet_expiry_window(secret, clock):
+    """Read only a renewal hint. Unverified metadata never decides API health."""
+    if len(secret) > 8192 or not re.fullmatch(r'[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+', secret):
+        return 'unknown'
+
+    def expiration_only(pairs):
+        # Discard unrelated fields and reject ambiguous duplicate claims.
+        values = [value for key, value in pairs if key == 'exp']
+        return {'exp': values[0]} if len(values) == 1 else {}
+
+    try:
+        payload = secret.split('.')[1]
+        raw = base64.b64decode(payload + '=' * (-len(payload) % 4), altchars=b'-_', validate=True)
+        data = json.loads(raw.decode('utf-8'), object_pairs_hook=expiration_only)
+    except (ValueError, RecursionError):
+        return 'unknown'
+    expiry = data.get('exp') if isinstance(data, dict) else None
+    # Require UTC seconds in 2000–2099. In particular, never accept milliseconds.
+    if type(expiry) is not int or not 946684800 <= expiry < 4102444800:
+        return 'unknown'
+    remaining = expiry - clock.timestamp()
+    if remaining <= 0:
+        return 'expired'
+    for days in (7, 14, 30, 60):
+        if remaining <= days * 86400:
+            return f'within{days}'
+    return 'over60'
+
+
 def refresh(root, providers, clock, env):
     receipt = []
     checked = clock.isoformat(timespec='seconds').replace('+00:00', 'Z')
@@ -84,7 +114,17 @@ def refresh(root, providers, clock, env):
             print(f'::error::{key} check failed ({status}). Keeping any previously validated data.')
         else:
             print(f'Validated {key} · {len(sample["rows"])} records')
-        receipt.append(dict(key=key, status=status, checkedAt=checked, lastSuccessAt=last))
+        record = dict(key=key, status=status, checkedAt=checked, lastSuccessAt=last)
+        if key == 'AEMET_API_KEY':
+            window = aemet_expiry_window(secret, clock)
+            record['expiryWindow'] = window
+            if window == 'expired':
+                print('::warning title=AEMET renewal::The key appears expired. Check the provider and renew it.')
+            elif window.startswith('within'):
+                print(f'::warning title=AEMET renewal::The key may expire within {window[6:]} days. Renew it in Actions secrets.')
+            elif secret and window == 'unknown':
+                print('::warning title=AEMET renewal::Expiry unknown. Check the renewal date with the provider.')
+        receipt.append(record)
     (root / 'api-health.json').write_text(json.dumps(receipt, indent=2)+'\n')
     return receipt
 

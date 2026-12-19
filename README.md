@@ -170,6 +170,17 @@ a secret name, status, UTC check time and last successful capture time. A missin
 or rejected credential, quota limit, provider outage or invalid response produces
 an error annotation. The workflow can still deploy the receipt and last validated
 observations. No private value or raw error message belongs in those files.
+
+The AEMET row also includes an advisory `expiryWindow`. During the existing
+check, the runner looks for an integer [JWT expiration time](https://www.rfc-editor.org/rfc/rfc7519#section-4.1.4)
+in the key. Only the smallest matching window is published (`within7`, `within14`,
+`within30` or `within60` days), or `over60`, `expired` or `unknown`. The runner
+discards the exact time and other claims. This unverified hint has no effect on
+the API check. An opaque key or unreadable date leaves expiry unknown. A
+configured key with an unknown expiry, a passed deadline or 60 days or less
+remaining triggers a workflow warning. Check the provider, update the Actions
+secret if needed and rerun the workflow to verify both fields.
+
 Local builds and tests do not need the credentials. Run `python3 tests/provider_browser.py`
 with Playwright and Chromium after building to check both widths and a simulated rejection.
 Set `LIVE=1` to check the public comparison without simulating an outage.
