@@ -81,7 +81,7 @@ jobs:
             if [ -f "$sample" ]; then cp "$sample" dist/; fi
           done
           cp index.html style.css app.mjs stations.mjs model.mjs sitemap.xml dist/
-          cp -R christmas comparisons groundhog weather-loom climate uk rain europe portugal dist/
+          cp -R christmas comparisons groundhog weather-loom climate uk rain europe portugal station-days dist/
           mkdir -p dist/data
           cp data/stations.json data/groundhog.json dist/data/
           python3 scripts/europe_stations.py dist

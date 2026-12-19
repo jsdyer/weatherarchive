@@ -23,6 +23,8 @@ Choose UK weather to play a day on the map. Select Compare extremes to follow th
 Open UK & Ireland rain and compare Glasgow with Edinburgh. Select a peak to see the rate in both towns at the same time, or search for Dublin and play the map. The three-hour samples show precipitation rates in mm/h. You cannot add them to get a daily total.
 Choose Portugal & Canada to compare the last 24 hourly reports in Halifax and Lisbon, or search for your own pair. Pick a Canadian station and see which places in Portugal had the most similar temperatures or humidity over the same hours.
 Choose Halifax Stanfield station 8202251 for December 6, 2026. Below the daily observations, open Forecast Receipt for the 11 a.m. temperature check. On longer visits, pick another date with a saved forecast.
+Open Madrid & Oslo to compare daily mean temperatures at both stations. Select Closest or Largest gap to inspect a date, then use the arrows to see the surrounding days.
+
 <!-- /coolcode:guide -->
 
 ## From daily observations to an hourly forecast
@@ -157,9 +159,10 @@ Run `node --test weather.test.mjs tests/*.test.mjs` and `node scripts/build-exam
 
 ## AEMET and MET Norway observations and failed checks
 
-Use the [AEMET OpenData](https://opendata.aemet.es/) API key (new credentials expire in three months) and just the [Frost](https://frost.met.no/authentication.html) client ID for public observations. Each station needs at least 24 readings in the previous 31 days with a recent value. Madrid airport 3129 uses tmed. Oslo Blindern SN18700:0 uses mean(air_temperature P1D). Dates, units and station IDs are checked independently.
+Use the [AEMET OpenData](https://opendata.aemet.es/) API key and just the [Frost](https://frost.met.no/authentication.html) client ID for public observations. Each station needs at least 24 readings in the previous 31 days with a recent value. Madrid airport 3129 uses tmed. Oslo Blindern SN18700:0 uses mean(air_temperature P1D). Dates, units and station IDs are checked independently. Only Frost quality codes 0, 1, 2 or 4 enter comparisons. See [Frost quality codes](https://frost.met.no/dataclarifications.html).
 
 Add `AEMET_API_KEY` and `FROST_CLIENT_ID` under Settings → Secrets and variables → Actions → Repository secrets.
+Open the [comparison](https://coolcode.ca/weatherarchive/station-days/).
 The Pages workflow runs `scripts/provider.py` after successful UK and global climate jobs and on main builds. After replacing a key, run
 `pages.yml` manually on main. Check the workflow summary and the public
 [`api-health.json`](https://coolcode.ca/weatherarchive/api-health.json) receipt. Each row reports
@@ -167,4 +170,6 @@ a secret name, status, UTC check time and last successful capture time. A missin
 or rejected credential, quota limit, provider outage or invalid response produces
 an error annotation. The workflow can still deploy the receipt and last validated
 observations. No private value or raw error message belongs in those files.
-Local builds and tests do not need the credentials.
+Local builds and tests do not need the credentials. Run `python3 tests/provider_browser.py`
+with Playwright and Chromium after building to check both widths and a simulated rejection.
+Set `LIVE=1` to check the public comparison without simulating an outage.

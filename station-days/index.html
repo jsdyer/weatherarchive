@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Madrid and Oslo daily temperatures · Weather Archive · CoolCode</title>
+<meta name="description" content="Find the largest temperature gap in the last 31 reporting dates, or see when the stations came closest.">
+<link rel="canonical" href="https://coolcode.ca/weatherarchive/station-days/">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./chart.mjs"></script>
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head>
+<body data-tool-id="weatherarchive">
+<main>
+  <nav aria-label="Breadcrumb"><a href="../">← Weather Archive</a><a href="/">CoolCode.ca</a></nav>
+  <header>
+    <p class="eyebrow">Daily means · Spain and Norway</p>
+    <h1>Madrid and Oslo, day by day</h1>
+    <p class="intro">Find the largest temperature gap in the last 31 reporting dates, or see when the stations came closest.</p>
+  </header>
+  <div id="health" role="status">Loading the most recent checks…</div>
+  <noscript>Turn on JavaScript to compare values, or open the source files below.</noscript>
+  <section id="panel" aria-label="Madrid and Oslo daily temperatures" hidden>
+    <div class="line"><h2 id="when"></h2><span id="coverage"></span></div>
+    <div id="values" aria-live="polite" aria-atomic="true"></div>
+    <div class="plot">
+      <svg id="trace" role="img" aria-label="Daily mean temperatures at Madrid airport and Oslo Blindern, in degrees Celsius"></svg>
+      <div id="axis"></div>
+      <input type="range" id="cursor" min="0" aria-label="Select a reporting date">
+    </div>
+    <div class="buttons">
+      <button id="back" aria-label="Previous day">←</button>
+      <button id="forward" aria-label="Next day">→</button>
+      <button id="peak">Largest gap</button>
+      <button id="compare">Closest</button>
+      <button id="latest">Latest pair</button>
+    </div>
+    <p id="notes"></p>
+    <details>
+      <summary>Read the values as a table</summary>
+      <div class="table" role="region" tabindex="0" aria-label="Madrid and Oslo daily temperatures values">
+        <table><thead><tr id="columns"></tr></thead><tbody></tbody></table>
+      </div>
+    </details>
+  </section>
+  <footer>
+    <h2>How to read this</h2>
+    <p>Compare the mean air temperatures each station published under the same calendar date. The gap is the absolute difference. Each country defines its own observing day, so the averaging windows can differ. The newest reports can take several days to arrive. Missing days are left blank.</p>
+    <p><span lang="es">Fuente: AEMET.</span> <a href="https://opendata.aemet.es/">AEMET OpenData</a> publishes Madrid Aeropuerto (3129), field <code>tmed</code>. CoolCode converts its decimal commas for display. See the <a href="https://www.aemet.es/es/nota_legal">reuse terms</a>.</p>
+    <p><a href="https://frost.met.no/">MET Norway, Frost</a> provides Oslo Blindern (SN18700:0), <code>mean(air_temperature P1D)</code>. The table retains the <a href="https://frost.met.no/dataclarifications.html">quality code</a>. CoolCode omits very uncertain or erroneous readings. See <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting">licensing</a> and <a href="https://frost.met.no/termsofuse2.html">Frost terms</a>.</p>
+    <p id="downloads"></p>
+    <p><a href="../api-health.json">Source checks</a> · <a href="https://github.com/jsdyer/weatherarchive/blob/main/scripts/provider.py">Collector and validation</a></p>
+  </footer>
+</main>
+</body>
+</html>

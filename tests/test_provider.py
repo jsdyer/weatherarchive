@@ -67,6 +67,8 @@ class Health(unittest.TestCase):
             with self.assertRaises(ValueError):
                 p.frost('secret',NOW.date())
             data.pop()
+            data[0]['observations'][0]['qualityCode'] = 7
+            self.assertEqual(len(p.frost('secret',NOW.date())['rows']),27)
             data[0]['observations'][0]['unit']='K'
             with self.assertRaises(ValueError):
                 p.frost('secret',NOW.date())

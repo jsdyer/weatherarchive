@@ -62,7 +62,12 @@
     "NASA GISTEMP",
     "climate history",
     "monthly climate matches",
-    "warming stripes"
+    "warming stripes",
+    "Madrid",
+    "Oslo",
+    "AEMET",
+    "Frost",
+    "MET Norway"
   ],
   "icon": "history",
   "url": "/weatherarchive/",
@@ -71,8 +76,8 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "cadence": "Hourly IPMA and ECCC reports on demand, twice-daily European maps, daily UK stations and rain forecasts, weekly global checks",
-    "detail": "Match Canadian 1991–2020 ECCC climate normals, chart daily freeze–thaw runs, replay NASA GISTEMP departures since 1880 and compare weather with IPMA, NOAA, ERA5 and Met Office data."
+    "cadence": "Hourly IPMA and ECCC reports on demand, twice-daily European maps and station days, daily UK stations and rain forecasts, weekly global checks",
+    "detail": "Match Canadian ECCC climate normals, chart freeze–thaw runs, replay NASA GISTEMP since 1880 and compare IPMA, NOAA, ERA5, Met Office, AEMET and MET Norway weather."
   },
   "use_cases": [
     {
@@ -134,6 +139,10 @@
     {
       "path": "portugal/",
       "title": "Find the closest weather match in Portugal for a Canadian station"
+    },
+    {
+      "path": "station-days/",
+      "title": "Compare Madrid and Oslo daily mean temperatures"
     }
   ]
 }

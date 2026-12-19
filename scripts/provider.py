@@ -140,7 +140,10 @@ def frost(secret, today):
         for item in entry['observations']:
             if item['elementId'] != ELEMENT or item['unit'] != 'degC':
                 raise ValueError('unit or measure mismatch')
-            points.append((entry['referenceTime'][:10], item.get('value'), number(item['qualityCode'], 0, 9)))
+            # Very uncertain / erroneous observations cannot drive extreme comparisons.
+            quality = number(item['qualityCode'], 0, 9)
+            if quality in (0, 1, 2, 4):
+                points.append((entry['referenceTime'][:10], item.get('value'), quality))
     return dict(station='SN18700:0', **daily(points, first, today))
 
 

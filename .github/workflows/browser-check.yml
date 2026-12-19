@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'tests/public_browser.py'
+      - 'tests/provider_browser.py'
+      - 'station-days/**'
       - 'tests/loom_browser.py'
       - 'tests/station_browser.py'
       - '.github/workflows/browser-check.yml'
@@ -23,5 +25,7 @@ jobs:
       - run: python -m pip install 'playwright==1.62.0'
       - name: Use the runner’s installed Chrome
         run: google-chrome --version
+      - name: Check Madrid and Oslo locally, including a simulated denial
+        run: CHROME_BIN=$(command -v google-chrome) python tests/provider_browser.py
       - name: Exercise the public Pages site
         run: python tests/public_browser.py
