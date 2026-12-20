@@ -2,14 +2,14 @@
   {
     "key": "AEMET_API_KEY",
     "status": "ok",
-    "checkedAt": "2026-12-20T09:45:43Z",
-    "lastSuccessAt": "2026-12-20T09:45:43Z",
+    "checkedAt": "2026-12-20T18:06:09Z",
+    "lastSuccessAt": "2026-12-20T18:06:09Z",
     "expiryWindow": "over60"
   },
   {
     "key": "FROST_CLIENT_ID",
     "status": "ok",
-    "checkedAt": "2026-12-20T09:45:43Z",
-    "lastSuccessAt": "2026-12-20T09:45:43Z"
+    "checkedAt": "2026-12-20T18:06:09Z",
+    "lastSuccessAt": "2026-12-20T18:06:09Z"
   }
 ]
