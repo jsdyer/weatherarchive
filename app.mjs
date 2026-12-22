@@ -1,6 +1,6 @@
-import './comparisons/pair-picker.mjs?v=gaps';
-import {dayControls} from './comparisons/day-gaps.mjs';
-import {station,stationPicker} from './stations.mjs';
+import {stopReplay} from './comparisons/pair-picker.mjs?v=archive2';
+import {dayControls,extremes,showTally} from './comparisons/day-gaps.mjs?v=archive2';
+import {station,stationPicker,stationOverlap,shortcutRange} from './stations.mjs?v=archive2';
 import {savedForecastDays,aggregate,csvFor,comparisonCsv,daysBetween,distance,fields,metrics,compareMetric,observation,number,statisticLabel,reading,resource,stationId,rangeProblem,collectDailyPages,previousMonth,alternatives} from './model.mjs?v=receipts1';
 
 const $ = id => document.getElementById(id);
@@ -18,6 +18,14 @@ const monthLabel = month => new Intl.DateTimeFormat('en-CA',{month:'short',timeZ
 const viewMenu = document.querySelector('.archive-menu');
 viewMenu.hidden = false;
 viewMenu.onclick = () => viewMenu.setAttribute('aria-expanded',String(viewMenu.getAttribute('aria-expanded')!=='true'));
+
+$('all-views').onclick = ()=>viewMenu.setAttribute('aria-expanded','false');
+document.addEventListener('keydown',event=>{
+  if (event.key==='Escape' && viewMenu.getAttribute('aria-expanded')==='true') {
+    viewMenu.setAttribute('aria-expanded','false');
+    viewMenu.focus();
+  }
+});
 
 let queryController;
 let nearbyController;
@@ -165,6 +173,8 @@ function renderSelectedMetric() {
     return box;
   });
   $('matched-stats').replaceChildren(...stats);
+  $('share-status').replaceChildren();
+  renderRange();
   const choices = $('alternatives');
   choices.replaceChildren();
   const available = comparison.matched ? [] : alternatives(days,results,metric.key);
@@ -190,6 +200,46 @@ function renderSelectedMetric() {
   }
   renderPairedTable();
   updateChart();
+}
+
+function renderRange() {
+  const box = $('range-inspector');
+  box.replaceChildren();
+  box.hidden = visible.results.length!==2 || !comparison.matched;
+  if (box.hidden) return;
+  const tally = make('div','','tally');
+  showTally(tally,comparison.rows,visible.results.map(r=>r.name));
+  box.append(make('h4','Across the full date range'),tally);
+  if ($('pair-month').options.length<2) return;
+
+  const metric = selectedMetric();
+  const shortcuts = make('div','','actions');
+  const groups = extremes(comparison.rows);
+  for (const {label,gap,indices} of groups) {
+    const unit = metric.differenceUnit || metric.unit;
+    const repeat = indices.length>1 ? ' · '+indices.length+' days' : '';
+    const button = make('button',label+' in range · '+number.format(gap)+' '+unit+repeat,'secondary');
+    button.type = 'button';
+    button.onclick = ()=>{
+      const current = new URL(location.href);
+      const day = current.searchParams.get('day');
+      const next = (indices.findIndex(i=>comparison.rows[i].date===day)+1)%indices.length;
+      const {date} = comparison.rows[indices[next]];
+      $('pair-month').value=$('daily-month').value=date.slice(0,7);
+      current.searchParams.set('day',date);
+      current.hash='day-comparison';
+      history.replaceState(null,'',current);
+      renderTable();
+      renderPairedTable();
+      const answer = $('day-comparison');
+      answer.tabIndex=-1;
+      answer.focus({preventScroll:true});
+      answer.scrollIntoView({block:'nearest'});
+    };
+    shortcuts.append(button);
+  }
+  box.append(shortcuts);
+  if (groups.some(group=>group.indices.length>1)) box.append(make('p','Choose a tied result again to see its next date.','quiet'));
 }
 
 function renderPairedTable() {
@@ -313,7 +363,7 @@ function render(days,results) {
   const months = [...new Set(days.map(date=>date.slice(0,7)))];
   for (const id of ['daily-month','pair-month']) $(id).replaceChildren(...months.map(month=>new Option(month,month)));
   const day = new URL(location.href).searchParams.get('day');
-  if (days.includes(day)) $('pair-month').value=day.slice(0,7);
+  if (days.includes(day)) $('pair-month').value=$('daily-month').value=day.slice(0,7);
   renderTable();
   $('results').hidden = false;
   $('csv').disabled = !results.some(result=>result.observed.size);
@@ -363,14 +413,77 @@ const directory = fetch('./data/stations.json',{signal:AbortSignal.timeout(15000
     const rows = stations.map(station);
     $('directory-date').textContent = 'Station directory saved '+asOf+'. Observations are requested live. ';
     return rows;
-  }).catch(()=>[]).then(rows=>pickers.forEach(picker=>picker.load(rows)));
+  }).catch(()=>[]).then(rows=>{pickers.forEach(picker=>picker.load(rows));suggestDates();});
+
+function suggestDates() {
+  const box = $('availability');
+  const entries = pickers.filter(p=>p.value.trim()).map(p=>p.selection);
+  const bounds = stationOverlap(entries);
+  const [start,end] = dates();
+  box.replaceChildren();
+  box.hidden = true;
+  if (!bounds || !start || !end) return;
+  if (!bounds.length) {
+    box.textContent = 'These stations have no shared dates in the saved directory. Try a different station or search one at a time.';
+  } else {
+    const [first,last] = bounds;
+    if (start>=first && end<=last) return;
+    const title = entries.length===2 ? 'Shared dates' : 'Station dates';
+    box.append(title+' in the saved directory run from '+first+' to '+last+'. You can still check other dates. ');
+    const clipped = [start<first?first:start, end>last?last:end];
+    if (!rangeProblem(...clipped)) {
+      const button = make('button','Trim to listed dates','secondary');
+      button.type='button';
+      button.onclick = ()=>{setDates(clipped);$('start').focus();};
+      box.append(button);
+    }
+  }
+  box.hidden = false;
+}
+
+function setDates(range) {
+  [$('start').value,$('end').value] = range;
+  selectionChanged();
+}
+
+for (const period of ['one-day','month','year']) $(period).onclick = ()=>{
+  const start = $('start').value;
+  if (rangeProblem(start,start)) {
+    $('status').textContent='Choose a start date first.';
+    $('start').focus();
+  } else setDates(shortcutRange(start,period));
+};
+$('swap').onclick = ()=>{
+  const snapshot = pickers.map(p=>[p.selection,p.value]);
+  pickers[0].restore(...snapshot[1]);
+  pickers[1].restore(...snapshot[0]);
+  selectionChanged();
+};
+$('single').onclick = ()=>{
+  pickers[1].set('');
+  selectionChanged();
+};
+$('copy-search').onclick = async ()=>{
+  const url = new URL('./',location.href);
+  const [a,b] = visible.results;
+  url.search = new URLSearchParams({a:a.id,b:b?.id||'',from:visible.days[0],through:visible.days.at(-1),metric:selectedMetric().key});
+  url.hash='results';
+  try {
+    await navigator.clipboard.writeText(url.href);
+    $('share-status').textContent='Comparison link copied.';
+  } catch {
+    $('share-status').replaceChildren(link('Open or copy your comparison link',url));
+  }
+};
 
 async function compare() {
+  stopReplay();
   const a = pickers[0].resolve();
   const b = a ? pickers[1].resolve() : '';
 
   const from = $('start').value;
   const through = $('end').value;
+  suggestDates();
   const problem = !a ? 'Choose a station for A or enter its climate ID.'
     : b === null ? 'Choose a station for B, enter its climate ID or clear the field.'
     : rangeProblem(from,through);
@@ -392,6 +505,7 @@ async function compare() {
   else if(!jump) url.hash='';
   history.replaceState(null,'',url);
   $('archive-pairs').hidden = true;
+  $('canada-link').href='#station-comparison';
   $('browse-pairs').hidden = false;
   document.querySelector('.station-jump').hidden = true;
   $('status').textContent = 'Loading station records, daily readings and climate normals…';
@@ -473,6 +587,7 @@ async function findNearby() {
 }
 
 function selectionChanged() {
+  suggestDates();
   if (!queryController) return;
   queryController.abort();
   queryController = null;

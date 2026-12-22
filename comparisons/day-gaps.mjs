@@ -28,8 +28,45 @@ export function extremes(rows) {
   return [group('Largest gap',largest),group('Closest',closest)];
 }
 
+// Count only days eligible for the gap rankings, using the same precision for ties.
+export function tally(rows) {
+  const counts = [0,0,0];
+  for (const {difference} of rows) {
+    if (Number.isFinite(difference)) counts[magnitude(difference)===0 ? 2 : difference>0 ? 0 : 1]++;
+  }
+  return counts;
+}
+
+export function showTally(container, rows, names) {
+  const counts = tally(rows);
+  const total = counts.reduce((a,b)=>a+b,0);
+  container.replaceChildren();
+  if (!total) return;
+  const bar = element('div','');
+  bar.className = 'tally-bar';
+  bar.setAttribute('aria-hidden','true');
+  for (const i of [0,2,1]) {
+    const part = element('span','');
+    part.style.width = 100*counts[i]/total+'%';
+    bar.append(part);
+  }
+  container.append(bar);
+  for (const i of [0,1,2]) {
+    const label = i===2 ? 'Equal' : names[i]+' higher';
+    container.append(element('span',label+' · '+counts[i]+(counts[i]===1 ? ' day' : ' days')));
+  }
+}
+
 const element = (tag,text) => Object.assign(document.createElement(tag),{textContent:text});
 const link = (label,href) => Object.assign(element('a',label),{href});
+
+export function dayAddress(date,example) {
+  const address = new URL(location.href);
+  if (example) address.search = new URLSearchParams({example});
+  address.searchParams.set('day',date);
+  address.hash = example ? 'archive-pairs' : 'day-comparison';
+  return address;
+}
 
 export function dayControls(container,{rows,ids,names,metric,choose,example}) {
   container.replaceChildren();
@@ -76,10 +113,7 @@ export function dayControls(container,{rows,ids,names,metric,choose,example}) {
       if (rank>=0 && indices.length>1) message += ' Tie '+(rank+1)+' of '+indices.length+'. Select again for the next date.';
     });
     answer.textContent = message;
-    const address = new URL(location.href);
-    if (example) address.search = new URLSearchParams({example});
-    address.searchParams.set('day',date);
-    address.hash = example ? 'archive-pairs' : 'day-comparison';
+    const address = dayAddress(date,example);
     if (save) history.replaceState(null,'',address);
     const share = link('Link to this day',address);
     if (navigator.clipboard?.writeText) {

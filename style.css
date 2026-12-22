@@ -84,3 +84,13 @@ tr.selected-day>* {background:#234e68}
 .receipt-day select{margin-block:.25rem;max-width:100%}
 .receipt-day a{display:inline-block;font-weight:700;padding-block:.45rem}
 .receipt-day p{margin-bottom:0}
+
+/* A shared masthead for the directory and its individual weather studies. */
+@font-face{font-family:"DM Sans";src:url(weather-loom/fonts/DMSans_400Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(weather-loom/fonts/DMSans_700Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url(weather-loom/fonts/jakarta.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(weather-loom/fonts/ibm-plex-mono.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{font-family:"DM Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.035em}
+.top{background:linear-gradient(100deg,#0b2c50 15%,#102e4a99 58%,#0a2549eb 90%),url(weather-loom/sky.webp) center 58%/cover}
+.top a{color:white;font-weight:bold}

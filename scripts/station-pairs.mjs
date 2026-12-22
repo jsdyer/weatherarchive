@@ -48,24 +48,30 @@ function stationCase(example, i) {
   const winterStudy = stations.some(station => ['8202250','8202251'].includes(station.id))
     ? '<a href="./weather-loom/">Compare 25 winters at Halifax Stanfield</a>' : '';
   return `<figure class="station-case" data-pair="${html(slug)}" data-metric="${html(metric.key)}" data-ids="${html(stations.map(s=>s.id).join(','))}"${i ? ' hidden' : ''}>
-<h3>${html(metric.label)} · ${html(period)}</h3>
-<p class="month">${comparison.matched} of ${readings.length} dates have numeric readings at both stations.</p>
+<div class="pair-plot"><h3>${html(metric.label)} · ${html(period)}</h3>
+<p class="month">${comparison.matched} of ${readings.length} days with numeric readings at both stations.</p>
 <div class="pair-legend">${cityNames.map(city=>'<span>'+html(city)+'</span>').join('')}</div>
 ${chart(comparison.rows,metric)}
 <p class="pair-dates"><span>${dateLabel(start)}</span><span>${dateLabel(end)}</span></p>
-<div class="pair-tool" hidden><label>Inspect day<input type="range" class="pair-range" min="0" max="${readings.length-1}" value="0"></label></div>
+<div class="pair-tool" hidden><button class="run" type="button">Play month</button>
+<button class="prev secondary" type="button" aria-label="Previous day">‹</button>
+<label><span class="sr">Inspect day</span><input type="range" class="pair-range" min="0" max="${readings.length-1}" value="0"></label>
+<button class="next secondary" type="button" aria-label="Next day">›</button></div>
+<div class="tally"></div></div>
+<div class="daily-ticket">
 <p class="pair-readout" aria-live="polite"><strong>${dateLabel(start)}</strong> · ${html(stations[0].city)} ${html(readings[0][1])} · ${html(stations[1].city)} ${html(readings[0][2])}</p>
-<div class="day-gaps"></div>
+<div class="day-gaps"></div></div>
 <figcaption class="pair-links"><a href="./comparisons/${html(slug)}/">Daily table and ECCC sources</a><a href="./?${html(query)}">Explore other measurements for these stations</a>${winterStudy}</figcaption>
 <script type="application/json" class="pair-days">${inlineData}</script></figure>`;
 }
 
 export function renderStationPairs(examples, retrieved) {
-  const options = examples.map(example => `<option value="${html(example.slug)}">${html(example.title)}</option>`).join('');
+  const options = examples.map(({slug,stations}) =>
+    `<option value="${html(slug)}">${stations.map(station=>html(station.city)).join(' &amp; ')}</option>`).join('');
   const links = examples.map(example => `<a href="./comparisons/${html(example.slug)}/">${html(example.title)}</a>`).join(' · ');
   return `<!-- Saved station comparisons -->
 <section class="panel" id="archive-pairs" aria-labelledby="pair-title">
-<div class="pair-head"><h2 id="pair-title">Compare two stations</h2><label class="pair-choice" hidden>Station pair and measure<select id="pair-choice">${options}</select></label></div>
+<div class="pair-head"><div><p class="kicker">Saved comparisons</p><h2 id="pair-title">Compare two stations</h2></div><label class="pair-choice" hidden><span>Choose a station pair</span><select id="pair-choice">${options}</select></label></div>
 ${examples.map(stationCase).join('\n')}
 <p class="pair-note">ECCC station observations saved ${html(retrieved)}. Each bar is one local archive day. Gaps mark traces, missing or flagged readings excluded from the chart.</p>
 <noscript><p class="pair-links">${links}</p></noscript></section>

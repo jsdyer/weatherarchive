@@ -27,6 +27,16 @@ Open Madrid & Oslo to compare daily mean temperatures at both stations. Select C
 
 <!-- /coolcode:guide -->
 
+## Exploring the Weather Archive
+
+Select one of four saved station pairs and choose **Play month** to watch the readings day by day. Pause, select a bar or use the arrow keys on the slider to inspect the numbers. The strip under the chart counts how often each station had the higher reading and how many days were tied. Only dates with numeric measurements at both stations count. The comparison uses the same six-decimal precision for ties as the gap shortcuts. Saved examples work without an ECCC request.
+
+Choose **Find a station** to search by name or climate ID. Use **Swap stations** to reverse the difference or **Use station A only** to clear the optional second station. Date shortcuts use the start date and fill in one day, its month or its year. When your dates extend beyond the saved station directory, **Trim to listed dates** keeps the part that falls inside the listed dates of each selected station. Directory bounds can lag and do not guarantee complete readings. You can still request any valid date range.
+
+For two stations, the result shows higher-day counts across the selected range. If it spans several months, **Largest gap in range** and **Closest in range** jump to the relevant month in both tables. Select a tied result again to advance to the next date. Use **Copy comparison link** for the whole period or **Copy link to this day** to share one reading. The comparison URL includes station IDs, measurement and dates. Coordinates from nearby searches stay out of the link.
+
+The Pages build includes the locally hosted fonts and their licences under `weather-loom/fonts/`. After changing the saved comparison markup in `scripts/station-pairs.mjs`, run `node scripts/build-examples.mjs`. Run `node --test weather.test.mjs tests/*.test.mjs` and `node scripts/build-examples.mjs --check` to verify the generated output and calculations. With Playwright for Python and Chromium installed, run `python3 tests/archive_browser.py` to exercise the local search, chart, links and date controls with controlled observations. Set `CHROME_BIN` to use a specific Chromium executable.
+
 ## From daily observations to an hourly forecast
 
 [Try Halifax Stanfield on December 6, 2026](https://coolcode.ca/weatherarchive/?a=8202251&from=2026-12-06&through=2026-12-06&metric=MEAN_TEMPERATURE#results). Each station card can open a checked forecast for a date in the selected period. The comparison uses a single hourly ECCC temperature nearest local noon. The daily minimum, mean and maximum span a different interval.

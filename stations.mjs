@@ -24,6 +24,25 @@ export function matches(rows,value,start,end) {
     .sort((a,b)=>rank(b)-rank(a) || b.last.localeCompare(a.last) || a.name.localeCompare(b.name) || a.first.localeCompare(b.first));
 }
 
+// The directory is a snapshot. Use these bounds for suggestions only.
+export function stationOverlap(entries) {
+  if (!entries.length || entries.some(row=>!row?.first || !row.last)) return null;
+  const start = entries.map(row=>row.first).sort().at(-1);
+  const end = entries.map(row=>row.last).sort()[0];
+  return start<=end ? [start,end] : [];
+}
+
+export function shortcutRange(start, period) {
+  if (period==='year') return [start.slice(0,4)+'-01-01',start.slice(0,4)+'-12-31'];
+  if (period==='month') {
+    const first = start.slice(0,7)+'-01';
+    const last = new Date(first);
+    last.setUTCMonth(last.getUTCMonth()+1,0);
+    return [first,last.toISOString().slice(0,10)];
+  }
+  return [start,start];
+}
+
 export function stationPicker(input, dates, changed) {
   const list = document.getElementById(input.id+'-list');
   const note = document.getElementById(input.id+'-note');
@@ -108,6 +127,12 @@ export function stationPicker(input, dates, changed) {
       else if(document.activeElement===input) show();
     },
     set,
+    get selection() {return selected;},
+    get value() {return input.value;},
+    restore(row,text) {
+      set(row?.id,row?.name);
+      if (!row) input.value = text;
+    },
     needsNames:()=>!selected && input.value.trim() && !/^[0-9][A-Z0-9]{6}$/i.test(input.value.trim()),
     resolve() {
       const value = input.value.trim().toUpperCase();
