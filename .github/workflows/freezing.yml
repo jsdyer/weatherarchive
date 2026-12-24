@@ -1,0 +1,40 @@
+name: Review monthly freezing counts
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-crossing
+  cancel-in-progress: false
+
+jobs:
+  monthly:
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check monthly rules and missing-key handling
+        run: python3 -m unittest discover -s tests -p test_freezing.py
+      - name: Collect one location and year at a time
+        env:
+          TZ: America/Halifax
+          VISUAL_CROSSING_API_KEY: ${{ secrets.VISUAL_CROSSING_API_KEY }}
+        run: python3 scripts/freezing.py --source visualcrossing
+      - name: Validate attribution, coverage and permitted fields
+        run: |
+          test -s climate/freezing/visualcrossing.json
+          python3 -m unittest discover -s tests -p test_freezing.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: monthly-freezing-counts
+          path: climate/freezing/visualcrossing.json
+          if-no-files-found: error
+          retention-days: 7

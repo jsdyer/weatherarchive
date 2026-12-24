@@ -168,6 +168,8 @@ The baseline is a fixed extract from [ECCC GeoMet](https://api.weather.gc.ca/col
 
 An optional second source uses [Visual Crossing Weather](https://www.visualcrossing.com/) at the same coordinates. It can combine nearby stations. For this non-commercial comparison, collect sequentially in a trusted environment with `VISUAL_CROSSING_API_KEY` supplied privately to `python3 scripts/freezing.py --source visualcrossing`. Check the active allowance before running. Never put the key in a command, source file, browser, log or public URL. Do not publish daily observations. Only after successful validation of the attributed monthly counts, list `"visualcrossing"` after `"eccc"` in `climate/freezing/sources.json`. Keep the credit and link on the chart, year table and in the JSON. Verify the source picker and keep the two series distinct. No scheduled job calls this service.
 
+For a manual refresh on GitHub, store `VISUAL_CROSSING_API_KEY` as an Actions secret. Choose **Review monthly freezing counts** on main. The read-only job processes one request at a time. The initial 12 locations over 2016–2025 cover 43,836 days. The only downloadable artifact is `monthly-freezing-counts` containing the attributed JSON. Review this file before copying it to `climate/freezing/visualcrossing.json`. Compare any gaps with the previous capture. A failed request leaves the public dataset unchanged.
+
 Run `python3 -m unittest discover -s tests -p test_freezing.py`, `node --test tests/freezing.test.mjs` and `python3 tests/freezing_browser.py`. The Pages workflow publishes the climate folder after a push to main. Verify the live page, attribution and JSON after publication.
 
 ## Maple weather
