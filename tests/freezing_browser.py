@@ -20,6 +20,13 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
             expect(page.locator('#details tr:first-child td')).to_have_text(['15','4'])
             expect(page.locator('#sample')).to_contain_text('6 of 10')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            if page.is_visible('#sources'):
+                expect(page.locator('#contrast')).to_be_visible()
+                page.locator('#credit a').last.click()
+                page.click('#contrast-toggle')
+                expect(page.locator('#by-source table').nth(0).locator('tbody tr:first-child td')).to_have_text(['15','12'])
+                expect(page.locator('#by-source table').nth(1).locator('tbody tr:first-child td')).to_have_text(['4','0'])
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             page.locator('[data-month="03"]').press('Enter')
             expect(page.locator('#month')).to_have_text('March by year')
             page.select_option('#b','langley')
@@ -28,13 +35,24 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
             expect(page.locator('#month')).to_have_text('March by year')
             page.select_option('#a','langley')
             expect(page.locator('#b')).to_have_value('halifax')
-            expect(page.locator('#credit a')).to_contain_text('Environment and Climate Change Canada')
+            expect(page.locator('#credit a').first).to_contain_text('Environment and Climate Change Canada')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             if page.is_visible('#sources'):
                 page.select_option('#source','visualcrossing')
-                expect(page.locator('#credit a')).to_contain_text('Visual Crossing')
+                expect(page.locator('#credit a').first).to_contain_text('Visual Crossing')
                 expect(page.locator('#credit-detail a')).to_have_attribute('href','https://www.visualcrossing.com/')
                 expect(page.locator('#download')).to_have_attribute('href','./visualcrossing.json')
+                assert 'source=visualcrossing' in page.url
+                if width < 790:
+                    before = page.url
+                    page.click('.back')
+                    assert page.url == before
+                page.reload()
+                expect(page.locator('#source')).to_have_value('visualcrossing')
+                expect(page.locator('#month')).to_have_text('March by year')
+                page.select_option('#source','eccc')
+                expect(page.locator('#credit a').first).to_contain_text('Environment and Climate Change Canada')
+                expect(page.locator('#download')).to_have_attribute('href','./eccc.json')
             assert not errors, errors
             page.close()
         browser.close()

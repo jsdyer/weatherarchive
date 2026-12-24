@@ -7,8 +7,8 @@
 <meta name="description" content="Compare Canadian locations month by month. Count days when the low was below freezing and the high was above it. See which years had complete readings.">
 <link rel="canonical" href="https://coolcode.ca/weatherarchive/climate/freezing/">
 <link rel="icon" href="../../weather-loom/archive.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
-<script type="module" src="app.mjs"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script type="module" src="app.mjs?v=2"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
 <body>
@@ -58,6 +58,16 @@
 <a class="back" href="#average">Choose another month ↑</a>
 </section>
 </div>
+<section id="contrast" hidden aria-labelledby="contrast-title">
+<h2 id="contrast-title">One location, two sources</h2>
+<p id="same-month"></p>
+<p>ECCC reports observations from a specific station. For the same coordinates, <a href="https://www.visualcrossing.com/resources/documentation/weather-data/frequently-asked-questions-faq-for-visual-crossing-weather-data/">Visual Crossing can combine nearby observations</a>. A small temperature difference near 0 °C can change whether a day counts.</p>
+<p id="both-credits"></p>
+<details><summary id="contrast-toggle"></summary>
+<div class="compare" id="by-source"></div>
+<p class="small">Each entry counts days. A dash indicates an incomplete month. The averages above can use different years when you switch sources.</p>
+</details>
+</section>
 <section class="notes">
 <h2>What counts as a day?</h2>
 <p>The daily minimum must be below 0 °C and the maximum above 0 °C. Touching zero alone doesn’t count. The range can’t tell us how often the temperature crossed zero, which came first, or whether a road froze.</p>
