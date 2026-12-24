@@ -34,6 +34,34 @@ test('study ends at November 2026',()=>{
   assert.equal(series(a,a,12).paired.at(-1).year,2025);
   assert.equal(series(a,a,12).rows.length,56);
 });
+test('winter uses December through February and never invents the preceding December',()=>{
+  const a=Array(683).fill(0), b=a.slice();
+  a[10]=13;a[11]=5;a[12]=4;a[13]=6;a[14]=3;
+  b[11]=null;
+  const result=series(a,b,'winter');
+  assert.deepEqual(result.rows[0],{year:1971,x:15,y:null,both:false});
+  assert.equal(result.rows.at(-1).year,2026);
+  assert.equal(result.paired.length,55);
+  assert.equal(result.x,0);
+  assert.equal(series(a,b,'spring').rows[1].x,3);
+  assert.equal(series(a,b,'autumn').rows[0].x,13);
+});
+test('calendar years preserve gaps and require all twelve months for each place',()=>{
+  const a=Array(683).fill(1), b=Array(683).fill(0);
+  b[11]=null;
+  const result=series(a,b,'annual');
+  assert.equal(result.rows[0].y,null);
+  assert.equal(result.rows.at(-1).year,2025);
+  assert.equal(result.paired.length,55);
+  assert.equal(result.x,12);
+  assert.equal(result.y,0);
+  assert.equal(series(a,null,'annual').x,null);
+  assert.equal(series(a,b,'summer').rows.at(-1).year,2026);
+  const recent=series(a,b,'annual',true);
+  assert.equal(recent.paired.length,10);
+  assert.equal(recent.paired[0].year,2016);
+  assert.equal(recent.paired.at(-1).year,2025);
+});
 test('pending point suggests another community with counts and excludes the other selection',()=>{
   const match=nearest(list,list[2],'ABCDE');
   assert.equal(match.place.id,'EHTWR');

@@ -1,20 +1,24 @@
-import {indexLocations,names,search,series,start,nearest,provinces} from './model.mjs';
+import {indexLocations,names,search,series,periods,nearest,provinces} from './model.mjs';
 
 const $ = id => document.getElementById(id);
 const sides = ['a','b'];
 const places=new Map(), selected={}, values={}, cache=new Map();
 const fmt=n=>n.toLocaleString('en-CA');
 const days=n=>n===null ? '—' : n+(n===1?' day':' days');
-const monthName=()=>names[month-1];
+const periodName=()=>periods[period]?.name ?? names[period-1];
+const periodLabel=y=>period==='winter'?'Winter '+(y-1)+'–'+y:periodName()+' '+y;
 const url=p=>'./data/'+p.id.slice(-2)+'.json';
 const info=p=>p.available ? p.available+' complete months' : p.checked ? 'No complete months yet' : 'Queued';
 const title=p=>selected.a.label===selected.b.label?p.label+' · '+p.id:p.label;
 const coord=p=>p.lat.toFixed(4)+'° N, '+Math.abs(p.lon).toFixed(4)+'° W';
 const node=(tag,text='')=>{const e=document.createElement(tag);e.textContent=text;return e;};
 const link=(label,href)=>{const e=node('a',label);e.href=href;return e;};
-let locations, month, year, data, current=0;
+let locations, period, year, data, current=0;
 function save() {
-  const params=new URLSearchParams({a:selected.a.id,b:selected.b.id,month:String(month).padStart(2,'0')});
+  const params=new URLSearchParams({a:selected.a.id,b:selected.b.id});
+  if (periods[period]) params.set('period',period);
+  else params.set('month',String(period).padStart(2,'0'));
+  if ($('range').value!=='all') params.set('years',$('range').value);
   if (year) params.set('year',year);
   history.replaceState(null,'','#'+params);
   $('share').textContent='Copy link';
@@ -144,20 +148,24 @@ function picker(side) {
 }
 
 function position(width) {
-  const span=width-52;
+  const span=width-52, start=data.rows[0].year;
   return {x:y=>34+span*(y-start)/(data.rows.length-1),yearAt:px=>start+Math.round((px-34)/span*(data.rows.length-1))};
 }
 function plot() {
   const box=$('plot'), width=box.clientWidth;
   if (!width || !data) return;
   const {x}=position(width);
-  const y=n=>195-n*5.6;
+  const top=Math.max(1,...data.rows.map(r=>Math.max(r.x??0,r.y??0)));
+  const step=[1,2,5,10,15,20,25,30,40,50,75,100].find(t=>t*4>=top);
+  const y=n=>195-n*177/(4*step);
   const parts=[];
-  for (const n of [0,10,20,30]) {
-    parts.push(`<path d="M30 ${y(n)}H${width-14}" stroke="#d7e0e1"/><text x="23" y="${y(n)+4}" text-anchor="end">${n}</text>`);
+  for (const n of [0,step,2*step,3*step,4*step]) {
+    parts.push(`<path d="M30 ${y(n)}H${width-14}" stroke="#d7e0e1"/><text x="26" y="${y(n)+4}" text-anchor="end">${n}</text>`);
   }
+  const start=data.rows[0].year;
   const end=data.rows.at(-1).year;
-  for (let i=start;i<end-(width<590?10:5);i+=width<590?20:10) {
+  const stride=data.rows.length<=10?(width<590?3:1):(width<590?20:10);
+  for (let i=start;i<end-stride/2;i+=stride) {
     parts.push(`<text x="${x(i)}" y="218" text-anchor="middle">${i}</text>`);
   }
   parts.push(`<text x="${x(end)}" y="218" text-anchor="middle">${end}</text>`);
@@ -182,7 +190,7 @@ function setYear(choice) {
   const row=data.rows.find(r=>r.year===choice) ?? data.paired.at(-1) ?? data.rows.findLast(r=>r.x!==null||r.y!==null) ?? data.rows.at(-1);
   year=row.year;
   $('year').value=year;
-  $('year').setAttribute('aria-valuetext',monthName()+' '+year);
+  $('year').setAttribute('aria-valuetext',periodLabel(year));
   const label=(title,number)=>{
     const cell=node('div',title);
     cell.append(node('strong',number));
@@ -190,28 +198,32 @@ function setYear(choice) {
   };
   const diff=Math.abs(row.x-row.y);
   $('values').replaceChildren(
-    label(monthName()+' '+year,row.both?(diff?days(diff)+' apart':'Same count'):'No complete pair'),
+    label(periodLabel(year),row.both?(diff?days(diff)+' apart':'Same count'):'No complete pair'),
     label(title(selected.a),days(row.x)),label(title(selected.b),days(row.y)));
   for (const tr of $('counts').rows) tr.classList.toggle('highlight',Number(tr.dataset.year)===year);
   plot();
   save();
 }
 function show() {
-  data=series(values.a,values.b,month);
-  $('heading').textContent=monthName()+' days across the years';
-  for(const button of $('months').children) button.setAttribute('aria-pressed',String(+button.value===month));
+  data=series(values.a,values.b,period,$('range').value==='2016-2025');
+  const group=periods[period];
+  $('heading').textContent=group?(period==='annual'?'Annual totals':group.name+' totals'):periodName()+' days across the years';
+  $('span').hidden=!group;
+  $('span').textContent=group?group.span+'. Only complete '+(period==='annual'?'calendar years':'seasons')+' are shown.':'';
+  for(const button of document.querySelectorAll('#periods button,#months button')) button.setAttribute('aria-pressed',String(button.value===String(period)));
   const n=data.paired.length;
   $('first').disabled=!n;
   $('summary').textContent=n ?
-    'In '+n+' shared '+(n===1?'year':'years')+', '+title(selected.a)+' averaged '+data.x.toFixed(1)+' days in '+monthName()+' and '+title(selected.b)+' averaged '+data.y.toFixed(1)+'.' :
-    'No shared complete '+monthName()+' counts. Try a different month or community.';
+    'In '+n+' shared '+(n===1?'year':'years')+', '+title(selected.a)+' averaged '+data.x.toFixed(1)+' days '+(period==='annual'?'per year':'in '+(group?group.name.toLowerCase():periodName()))+' and '+title(selected.b)+' averaged '+data.y.toFixed(1)+'.' :
+    'No shared complete counts. Try a different period or community.';
   for (const side of sides) {
     $('legend-'+side).textContent=title(selected[side]);
     $('col-'+side).textContent=title(selected[side]);
   }
+  $('begin').textContent=$('year').min=data.rows[0].year;
   $('last').textContent=$('year').max=data.rows.at(-1).year;
   $('gap').disabled=$('latest').disabled=!n;
-  $('show-table').textContent='See every '+monthName()+' in the table';
+  $('show-table').textContent=group?'See totals by year':'See every '+periodName()+' in the table';
   $('counts').replaceChildren(...[...data.rows].reverse().map(r=>{
     const tr=node('tr'), th=node('th',r.year);
     th.scope='row';
@@ -269,8 +281,10 @@ function restore() {
   selected.a=lookup('a') ?? places.get('CAPHL') ?? locations[0];
   selected.b=lookup('b') ?? places.get('JBRIK') ?? locations[1];
   if (selected.a===selected.b) selected.b=locations.find(l=>l!==selected.a && l.available);
-  month=+p.get('month');
-  if (!Number.isInteger(month)||month<1||month>12) month=3;
+  const month=+p.get('month');
+  period=Object.hasOwn(periods,p.get('period'))?p.get('period'):
+    (Number.isInteger(month)&&month>=1&&month<=12?month:3);
+  $('range').value=p.get('years')==='2016-2025'?'2016-2025':'all';
   year=+p.get('year')||null;
   refresh();
 }
@@ -281,11 +295,18 @@ async function boot() {
   $('coverage').textContent=fmt(meta.ready)+' of '+fmt(meta.total)+' places have counts. '+fmt(meta.complete)+' checked over the full period, January 1970 to November 2026. Updated '+meta.updated+'. Search by name, province or place ID. Coverage varies by location.';
   for(const side of sides) picker(side);
   browse();
+  $('range').onchange=()=>show();
+  for(const [key,group] of Object.entries(periods)) {
+    const button=node('button',group.name);
+    button.value=key;
+    button.onclick=()=>{period=key;show();};
+    $('periods').append(button);
+  }
   for(const [i,name] of names.entries()) {
     const button=node('button',name.slice(0,3));
     button.setAttribute('aria-label',name);
     button.value=i+1;
-    button.onclick=()=>{month=i+1;show();};
+    button.onclick=()=>{period=i+1;show();};
     $('months').append(button);
   }
   for (const [a,b] of [['CAPHL','JBRIK'],['JAPSJ','JAGOL'],['OATRP','KAHFT'],['FEUZB','JBOBQ']]) {
@@ -293,7 +314,11 @@ async function boot() {
     if(!left?.available || !right?.available) continue;
     const earliest=a==='FEUZB';
     const button=node('button',left.name+' & '+right.name+(earliest?' · March 1970':''));
-    button.onclick=()=>{selected.a=left;selected.b=right;year=earliest?1970:null;if (earliest) month=3;refresh();};
+    button.onclick=()=>{
+      selected.a=left;selected.b=right;year=earliest?1970:null;
+      if (earliest) {period=3;$('range').value='all';}
+      refresh();
+    };
     $('examples').append(button);
   }
   $('first').onclick=()=>setYear(data.paired[0].year);
@@ -303,7 +328,7 @@ async function boot() {
   $('plot').onclick=e=>{
     const box=$('plot').getBoundingClientRect();
     const y=position(box.width).yearAt(e.clientX-box.left);
-    setYear(Math.max(start,Math.min(data.rows.at(-1).year,y)));
+    setYear(Math.max(data.rows[0].year,Math.min(data.rows.at(-1).year,y)));
   };
   $('share').onclick=async()=>{
     try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied';}

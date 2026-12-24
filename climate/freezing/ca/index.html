@@ -38,7 +38,7 @@
 <div class="wrap">
 <nav><a href="/">CoolCode</a> / <a href="../../../">Weather Archive</a> / <a href="../">Both sides of zero</a></nav>
 <h1>Across zero in Canada</h1>
-<p>How often does a day go both below and above 0 °C? Pick two communities and follow the same month across the years.</p>
+<p>How often does a day go both below and above 0 °C? Compare two communities by month, season or full year.</p>
 </div>
 </header>
 <main class="wrap">
@@ -78,15 +78,20 @@
 <h2 id="heading">Days on both sides of zero</h2>
 <a href="https://www.visualcrossing.com/" class="credit">Weather Data by Visual Crossing</a>
 </div>
+<div class="period-controls">
+<div role="group" aria-label="Full year or season" id="periods"></div>
+<label for="range">Years <select id="range"><option value="all">All years</option><option value="2016-2025">2016–2025</option></select></label>
+</div>
 <div role="group" aria-label="Month" id="months"></div>
+<p class="note" id="span" hidden></p>
 <p id="summary"></p>
 <div class="legend"><strong><span class="dot"></span><span id="legend-a"></span></strong><strong><span class="dot two"></span><span id="legend-b"></span></strong></div>
 <div id="plot" aria-hidden="true"></div>
 <label for="year" class="hint">Choose a year on the chart or move the slider.</label>
-<div class="slider"><span>1970</span><input type="range" id="year" min="1970" max="2026" aria-describedby="values"><span id="last"></span></div>
+<div class="slider"><span id="begin">1970</span><input type="range" id="year" min="1970" max="2026" aria-describedby="values"><span id="last"></span></div>
 <div id="values" aria-live="polite"></div>
 <div class="shortcuts"><button id="first">First pair</button><button id="latest">Latest pair</button><button id="gap">Largest difference</button></div>
-<p class="note">A gap means that the month is unavailable or incomplete. A zero means the entire month was available and no day qualified. Only years with both counts enter the comparison.</p>
+<p class="note">A gap means at least one month was missing or incomplete. A zero means every day was available and none qualified. Averages use only years with complete counts for both places.</p>
 <details>
 <summary id="show-table">See the monthly counts by year</summary>
 <table>
@@ -98,6 +103,7 @@
 <section class="method">
 <h2>Read the evidence</h2>
 <div id="sources"></div>
+<p>Season and year totals add the published monthly counts in your browser. Winter uses the year it ends. For example, winter 2026 runs from December 2025 through February 2026. The last complete calendar year in this study is 2025.</p>
 <p>One day counts if its low was strictly below 0 °C and its high strictly above 0 °C. Touching zero alone doesn’t count. We leave the month blank if a single day lacks either reading. You can’t tell which came first, how many crossings occurred or whether a road froze.</p>
 <p><a href="https://www.visualcrossing.com/">Weather Data by Visual Crossing</a> uses a reference point for each place. Estimates may combine nearby observations. They may differ from <a href="../">readings at individual weather stations</a>. Values can be inaccurate or incomplete and come without warranty. Use official warnings and professional advice for safety decisions.</p>
 <p>Community reference points come from <a href="https://app.geo.ca/en-ca/map-browser/record/e27c6eba-3c5d-4051-9db2-082dc6411c2c">Natural Resources Canada’s Canadian Geographical Names Database</a>. The list covers selected settlement types. A name alone does not establish current population or municipal boundaries. Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</p>

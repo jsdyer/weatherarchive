@@ -24,11 +24,30 @@ export function search(locations,input) {
   }
   return ranked.flat().slice(0,40);
 }
-export function series(a,b,month) {
+// Offsets are relative to January of the label year. Winter ends in February.
+export const periods = {
+  annual: {name:'Full year',offset:0,length:12,span:'January to December'},
+  winter: {name:'Winter',offset:-1,length:3,span:'December of the previous year to February'},
+  spring: {name:'Spring',offset:2,length:3,span:'March to May'},
+  summer: {name:'Summer',offset:5,length:3,span:'June to August'},
+  autumn: {name:'Autumn',offset:8,length:3,span:'September to November'}
+};
+function count(row,first,length) {
+  let sum=0;
+  for (let i=first;i<first+length;i++) {
+    if (!Number.isInteger(row?.[i])) return null;
+    sum+=row[i];
+  }
+  return sum;
+}
+export function series(a,b,period,recent=false) {
+  const {offset,length} = periods[period] ?? {offset:period-1,length:1};
   const rows=[];
-  for (let i=month-1;i<683;i+=12) {
-    const x=a?.[i] ?? null, y=b?.[i] ?? null;
-    rows.push({year:start+Math.floor(i/12),x,y,both:x!==null && y!==null});
+  for (let year=start;year<=2026;year++) {
+    const first=(year-start)*12+offset;
+    if (first<0 || first+length>683 || (recent && (year<2016 || year>2025))) continue;
+    const x=count(a,first,length), y=count(b,first,length);
+    rows.push({year,x,y,both:x!==null && y!==null});
   }
   const paired=rows.filter(r=>r.both);
   const mean = k => paired.length ? paired.reduce((sum,r)=>sum+r[k],0)/paired.length : null;

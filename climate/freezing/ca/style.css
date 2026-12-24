@@ -43,10 +43,15 @@ select:focus-visible{outline:3px solid #9143b2;outline-offset:3px}
 #status:empty{display:none}
 #status{padding:1rem;border-left:4px solid var(--teal);background:white}
 .chart-heading{justify-content:space-between}
-#months{display:grid;grid-template-columns:repeat(12,1fr);gap:.22rem;margin:1.3rem 0}
+.period-controls{display:flex;align-items:center;flex-wrap:wrap;margin:1.25rem 0 .5rem;gap:.6rem;justify-content:space-between}
+.period-controls label{display:flex;align-items:center;gap:.5rem}
+#range{font:inherit;font-weight:450;border:1px solid #779294;background:#fff;color:inherit;border-radius:.45rem;min-height:44px;padding:.35rem}
+#periods{display:flex;flex:1;flex-wrap:wrap;gap:.28rem}
+#periods button{flex:auto;background:#edf5f3;font-size:.93rem;border-color:#b4ccc7;padding:.35rem .66rem}
+#months{display:grid;grid-template-columns:repeat(12,1fr);gap:.22rem;margin:.5rem 0 1rem}
 #months button{padding:.35rem 0;font-size:.94rem;border-color:#c4d3d1}
 button:hover:not(:disabled){background:#e6f1ec}
-#months [aria-pressed=true]{background:#173b50;color:#fff;font-weight:680;border-color:#173b50}
+#months [aria-pressed=true],#periods button[aria-pressed=true]{background:#173b50;color:#fff;font-weight:680;border-color:#173b50}
 .legend strong{display:flex;align-items:baseline}.legend .dot{flex-shrink:0}
 #plot{margin:.35rem 0;cursor:crosshair;touch-action:pan-y}
 #plot svg{display:block;width:100%}
@@ -66,6 +71,8 @@ tbody th{font-weight:500}
 tr.highlight{background:#fff0ce}
 .method{margin-bottom:3rem}.method p{max-width:82ch}
 @media(max-width:760px){
+ #periods{flex-basis:100%}
+ #periods button{padding:.35rem .48rem}
  .land{width:85%;opacity:.75}
  header::after{background:linear-gradient(90deg,#0b253a 12%,#0b253ad9 50%,#0b253a66)}
  header p{width:75%;font-size:1rem}
