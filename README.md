@@ -209,3 +209,9 @@ secret if needed and rerun the workflow to verify both fields.
 Local builds and tests do not need the credentials. Run `python3 tests/provider_browser.py`
 with Playwright and Chromium after building to check both widths and a simulated rejection.
 Set `LIVE=1` to check the public comparison without simulating an outage.
+
+### Canadian community comparison
+
+The initial coverage check uses 19 coordinates from Natural Resources Canada’s [Canadian Geographical Names Database](https://app.geo.ca/en-ca/map-browser/record/e27c6eba-3c5d-4051-9db2-082dc6411c2c) under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). The source identifiers in `scripts/canada-pilot.json` identify community reference points. They are distinct from the airport and climate station locations in the station comparison.
+
+The manual **Canadian monthly counts** workflow checks one location at a time from January 1970 through November 2026, in six date ranges. Use `python3 -m unittest discover -s tests -p test_canada_counts.py` before collecting. Only the credited monthly summaries go into the review artifact. A blank month has incomplete coverage. A zero requires a high and low every day.

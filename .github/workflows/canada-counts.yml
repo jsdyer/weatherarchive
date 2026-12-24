@@ -1,0 +1,31 @@
+name: Canadian monthly counts
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: visual-crossing
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 28
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python3 -m unittest discover -s tests -p test_canada_counts.py
+      - name: Test coverage at Canadian coordinates
+        env:
+          VISUAL_CROSSING_API_KEY: ${{ secrets.VISUAL_CROSSING_API_KEY }}
+        run: python3 scripts/canada_counts.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: monthly-pilot
+          path: monthly-pilot.json
+          if-no-files-found: error
+          retention-days: 7
