@@ -10,14 +10,47 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  allowance:
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 4
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      reservation: ${{ steps.book.outputs.reservation }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 20
+          persist-credentials: false
+      - name: Reserve the entire station study including possible retries
+        id: book
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/canada_archive.py stations --run "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          bash scripts/commit-counts.sh book
+          echo "reservation=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   monthly:
+    needs: allowance
     if: github.ref == 'refs/heads/main'
     timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ needs.allowance.outputs.reservation }}
           persist-credentials: false
+      - name: Require a fresh allowance for this attempt
+        run: |
+          python3 - <<'PY'
+          import json, os, time
+          key=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+          if not any(c['run']==key and c['until']>time.time()+86400+1200
+                     for c in json.load(open('scripts/canada-progress.json'))['charges']):
+              raise SystemExit('Run all jobs for a fresh reservation.')
+          PY
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -25,7 +58,7 @@ jobs:
         run: python3 -m unittest discover -s tests -p test_freezing.py
       - name: Collect one location and year at a time
         env:
-          TZ: America/Halifax
+          TZ: UTC
           VISUAL_CROSSING_API_KEY: ${{ secrets.VISUAL_CROSSING_API_KEY }}
         run: python3 scripts/freezing.py --source visualcrossing
       - name: Validate attribution, coverage and permitted fields

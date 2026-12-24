@@ -1,31 +1,103 @@
 name: Canadian monthly counts
 on:
   workflow_dispatch:
+    inputs:
+      sample:
+        description: Limit this run to a short check
+        type: boolean
+        default: false
+  workflow_run:
+    workflows: [UK weather archive]
+    types: [completed]
+    branches: [main]
+
 permissions:
   contents: read
 concurrency:
   group: visual-crossing
   cancel-in-progress: false
+
 jobs:
   collect:
-    if: github.ref == 'refs/heads/main'
-    timeout-minutes: 28
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        (github.event.workflow_run.event == 'schedule' ||
+         github.event.workflow_run.event == 'workflow_dispatch')))
+    permissions:
+      contents: write
+    timeout-minutes: 315
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.retain.outputs.publish }}
+    env:
+      RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: main
+          fetch-depth: 20
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python3 -m unittest discover -s tests -p test_canada_counts.py
-      - name: Test coverage at Canadian coordinates
+      - name: Check source, bounds and attribution
+        run: |
+          python3 -m unittest discover -s tests -p 'test_canada*.py'
+          python3 scripts/canada_archive.py validate
+      - name: Reserve a bounded allowance on main before contacting the provider
+        id: book
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SAMPLE: ${{ inputs.sample }}
+        run: |
+          opt=""
+          if [ "$SAMPLE" = true ]; then opt=--small; fi
+          python3 scripts/canada_archive.py reserve --run "$RUN_ID" $opt
+          if ! git diff --quiet -- scripts/canada-progress.json; then
+            bash scripts/commit-counts.sh book
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Process the next uncollected date ranges sequentially
+        if: steps.book.outputs.ready == 'yes'
         env:
           VISUAL_CROSSING_API_KEY: ${{ secrets.VISUAL_CROSSING_API_KEY }}
-        run: python3 scripts/canada_counts.py
-      - uses: actions/upload-artifact@v7
-        with:
-          name: monthly-pilot
-          path: monthly-pilot.json
-          if-no-files-found: error
-          retention-days: 7
+        run: python3 scripts/canada_archive.py collect --run "$RUN_ID"
+      - name: Retain checked monthly counts only
+        id: retain
+        if: steps.book.outputs.ready == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/canada_archive.py validate
+          if ! git diff --quiet -- climate/freezing/ca/index.json; then
+            echo "publish=yes" >> "$GITHUB_OUTPUT"
+          fi
+          bash scripts/commit-counts.sh finish
+      - name: Flag an account block or exhausted retries for review
+        if: steps.book.outputs.ready == 'yes'
+        run: |
+          python3 - <<'PY'
+          import json
+          state=json.load(open('scripts/canada-progress.json'))
+          if state.get('blocked'):
+              print('::error::Provider paused. Check the plan and credential before resuming.')
+              raise SystemExit(1)
+          if any(v>=3 for v in state['failed'].values()):
+              print('::warning::Review skipped points in the progress file.')
+          PY
+  publish:
+    needs: collect
+    if: ${{ !cancelled() && needs.collect.outputs.publish == 'yes' }}
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Publish updated data using the existing checked Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"

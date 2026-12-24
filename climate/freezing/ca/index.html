@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Across zero in Canada · Monthly freezing point history · Weather Archive</title>
+<meta name="description" content="Compare Canadian communities by the number of days with a low below 0 °C and a high above it. Explore the same month across years, with coverage and sources.">
+<link rel="canonical" href="https://coolcode.ca/weatherarchive/climate/freezing/ca/">
+<link rel="icon" href="../../../weather-loom/archive.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 700 280" aria-hidden="true" class="land" preserveAspectRatio="xMaxYMax slice">
+ <defs><linearGradient id="sky" x2="0%" y2="100%"><stop stop-color="#14364e"/><stop offset="1" stop-color="#84c4c2"/></linearGradient>
+ <linearGradient id="sun" x2="0%" y2="100%"><stop stop-color="#ffebae"/><stop offset="1" stop-color="#f6956e"/></linearGradient>
+ <path id="fir" d="M0 0l-7 17h3l-8 14h5l-9 16h14v8h4v-8h14L7 31h5L4 17h3Z"/>
+ </defs>
+ <path d="M0 0h700v280H0Z" fill="url(#sky)"/>
+ <circle cx="485" cy="132" r="69" fill="url(#sun)"/>
+ <path d="m0 118 109 28 96-65 29 12 33-22 81 68 32-9 37 18 108-17 62-42 35 12 24-31 54 48v162H0Z" fill="#537990"/>
+ <path d="m184 95 21-14 29 12 33-22 59 50-48-24 5 13-25-23-24 16-19-11-7 7-4-10Zm372 16 31-22 35 12 24-31 54 48-52-27 2 10-10-8-17 19-35-15Z" fill="#c0e0e0"/>
+ <path d="M0 145 q105-45 224-21t193 39q150 19 283-53v170H0Z" fill="#27566c"/>
+ <path d="M0 164h700v116H0Z" fill="#72a5b0"/>
+ <path d="M0 165h700m-270 5h115m-139 6h111m-46 7h80m-102 6h54m-17 8h48" stroke="#ffdda5" fill="none" stroke-width="2"/>
+ <g fill="#16394e">
+ <path d="M0 192q89-68 264-16t257 68l179 23v13H0ZM700 141 538 205l-64 35 226 12Z"/>
+ <use href="#fir" x="635" y="120"/><use href="#fir" x="663" y="109"/><use href="#fir" x="615" y="129"/><use href="#fir" x="568" y="156"/>
+ <use href="#fir" x="366" y="154"/><use href="#fir" x="258" y="123"/><use href="#fir" x="315" y="146"/>
+ </g>
+ <g fill="#0b253a"><path d="M700 168q-35 31-140 51l-154 19-179-27L0 148v132h700Z"/>
+ <use href="#fir" transform="translate(681 50) scale(3)"/><use href="#fir" transform="translate(616 108) scale(2)"/><use href="#fir" transform="translate(581 134) scale(1.9)"/>
+ <use href="#fir" transform="translate(268 84) scale(2.8)"/><use href="#fir" transform="translate(325 126) scale(2)"/>
+ </g>
+</svg>
+<div class="wrap">
+<nav><a href="/">CoolCode</a> / <a href="../../../">Weather Archive</a> / <a href="../">Both sides of zero</a></nav>
+<h1>Across zero in Canada</h1>
+<p>How often does a day go both below and above 0 °C? Pick two communities and follow the same month across the years.</p>
+</div>
+</header>
+<main class="wrap">
+<section class="query" aria-label="Community comparison">
+<div class="pickers">
+<div class="field">
+<label for="a"><span class="dot"></span>First community</label>
+<input id="a" role="combobox" type="search" autocomplete="off" aria-expanded="false" aria-autocomplete="list" aria-controls="list-a" placeholder="Community or province" disabled>
+<ul id="list-a" role="listbox" aria-label="First community" hidden></ul>
+<small id="label-a"></small>
+</div>
+<div class="field">
+<label for="b"><span class="dot two"></span>Second community</label>
+<input id="b" role="combobox" type="search" autocomplete="off" aria-expanded="false" aria-autocomplete="list" aria-controls="list-b" placeholder="Community or province" disabled>
+<ul id="list-b" role="listbox" aria-label="Second community" hidden></ul>
+<small id="label-b"></small>
+</div>
+<button id="share" disabled>Copy link</button>
+</div>
+<div class="examples" id="examples"></div>
+<p id="coverage" class="note"></p>
+<details id="browse" hidden>
+<summary>Browse places with counts</summary>
+<div class="browse-fields">
+<label>Province or territory<select id="region"></select></label>
+<label>Use as<select id="target"><option value="a">First community</option><option value="b" selected>Second community</option></select></label>
+</div>
+<p id="progress" class="note" aria-live="polite"></p>
+<div id="ready-places"></div>
+<div class="examples"><button id="prev">Previous places</button><button id="next">Next places</button></div>
+</details>
+</section>
+<noscript><p>Enable JavaScript to compare locations, or open the <a href="index.json">coverage index</a>.</p></noscript>
+<div role="status" id="status"></div>
+<section id="chart" hidden aria-labelledby="heading">
+<div class="chart-heading">
+<h2 id="heading">Days on both sides of zero</h2>
+<a href="https://www.visualcrossing.com/" class="credit">Weather Data by Visual Crossing</a>
+</div>
+<div role="group" aria-label="Month" id="months"></div>
+<p id="summary"></p>
+<div class="legend"><strong><span class="dot"></span><span id="legend-a"></span></strong><strong><span class="dot two"></span><span id="legend-b"></span></strong></div>
+<div id="plot" aria-hidden="true"></div>
+<label for="year" class="hint">Choose a year on the chart or move the slider.</label>
+<div class="slider"><span>1970</span><input type="range" id="year" min="1970" max="2026" aria-describedby="values"><span id="last"></span></div>
+<div id="values" aria-live="polite"></div>
+<div class="shortcuts"><button id="first">First pair</button><button id="latest">Latest pair</button><button id="gap">Largest difference</button></div>
+<p class="note">A gap means that the month is unavailable or incomplete. A zero means the entire month was available and no day qualified. Only years with both counts enter the comparison.</p>
+<details>
+<summary id="show-table">See the monthly counts by year</summary>
+<table>
+<thead><tr><th scope="col">Year</th><th scope="col" id="col-a"></th><th scope="col" id="col-b"></th></tr></thead>
+<tbody id="counts"></tbody>
+</table>
+</details>
+</section>
+<section class="method">
+<h2>Read the evidence</h2>
+<div id="sources"></div>
+<p>One day counts if its low was strictly below 0 °C and its high strictly above 0 °C. Touching zero alone doesn’t count. We leave the month blank if a single day lacks either reading. You can’t tell which came first, how many crossings occurred or whether a road froze.</p>
+<p><a href="https://www.visualcrossing.com/">Weather Data by Visual Crossing</a> uses a reference point for each place. Estimates may combine nearby observations. They may differ from <a href="../">readings at individual weather stations</a>. Values can be inaccurate or incomplete and come without warranty. Use official warnings and professional advice for safety decisions.</p>
+<p>Community reference points come from <a href="https://app.geo.ca/en-ca/map-browser/record/e27c6eba-3c5d-4051-9db2-082dc6411c2c">Natural Resources Canada’s Canadian Geographical Names Database</a>. The list covers selected settlement types. A name alone does not establish current population or municipal boundaries. Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</p>
+<p>Collection order draws on <a href="https://www.geonames.org/">GeoNames</a> cities500 via <a href="/nightfinder/">Nightfinder</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="index.json">Coverage index (JSON)</a> · <a href="https://github.com/jsdyer/weatherarchive">Source code</a></p>
+</section>
+</main>
+</body>
+</html>

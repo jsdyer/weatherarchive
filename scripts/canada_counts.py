@@ -5,13 +5,12 @@ import json
 import math
 import os
 from pathlib import Path
-import re
 import time
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import build_opener
 
-from freezing import NoRedirect, VC, monthly, SOURCES, DEFINITION
+from freezing import NoRedirect, VC, monthly, SOURCES, DEFINITION, VC_STOP
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT/'climate/freezing/ca'
@@ -24,7 +23,7 @@ NOTICE = ('Monthly summaries are estimates for education. Source readings may be
           'safety decisions and emergency instructions.')
 PLACES = 'Natural Resources Canada, Canadian Geographical Names Database'
 PILOT = 'CAPHL JBRIK JAPSJ JAGOL JBOBQ IACMP HAIMP GBEIN FEUZB EHTWR DAFMJ BAARG ABEFS KAHFT LBAMG OATRP FEVNT EHHUN IAKID'.split()
-STOP = date(2027,3,20)
+STOP = VC_STOP
 
 class Stop(Exception):
     """No retry after a provider refusal or exhausted limit."""
@@ -101,28 +100,3 @@ def check_block(values,period):
     if not isinstance(values,list) or len(values)!=len(bounds) or any(
             v is not None and (type(v)!=int or not 0<=v<=n) for v,n in zip(values,bounds)):
         raise ValueError('Bad monthly count')
-
-def pilot():
-    path=ROOT/'scripts/canada-pilot.json'
-    places=json.loads(path.read_text())
-    if [p[0] for p in places]!=PILOT:
-        raise SystemExit('Review pilot coordinates')
-    budget=dict(limit=400000,used=0,until=time.monotonic()+1400)
-    report=dict(**metadata(),collected=date.today().isoformat(),rows={})
-    for period in PERIODS:
-        for place in places:
-            try:
-                values=query(place,period,budget)
-                check_block(values,period)
-            except (Stop,Unavailable) as e:
-                print(place[0],period[0],str(e),flush=True)
-                if isinstance(e,Stop):
-                    return
-                continue
-            report['rows'].setdefault(place[0],{})[str(period[0])]=values
-            Path('monthly-pilot.json').write_text(json.dumps(report,separators=(',',':'))+'\n')
-            print(place[0],period[0],sum(v is not None for v in values),'complete months',flush=True)
-    print('Daily rows requested',budget['used'])
-
-if __name__=='__main__':
-    pilot()

@@ -44,6 +44,13 @@ class FreezingTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(f.daily_eccc(city, 2024))
 
+    def test_expired_plan_skips_requests(self):
+        with patch.object(f,'VC_STOP',date.min),patch.object(f,'fetch') as api:
+            with self.assertRaises(RuntimeError):
+                list(f.daily_visualcrossing({},2024))
+            api.assert_not_called()
+
+    @patch.object(f,'VC_STOP',date.max)
     @patch.dict(f.os.environ, {'VISUAL_CROSSING_API_KEY':'mock_token_value'})
     def test_annual_requests_only_write_counts(self):
         city = json.loads(f.CONFIG.read_text())['cities'][0]

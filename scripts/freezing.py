@@ -23,6 +23,7 @@ SOURCES = {
 }
 DEFINITION = ('Days with a minimum below 0 °C and a maximum above 0 °C. '
               'A missing day or either missing temperature makes the month null.')
+VC_STOP = date(2027,3,20)
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -88,6 +89,8 @@ def monthly(days, year):
 
 
 def daily_visualcrossing(city, year):
+    if date.today() >= VC_STOP:
+        raise RuntimeError('Check the plan before resuming station imports')
     # Exact coordinates are shared with the station inventory, but Timeline
     # may combine observations from multiple stations near those coordinates.
     point = f'{city["lat"]},{city["lon"]}'

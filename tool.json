@@ -69,7 +69,10 @@
     "Frost",
     "MET Norway",
     "freezing point",
-    "days above and below zero"
+    "days above and below zero",
+    "community freezing",
+    "Visual Crossing",
+    "across zero in Canada"
   ],
   "icon": "history",
   "url": "/weatherarchive/",
@@ -89,6 +92,10 @@
     {
       "path": "climate/freezing/",
       "title": "Count days on both sides of freezing at two Canadian locations"
+    },
+    {
+      "path": "climate/freezing/ca/",
+      "title": "Compare days above and below zero in Canadian communities since 1970"
     },
     {
       "path": "climate/history/",
