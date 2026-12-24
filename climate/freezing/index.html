@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Days on both sides of 0 °C · Weather Archive</title>
+<meta name="description" content="Compare Canadian locations month by month. Count days when the low was below freezing and the high was above it. See which years had complete readings.">
+<link rel="canonical" href="https://coolcode.ca/weatherarchive/climate/freezing/">
+<link rel="icon" href="../../weather-loom/archive.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head>
+<body>
+<header><div class="wrap">
+<nav><a href="/">CoolCode</a> / <a href="../../">Weather Archive</a> / Freezing point</nav>
+<div class="intro">
+<div><h1>Both sides of zero</h1>
+<p>How often does a day have both a low below freezing and a high above it? Compare Canadian locations, one month at a time.</p></div>
+<svg viewBox="0 0 220 144" role="img" aria-label="A day with a low of minus 3 and a high of 5 degrees Celsius counts once.">
+ <path d="M4 80H216" stroke="#e4f6ff" stroke-dasharray="4 4"/>
+ <path d="M8 112 Q48 133 96 80" fill="none" stroke="#76ddfe" stroke-width="6"/>
+ <path d="M96 80 Q160 6 211 48" fill="none" stroke="#ffb860" stroke-width="6"/>
+ <g font-size="17" font-family="system-ui" font-weight="700"><text x="22" y="106" fill="#76ddfe">−3°</text><text x="159" y="24" fill="#ffb860">+5°</text><text x="5" y="70" fill="#fff">0 °C</text><text x="129" y="115" fill="#fff">1 day</text></g>
+</svg>
+</div>
+</div></header>
+<main class="wrap">
+<noscript>Enable JavaScript to change cities or open the <a href="eccc.json">monthly station counts</a>.</noscript>
+<p id="status" role="status"></p>
+<div id="explorer" hidden>
+<div class="toolbar">
+<label>First place<select id="a"></select></label>
+<label>Second place<select id="b"></select></label>
+<label id="sources" hidden>Data source<select id="source"></select></label>
+<button id="share" type="button">Copy link</button>
+</div>
+<p id="pair"></p>
+<p id="credit"></p>
+<div class="layout">
+<section aria-labelledby="average">
+<h2 id="average">Average days by month</h2>
+<p id="scope"></p>
+<div class="keys"><strong class="left"></strong><strong class="right"></strong></div>
+<div id="chart" aria-label="Choose a month to see each year" role="group"></div>
+<p class="small">Bars use the same scale on both sides. A zero means no qualifying days. A dash means no shared complete month.</p>
+</section>
+<section aria-labelledby="month">
+<h2 id="month"></h2>
+<p id="finding" aria-live="polite"></p>
+<table>
+<caption id="sample"></caption>
+<thead><tr><th scope="col">Year</th><th scope="col" class="left"></th><th scope="col" class="right"></th></tr></thead>
+<tbody id="details"></tbody>
+</table>
+<p class="small">A dash marks an incomplete month. Shaded rows stay out of both averages.</p>
+<p id="credit-detail"></p>
+<a class="back" href="#average">Choose another month ↑</a>
+</section>
+</div>
+<section class="notes">
+<h2>What counts as a day?</h2>
+<p>The daily minimum must be below 0 °C and the maximum above 0 °C. Touching zero alone doesn’t count. The range can’t tell us how often the temperature crossed zero, which came first, or whether a road froze.</p>
+<p id="method"></p>
+<p id="places"></p>
+<p><a id="download">Download monthly counts and credits (JSON)</a> · <a href="../sap/">Inspect daily spring temperatures at Canadian stations</a></p>
+</section>
+</div>
+</main>
+</body>
+</html>

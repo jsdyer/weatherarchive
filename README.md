@@ -15,6 +15,7 @@ A station archive, including a series with a listed last observation date, may h
 
 <!-- coolcode:guide -->
 Choose Closest in the Whitehorse and Yellowknife snow depth chart. On February 19, 2007 Whitehorse had 39 cm on the ground and Yellowknife had 40 cm. Choose Largest gap to jump to February 1, when the difference was 27 cm. Copy a link to the day or compare daylight in both city centres in Sun Ledger.
+Open Both sides of zero and select December. In 2025 Halifax Stanfield had 15 days with a low below freezing and a high above it. Vancouver International had four. Choose another pair and see which years had complete records at both stations.
 Open Maple season and choose Sherbrooke & Fort Langley. Compare the same March dates and select a split square to see the high and low at each station. Try your own pair of Canadian stations.
 Open Climate matches and choose Halifax Stanfield. Among stations at least 500 km away, Wiarton, Ontario has the closest monthly temperatures. Switch to precipitation or choose winter to see which places move up.
 Open Was it a white Christmas? and compare December 25 at Halifax Stanfield with Fort Langley. Jump to 1996 to see the high and low. Try 2025, then follow the link to Stanfield’s later climate ID to distinguish fresh snowfall from snow already on the ground. Search for a station and choose your birthday to repeat this across its archive.
@@ -158,6 +159,16 @@ Run `python3 scripts/climate_matches.py` to replace the 1991–2020 reference fr
 GISTEMP Team, 2026. [GISS Surface Temperature Analysis version 4](https://data.giss.nasa.gov/gistemp/), NASA Goddard Institute for Space Studies. [Download date, SHA-256, source and latest included month](climate/history/index.json). [Lenssen et al., 2024, A GISTEMPv4 observational uncertainty ensemble](https://doi.org/10.1029/2023JD040179). Uses estimates with 1,200 km smoothing, including ocean temperatures in coastal cells. GeoNames places are attributed in the [climate notes](climate/README.md).
 
 Run `python scripts/temperature_history.py` with the weekly Global climate archive dependencies. The weekly workflow checks for a new release when the most recent complete month is missing. It retains earlier months as revised by NASA. A gzip-compressed source file can also be supplied as an argument. This public feed requires no key. The importer validates the grid, time axis, scale and reference period and stores one file for each latitude row, from 89° south to 89° north. Each month has 180 little-endian signed 16-bit anomalies in hundredths of a degree Celsius from 179° west to 179° east. 32767 denotes no estimate. The browser loads at most two bands per pair.
+
+## Both sides of zero
+
+[Compare monthly counts](https://coolcode.ca/weatherarchive/climate/freezing/#a=halifax&b=vancouver&month=12&source=eccc) at 12 Canadian locations in 2016–2025. One qualifying day has a minimum strictly below 0 °C and a maximum strictly above it. Touching zero is insufficient. One incomplete day makes the whole month unavailable. Each pair of bars uses only years in which both locations have that month available. The year table keeps individual complete counts visible even when a pair is missing.
+
+The baseline is a fixed extract from [ECCC GeoMet](https://api.weather.gc.ca/collections/climate-daily) under the ECCC licence linked above. Each station links to its source. Edit `scripts/freezing-locations.json` to change dates or stations, checking the climate ID and coordinates. Run `python3 scripts/freezing.py --source eccc` to rebuild. Review coverage and update examples before publishing. The station, month and source travel in the shared URL.
+
+An optional second source uses [Visual Crossing Weather](https://www.visualcrossing.com/) at the same coordinates. It can combine nearby stations. For this non-commercial comparison, collect sequentially in a trusted environment with `VISUAL_CROSSING_API_KEY` supplied privately to `python3 scripts/freezing.py --source visualcrossing`. Check the active allowance before running. Never put the key in a command, source file, browser, log or public URL. Do not publish daily observations. Only after successful validation of the attributed monthly counts, list `"visualcrossing"` after `"eccc"` in `climate/freezing/sources.json`. Keep the credit and link on the chart, year table and in the JSON. Verify the source picker and keep the two series distinct. No scheduled job calls this service.
+
+Run `python3 -m unittest discover -s tests -p test_freezing.py`, `node --test tests/freezing.test.mjs` and `python3 tests/freezing_browser.py`. The Pages workflow publishes the climate folder after a push to main. Verify the live page, attribution and JSON after publication.
 
 ## Maple weather
 

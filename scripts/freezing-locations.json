@@ -1,0 +1,18 @@
+{
+  "first": 2016,
+  "last": 2025,
+  "cities": [
+    {"id":"halifax","name":"Halifax","station":"Halifax Stanfield","climate":"8202251","lat":44.8812,"lon":-63.5087},
+    {"id":"vancouver","name":"Vancouver","station":"Vancouver International","climate":"1108395","lat":49.19472,"lon":-123.18389},
+    {"id":"langley","name":"Fort Langley","station":"Fort Langley Telegraph Trail","climate":"1102912","lat":49.14467,"lon":-122.551},
+    {"id":"calgary","name":"Calgary","station":"Calgary International","climate":"3031092","lat":51.1225,"lon":-114.01333},
+    {"id":"whitehorse","name":"Whitehorse","station":"Whitehorse International","climate":"2101303","lat":60.70944,"lon":-135.06722},
+    {"id":"saskatoon","name":"Saskatoon","station":"Saskatoon RCS","climate":"4057165","lat":52.17375,"lon":-106.71889},
+    {"id":"winnipeg","name":"Winnipeg","station":"Winnipeg The Forks","climate":"5023262","lat":49.8883,"lon":-97.1294},
+    {"id":"toronto","name":"Toronto","station":"Toronto Pearson","climate":"6158731","lat":43.67667,"lon":-79.63056},
+    {"id":"ottawa","name":"Ottawa","station":"Ottawa Macdonald-Cartier International","climate":"6106001","lat":45.31667,"lon":-75.66667},
+    {"id":"montreal","name":"Montréal","station":"Montréal Trudeau","climate":"7025251","lat":45.47056,"lon":-73.74083},
+    {"id":"moncton","name":"Moncton","station":"Greater Moncton Roméo LeBlanc International","climate":"8103201","lat":46.1161,"lon":-64.6786},
+    {"id":"stjohns","name":"St. John’s","station":"St. John’s International","climate":"8403505","lat":47.6186,"lon":-52.7524}
+  ]
+}

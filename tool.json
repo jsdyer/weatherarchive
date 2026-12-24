@@ -67,7 +67,9 @@
     "Oslo",
     "AEMET",
     "Frost",
-    "MET Norway"
+    "MET Norway",
+    "freezing point",
+    "days above and below zero"
   ],
   "icon": "history",
   "url": "/weatherarchive/",
@@ -83,6 +85,10 @@
     {
       "path": "climate/matches/",
       "title": "Find Canadian communities with similar climates"
+    },
+    {
+      "path": "climate/freezing/",
+      "title": "Count days on both sides of freezing at two Canadian locations"
     },
     {
       "path": "climate/history/",
