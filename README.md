@@ -228,3 +228,9 @@ The **Canadian monthly counts** workflow takes opportunities to run after succes
 Only validated monthly counts and collection status are committed. New results dispatch the regular Pages checks and publication. Quota responses pause the queue. A refused credential or unexpected charge blocks automatic requests until reviewed. Check `scripts/canada-progress.json` before clearing a block or retrying any of the failed ranges. Review the account before changing the allowance or approaching the stop date. Community collection stops when all ranges are checked or retries are exhausted. Both workflows stop making new requests on March 20, 2027 UTC. A scheduled trigger after the cutoff performs no provider requests.
 
 Run `python3 scripts/canada_archive.py validate`, `python3 -m unittest discover -s tests`, `node --test tests/*.test.mjs weather.test.mjs`, `python3 tests/canada_freezing_browser.py` and `node scripts/build-examples.mjs --check` before publication. Verify the live directory and a linked monthly file after deployment.
+
+## Browser download size
+
+The global station directory stores IDs, names, coordinates and coverage years in separate columns. The browser restores the original station order. The complete public JSON keeps its address and is the fallback when streaming decompression or the smaller copy is unavailable. No new service is needed.
+
+After staging the site, run `python3 scripts/browser_copy.py dist/climate` once on the fresh copy. The build compares gzip sizes and warns if an optimized file exceeds 2,700,000 bytes. This is a project performance target. After building, run `node tests/check-downloads.mjs` to compare every decoded field with the original and exercise fallback responses.

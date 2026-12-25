@@ -86,6 +86,8 @@ jobs:
           cp data/stations.json data/groundhog.json dist/data/
           python3 scripts/europe_stations.py dist
           python3 scripts/cities.py dist
+          python3 scripts/browser_copy.py dist/climate
+          node tests/check-downloads.mjs
       - name: Restore and verify forecast images
         env:
           GH_TOKEN: ${{ github.token }}

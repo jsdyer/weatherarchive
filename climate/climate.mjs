@@ -1,3 +1,4 @@
+import {readSnapshot} from './compact.mjs';
 import {measures,units,daysIn,searchKey,range,stationMonth,values,compare,distance,gridded,eraDays} from './model.mjs';
 import {indexCities,findCities} from './cities/model.mjs';
 const $=id=>document.getElementById(id), say=(id,text)=>$(id).textContent=text;
@@ -347,7 +348,7 @@ function start(useLink){
 }
 async function init(){
  for(const b of document.querySelectorAll('main button,main input,main select'))b.disabled=true;
- const [catalogue,outline,monthData]=await Promise.all([get('stations.json'),get('coasts.json'),get('month.json')]);
+ const [catalogue,outline,monthData]=await Promise.all([readSnapshot('stations.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(45000)}),get('coasts.json'),get('month.json')]);
  sample=monthData;coasts=outline;countries=catalogue.countries;
  rows=catalogue.rows.map(s=>{local.set(s[0],s);return {s,key:searchKey(s[0]+' '+title(s))};});
  for(const [code,name] of Object.entries(countries).sort((a,b)=>a[1].localeCompare(b[1])))$('country').add(opt(code,name));
