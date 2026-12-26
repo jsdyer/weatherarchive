@@ -72,7 +72,11 @@
     "days above and below zero",
     "community freezing",
     "Visual Crossing",
-    "across zero in Canada"
+    "across zero in Canada",
+    "Yarn Weather",
+    "temperature blanket",
+    "knitting",
+    "crochet"
   ],
   "icon": "history",
   "url": "/weatherarchive/",
@@ -85,6 +89,10 @@
     "detail": "Match Canadian ECCC climate normals, chart freeze–thaw runs, replay NASA GISTEMP since 1880 and compare IPMA, NOAA, ERA5, Met Office, AEMET and MET Norway weather."
   },
   "use_cases": [
+    {
+      "path": "yarn-weather/",
+      "title": "Fit a year of Canadian temperatures to the yarn you have"
+    },
     {
       "path": "climate/matches/",
       "title": "Find Canadian communities with similar climates"

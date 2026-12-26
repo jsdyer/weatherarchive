@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yarn Weather · Temperature blanket planner for Canada</title>
+<meta name="description" content="Fit a temperature blanket to the yarn you already own. Pick a Canadian station, enter your colours and grams, then print or download one row for every day of the year.">
+<link rel="canonical" href="https://coolcode.ca/weatherarchive/yarn-weather/">
+<link rel="icon" type="image/svg+xml" href="./yarn.svg">
+<link rel="stylesheet" href="./yarn.css">
+<script type="module" src="./app.mjs"></script>
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head>
+<body data-tool-id="weatherarchive">
+<a href="#main" class="skip">Skip to blanket planner</a>
+<nav aria-label="Breadcrumb"><a href="/">CoolCode</a> / <a href="../">Weather Archive</a> / Yarn Weather</nav>
+<main id="main">
+<header class="intro">
+<div><div class="kicker">A temperature blanket planner</div>
+<h1>Yarn <i>Weather</i></h1>
+<p>One row for each day’s high. Choose a place and year, then let the temperature ranges move to fit the yarn you have.</p></div>
+<svg class="drawing" viewBox="0 0 256 117" aria-hidden="true">
+<defs>
+ <g id="wool"><circle r="34" fill="currentColor"/><path d="M-32 -10Q-21 14 14 30M-27 -20Q-16 10 23 24M-16 -29Q-6 5 29 16M-33 5Q-25 18 1 33M1 -34Q4 -7 33 5M17 -29Q19 -18 32 -11M-28 17Q-11 4 -4 -33M-15 29Q13 5 12 -32M1 33Q24 10 25 -22" stroke="#fff8e6" stroke-width="2.8" fill="none" opacity=".62"/></g>
+</defs>
+<g stroke="#253753" stroke-width="3.5" stroke-linecap="round"><path d="M66 95L178 6M92 100L140 6"/><circle cx="178" cy="6" r="4"/><circle cx="140" cy="6" r="4"/></g>
+<path d="M10 79C-7 112 80 84 73 104S-1 91 53 62" stroke="#ca4936" stroke-width="4" fill="none"/>
+<use href="#wool" x="84" y="64" color="#cb4a3c"/><use href="#wool" x="155" y="60" color="#397fa4"/><use href="#wool" x="121" y="83" color="#d49429"/>
+<path d="M149 100C193 135 252 56 210 64S210 118 249 92" fill="none" stroke="#d49429" stroke-width="4" stroke-linecap="round"/></svg>
+</header>
+<section class="where" aria-label="Weather selection">
+<div class="line"><h2 id="place">Toronto · 1995</h2><button id="searchToggle" aria-controls="lookup" aria-expanded="false">Choose a station or year</button></div>
+<div class="quick" aria-label="Examples from 1995"><span>Try 1995</span>
+<button data-id="6158350">Toronto</button><button data-id="8202250">Halifax</button><button data-id="2402590">Iqaluit</button><button data-id="1018620">Victoria</button></div>
+<form id="lookup" hidden>
+ <label class="saved" hidden>Saved 1995 records<select id="saved"><option value="">Choose a saved station…</option></select></label>
+ <div><label for="location">Canadian weather station</label>
+ <input id="location" type="search" value="Toronto" data-id="6158350" placeholder="Name or climate ID" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="location-list" aria-describedby="location-note" autocomplete="off" required>
+ <div id="location-list" role="listbox" aria-label="Matching weather stations" hidden></div><small id="location-note" role="status">6158350</small></div>
+ <label>Year<input type="number" id="year" value="1995" min="1800" required></label><button type="submit" class="primary">Load daily highs</button>
+ <p class="hint">Select the exact station from the list. Other years and stations request readings directly from Environment and Climate Change Canada. Yarn details stay here.</p>
+</form>
+<p id="message" role="status">Loading the saved Toronto readings…</p>
+</section>
+<noscript>Turn on JavaScript to calculate the row colours.</noscript>
+<div class="spread">
+<section class="knit" aria-label="Blanket preview">
+ <div class="line"><b id="count">365 rows</b><div class="switch"><button id="initial" aria-pressed="false">Original</button><button id="fitted" aria-pressed="true">Fitted</button></div></div>
+ <div class="preview">
+ <div id="months"></div>
+ <div class="fabric"><canvas width="920" height="1460" id="art" aria-label="A year of daily highs, from January at the top to December at the bottom">Use the day slider or read the pattern table for each row.</canvas><div id="mark"></div></div>
+ </div>
+ <div id="info" aria-live="polite"></div>
+ <div class="step"><button id="prev" aria-label="Previous day">←</button><input aria-label="Pattern row" id="day" type="range" min="1" max="365" value="1"><button id="next" aria-label="Next day">→</button></div>
+ <p class="hint">Tap the blanket or slide to inspect a row. January starts at the top. <a id="record">Check this high</a></p>
+</section>
+<section class="kit">
+ <div class="summary" id="summary" role="status" aria-atomic="true"><h2 id="verdict">Will the yarn last?</h2><p id="explain"></p></div>
+ <div class="line"><h2>Your yarn</h2><button class="link" id="reset">Reset yarn</button></div>
+ <label class="weight" for="weight">Grams per full row<input id="weight" type="number" min="0.01" step="0.01" value="2" inputmode="decimal"></label>
+ <p class="hint">Weigh a few full-width rows and divide by the row count. Use the same yarn weight and stitch. Set some aside for the border first.</p>
+ <div class="row labels"><span>Cold → hot</span><span>Grams</span><span>From °C</span></div>
+ <div id="colours"></div>
+ <div class="line edit"><button id="add">+ Colour</button><button id="less">− Last colour</button></div>
+ <p class="hint">Choose each swatch to change its colour. “From” sets the original lower limit, including that temperature. The first colour covers colder days.</p>
+</section>
+</div>
+<section class="totals" id="totals">
+<div class="line"><h2 id="totalsTitle">Your fitted pattern</h2><span id="margin"></span></div>
+<table><thead><tr><th>Colour</th><th>Daily high</th><th>Rows</th><th>Use (g)</th><th>Left (g)</th></tr></thead><tbody id="bands"></tbody></table>
+<div class="actions"><button id="print" class="primary" disabled>Print pattern</button><button id="csv" disabled>Download CSV</button><button id="image" disabled>Save blanket PNG</button></div>
+<p class="hint" id="caution"></p>
+<details id="pattern"><summary>Daily row checklist</summary><div id="checklist"></div></details>
+</section>
+<section class="notes">
+<h2>How the fit works</h2>
+<p>Every day gets a row. Equal highs stay together and warmer days follow the colour order you chose. Each colour must appear at least once. Among all fits using only whole rows from each ball, the planner picks one that changes the fewest original rows. It may be possible to fit the year in several ways. Allow a little extra for tension changes and ends.</p>
+<p id="evidence"></p>
+<p><a id="yearSource">Check the daily observations</a> · <a id="archive">Compare stations</a> · <a href="../weather-loom/">Explore 25 Halifax winters</a> · <a id="desk" href="/decadebox/">Visit Decade Box</a></p>
+<p>Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. Daily highs are local-date maximum temperatures from Environment and Climate Change Canada. Estimated, flagged and missing highs leave gaps. A complete year is needed to fit and export a pattern.</p>
+</section>
+</main>
+<footer>By Jeffrey Dyer · <a href="../">Weather Archive</a> · <a href="/report/?tool=weatherarchive">Report an issue</a></footer>
+</body></html>
