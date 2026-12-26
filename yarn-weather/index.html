@@ -55,6 +55,16 @@
 </section>
 <section class="kit">
  <div class="summary" id="summary" role="status" aria-atomic="true"><h2 id="verdict">Will the yarn last?</h2><p id="explain"></p></div>
+ <div id="gaps" hidden>
+  <label><input type="checkbox" id="useGap" aria-controls="gapYarn"> Use a separate gap colour</label>
+  <p id="gapNeed" class="hint"></p>
+  <div class="row" id="gapYarn" hidden>
+   <input type="color" aria-label="Gap colour" id="gapTint" value="#84548b">
+   <input type="text" aria-label="Gap yarn name" id="gapName" maxlength="22" value="Heather">
+   <input type="number" id="gapGrams" min="0" step="any" inputmode="decimal">
+   <label for="gapGrams">Grams</label>
+  </div>
+ </div>
  <div class="line"><h2>Your yarn</h2><button class="link" id="reset">Reset yarn</button></div>
  <label class="weight" for="weight">Grams per full row<input id="weight" type="number" min="0.01" step="0.01" value="2" inputmode="decimal"></label>
  <p class="hint">Weigh a few full-width rows and divide by the row count. Use the same yarn weight and stitch. Set some aside for the border first.</p>
@@ -76,7 +86,7 @@
 <p>Every day gets a row. Equal highs stay together and warmer days follow the colour order you chose. Each colour must appear at least once. Among all fits using only whole rows from each ball, the planner picks one that changes the fewest original rows. It may be possible to fit the year in several ways. Allow a little extra for tension changes and ends.</p>
 <p id="evidence"></p>
 <p><a id="yearSource">Check the daily observations</a> · <a id="archive">Compare stations</a> · <a href="../weather-loom/">Explore 25 Halifax winters</a> · <a id="desk" href="/decadebox/">Visit Decade Box</a></p>
-<p>Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. Daily highs are local-date maximum temperatures from Environment and Climate Change Canada. Estimated, flagged and missing highs leave gaps. A complete year is needed to fit and export a pattern.</p>
+<p>Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. Daily highs are local-date maximum temperatures from Environment and Climate Change Canada. Missing, estimated or flagged highs leave gaps. To export a year with gaps, reserve a separate colour for those rows. X marks each gap in the checklist and CSV. A dashed stripe marks it on the blanket. No temperatures are inferred.</p>
 </section>
 </main>
 <footer>By Jeffrey Dyer · <a href="../">Weather Archive</a> · <a href="/report/?tool=weatherarchive">Report an issue</a></footer>

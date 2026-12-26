@@ -75,3 +75,42 @@ test('pattern CSV preserves numeric negative temperatures, quoted names and lite
   assert.ok(csv.includes('"-3","A","\'=red"'));
   assert.ok(csv.includes('"blue,""sky"""'));
 });
+
+test('gap yarn is optional, independent of the bands and limited to whole rows',()=>{
+  const highs=series['1108447'].highs;
+  const observed=fit(highs.filter(Number.isFinite),weights,2,breaks);
+  for(const amount of [undefined,NaN,0,7.99]){
+    const r=fit(highs,weights,2,breaks,amount);
+    assert.equal(r.gapReady,false);
+    assert.equal(r.fitted,undefined);
+    assert.equal(r.original[334],null);
+  }
+  const r=fit(highs,weights,2,breaks,8);
+  assert.equal(r.gapReady,true);
+  assert.deepEqual(r.starts,observed.starts);
+  assert.deepEqual(r.counts,[...observed.counts,4]);
+  assert.equal(r.changes,observed.changes);
+  assert.equal(r.fitted[334],5);
+  assert.equal(r.original[334],5);
+  assert.equal(highs[334],null);
+  assert.match(fit([0,0,null,1],[1,1],1,[1],100).error,/Short by 1/);
+});
+test('a separate colour cannot substitute for an entirely missing year',()=>{
+  const r=fit(Array(366).fill(null),weights,2,breaks,999);
+  assert.match(r.error,/No usable/);
+  assert.equal(r.gapReady,false);
+  assert.equal(r.fitted,undefined);
+  assert.ok(r.original.every(c=>c===null));
+});
+test('complete leap years use no gap yarn and February 29 can be marked explicitly',()=>{
+  const dates=yearDates(2024);
+  const highs=dates.map((_,i)=>i/10);
+  assert.deepEqual(fit(highs,weights,2,breaks,8),fit(highs,weights,2,breaks));
+  highs[59]=null;
+  const r=fit(highs,weights,2,breaks,2);
+  assert.equal(r.fitted.length,366);
+  assert.equal(r.fitted[59],5);
+  assert.equal(r.counts.at(-1),1);
+  const csv=patternCsv('8202251',dates,highs,[...sample,['Heather','#87568b']],r.fitted,2);
+  assert.ok(csv.includes('"2024-02-29","","X (missing or flagged)","Heather"'));
+});

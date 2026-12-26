@@ -23,27 +23,35 @@ export function calendar(features,id,year){
 
 // Treat equal highs as one indivisible group. For each colour and prefix of
 // sorted groups, keep only the fit changing the fewest rows from the original.
-export function fit(highs, grams, perRow, cuts) {
+export function fit(highs, grams, perRow, cuts, gapGrams) {
   const n=grams.length;
   if(!Number.isFinite(perRow)||perRow<=0||grams.some(g=>!Number.isFinite(g)||g<=0))
     return {error:'Enter a positive weight for the swatch row and each colour.'};
   if(n<2||cuts.length!==n-1||cuts.some((c,i)=>!Number.isFinite(c)||(i>0&&c<=cuts[i-1])))
     return {error:'Enter increasing starting temperatures, from coldest to warmest.'};
-  const limits=grams.map(g=>Math.floor(g/perRow+1e-9));
-  const fixed=t=>t===null?null:cuts.reduce((c,mark)=>c+Number(t>=mark),0);
+  // X has a dedicated ball. Its rows never enter the temperature optimization.
+  const observed=highs.filter(Number.isFinite);
+  const missing=highs.length-observed.length;
+  const capacity=g=>Math.floor(g/perRow+1e-9);
+  const gapReady=!!(missing && observed.length && Number.isFinite(gapGrams) && capacity(gapGrams)>=missing);
+  const limits=grams.map(capacity);
+  const assign=starts=>t=>Number.isFinite(t)?starts.reduce((c,mark)=>c+Number(t>=mark),0):gapReady?n:null;
+  const fixed=assign(cuts);
   const original=highs.map(fixed);
   const used=grams.map(()=>0);
+  if(gapReady)used.push(missing);
   let shortage=-1;
   original.forEach((c,i)=>{
-    if(c!==null && ++used[c]>limits[c] && shortage<0)shortage=i;
+    if(c!==null && c<n && ++used[c]>limits[c] && shortage<0)shortage=i;
   });
-  const missing=highs.filter(x=>!Number.isFinite(x)).length;
-  const base={original,used,limits,shortage,missing};
-  if(missing)return {...base,error:missing+' missing or flagged '+(missing===1?'high':'highs')+'. Gaps stay grey. Choose another year or station for a full pattern.'};
-  const short=highs.length-limits.reduce((a,b)=>a+b,0);
+  const base={original,used,limits,shortage,missing,gapReady};
+  if(!observed.length)return {...base,error:'No usable highs for this year. Choose another station or year.'};
+  if(missing&&!gapReady)return {...base,error:missing+' missing or flagged '+(missing===1?'high':'highs')+
+    (gapGrams===undefined?'. Gaps stay grey. Pick a separate gap colour below or choose another year.':'. Enter enough gap yarn for every missing row.')};
+  const short=observed.length-limits.reduce((a,b)=>a+b,0);
   if(short>0)return {...base,error:'Short by '+short+' whole '+(short===1?'row':'rows')+'. Add yarn or use less per row.'};
   const bins=new Map();
-  highs.forEach(t=>bins.set(t,(bins.get(t)||0)+1));
+  observed.forEach(t=>bins.set(t,(bins.get(t)||0)+1));
   const sorted=[...bins.keys()].sort((a,b)=>a-b);
   const groups=sorted.map(t=>({size:bins.get(t),preferred:fixed(t)}));
   let previous=new Map([[0,{cost:0,ends:[]}]]);
@@ -63,8 +71,8 @@ export function fit(highs, grams, perRow, cuts) {
   const best=previous.get(groups.length);
   if(!best)return {...base,error:'The yarn covers the year in total, but equal highs must stay together and each colour must appear. Remove a colour or change the amounts.'};
   const starts=best.ends.slice(0,-1).map(i=>sorted[i]);
-  const fitted=highs.map(t=>starts.reduce((c,s)=>c+Number(t>=s),0));
-  const counts=grams.map((_,c)=>fitted.filter(v=>v===c).length);
+  const fitted=highs.map(assign(starts));
+  const counts=used.map((_,c)=>fitted.filter(v=>v===c).length);
   return {...base,fitted,counts,starts,changes:best.cost};
 }
 
@@ -73,6 +81,9 @@ export function patternCsv(id,dates,highs,colours,assignment,weight) {
   const cell=v=>'"'+String(v).replaceAll('"','""')+'"';
   const name=v=>/^[\s\u0000-\u001f]*[=+@-]/.test(v)?"'"+v:v;
   const lines=[['Row','Station ID','Local date','Daily high (C)','Key','Colour','Hex','Grams']];
-  assignment.forEach((c,i)=>lines.push([i+1,id,dates[i],highs[i],String.fromCharCode(65+c),name(colours[c][0]),colours[c][1],weight]));
+  assignment.forEach((c,i)=>{
+    const known=Number.isFinite(highs[i]);
+    lines.push([i+1,id,dates[i],known?highs[i]:'',known?String.fromCharCode(65+c):'X (missing or flagged)',name(colours[c][0]),colours[c][1],weight]);
+  });
   return lines.map(line=>line.map(cell).join(',')).join('\r\n')+'\r\n';
 }

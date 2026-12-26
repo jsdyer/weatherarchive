@@ -100,6 +100,10 @@ async function load(id,year){
       $('months').append(el);
     });
     mode='fitted';
+    const gap=highs.indexOf(null);
+    $('useGap').checked=false;
+    $('gaps').hidden=gap<0||highs.every(t=>t===null);
+    if(gap>=0)$('day').value=gap+1;
     showLookup(false);
     msg('');
     update(true);
@@ -137,6 +141,8 @@ function reset(){
   $('colours').replaceChildren();
   sample.forEach((c,i)=>addColour(c,[0,10,20,30][i-1]));
   $('weight').value=2;
+  $('useGap').checked=false;
+  for(const id of ['gapGrams','gapName','gapTint'])$(id).value=$(id).defaultValue;
   mode='fitted';
   update(true);
 }
@@ -148,7 +154,7 @@ $('add').onclick=()=>{
 };
 $('less').onclick=()=>{$('colours').lastElementChild.remove();update();};
 $('reset').onclick=reset;
-$('colours').oninput=$('weight').oninput=()=>update();
+$('gaps').oninput=$('colours').oninput=$('weight').oninput=()=>update();
 $('initial').onclick=()=>{mode='original';draw();};
 $('fitted').onclick=()=>{mode='fitted';draw();};
 function update(jump=false){
@@ -158,9 +164,16 @@ function update(jump=false){
   colours=rows.map(({children:c},i)=>[c[1].value.trim()||'Colour '+letter(i),c[0].value,c[2].valueAsNumber]);
   cuts=rows.slice(1).map(r=>r.children[3].valueAsNumber);
   if(!series)return;
-  result=fit(series.highs,colours.map(c=>c[2]),$('weight').valueAsNumber,cuts);
+  const weight=$('weight').valueAsNumber;
+  const gap=$('useGap').checked;
+  $('gapYarn').hidden=!gap;
+  const grams=$('gapGrams').valueAsNumber;
+  result=fit(series.highs,colours.map(c=>c[2]),weight,cuts,gap?grams:undefined);
+  if(result.gapReady)colours.push([$('gapName').value.trim()||'Gap yarn',$('gapTint').value,grams]);
+  $('gapNeed').textContent=result.missing?
+    'X marks '+result.missing+' missing or flagged '+(result.missing===1?'high':'highs')+'. Set aside '+fmt.format(weight*result.missing)+' g for these rows. No temperatures are inferred.':'';
   const {shortage,original,fitted,error,changes}=result;
-  const short=shortage>=0&&!result.missing?colours[original[shortage]][0]+' runs short on '+label(series.dates[shortage])+' with the original bands. ':'';
+  const short=shortage>=0&&(!result.missing||result.gapReady)?colours[original[shortage]][0]+' runs short on '+label(series.dates[shortage])+' with the original bands. ':'';
   $('summary').classList.toggle('warning',!!error);
   $('verdict').textContent=error?'Check the pattern':changes?'All '+fitted.length+' rows fit.':'Your original bands fit.';
   $('explain').textContent=short+(error||(
@@ -187,7 +200,8 @@ function draw(){
   $('fitted').setAttribute('aria-pressed',String(fitted));
   $('fitted').disabled=!result.fitted;
   $('initial').disabled=!assignment;
-  const canExport=!!assignment&&!result.missing;
+  const incomplete=result.missing&&!result.gapReady;
+  const canExport=!!assignment&&!incomplete;
   for(const id of ['print','csv','image'])$(id).disabled=!canExport;
   $('pattern').hidden=!canExport;
   $('bands').replaceChildren();
@@ -195,7 +209,7 @@ function draw(){
   $('margin').textContent='';
   $('count').textContent=series.dates.length+' rows';
   $('caution').textContent='';
-  $('totalsTitle').textContent=assignment?(fitted?'Fitted pattern':result.missing?'Incomplete year':'Original pattern'):'Pattern unavailable';
+  $('totalsTitle').textContent=assignment?(fitted?'Fitted pattern':incomplete?'Incomplete year':'Original pattern'):'Pattern unavailable';
   $('totals').hidden=!assignment;
   const canvas=$('art');
   canvas.hidden=!assignment;
@@ -217,14 +231,15 @@ function draw(){
     const tr=node('tr');
     const heading=node('th');
     heading.scope='row';
-    heading.append(swatch(i),letter(i)+' · '+name);
-    const band=i===0?'Below '+starts[0]+'°C':i===starts.length?'≥ '+starts[i-1]+'°C':starts[i-1]+' to < '+starts[i]+'°C';
+    const gap=i>starts.length;
+    heading.append(swatch(i),(gap?'X':letter(i))+' · '+name);
+    const band=gap?'Missing or flagged':i===0?'Below '+starts[0]+'°C':i===starts.length?'≥ '+starts[i-1]+'°C':starts[i-1]+' to < '+starts[i]+'°C';
     const used=weight*counts[i];
     tr.append(heading,node('td',band),node('td',counts[i]),node('td',fmt.format(used)),node('td',fmt.format(Math.round((amount-used)*100)/100)));
     if(used>amount+1e-9)tr.className='deficit';
     $('bands').append(tr);
   });
-  $('caution').textContent=(result.missing?'Grey gaps are excluded from the totals. ':!fitted&&result.shortage>=0?'Shortfall in the original pattern. Check negative amounts before buying or starting. ':'')+
+  $('caution').textContent=(incomplete?'Grey gaps are excluded from the totals. ':!fitted&&result.shortage>=0?'Shortfall in the original pattern. Check negative amounts before buying or starting. ':'')+
    'Bands include the lower temperature. '+series.name+' · '+series.id+' · '+series.year+' · ECCC daily highs.';
   if(canExport&&$('pattern').open)checklist();
   paint();
@@ -232,16 +247,16 @@ function draw(){
 }
 
 function checklist(){
-  if(!assignment||result.missing||$('checklist').childElementCount)return;
+  if(!assignment||$('pattern').hidden||$('checklist').childElementCount)return;
   const sheet=document.createDocumentFragment();
   assignment.forEach((c,i)=>{
     const d=series.dates[i];
     if(d.endsWith('-01'))sheet.append(node('b',monthFmt.format(new Date(d))+' · row '+(i+1)));
     const cell=node('span');
-    cell.append(+d.slice(-2),node('br'),letter(c));
+    cell.append(+d.slice(-2),node('br'),series.highs[i]===null?'X':letter(c));
     cell.style.setProperty('--colour',colours[c][1]);
     cell.style.setProperty('--fg',contrast(colours[c][1]));
-    cell.title=d+' · '+series.highs[i]+'°C · '+colours[c][0];
+    cell.title=d+' · '+(series.highs[i]===null?'Missing or flagged':series.highs[i]+'°C')+' · '+colours[c][0];
     sheet.append(cell);
   });
   $('checklist').append(sheet);
@@ -257,6 +272,10 @@ function paint(){
   assignment.forEach((c,i)=>{
     ctx.fillStyle=c===null?'#b8b8ba':colours[c][1];
     ctx.fillRect(0,4*i,canvas.width,4);
+    if(result.gapReady&&series.highs[i]===null){
+      ctx.fillStyle=contrast(colours[c][1]);
+      for(let x=0;x<canvas.width;x+=32)ctx.fillRect(x,4*i,12,4);
+    }
   });
   const tile=document.createElement('canvas');
   tile.width=8;tile.height=4;
@@ -271,7 +290,8 @@ function paint(){
 function inspect(){
   if(!assignment)return;
   const row=+$('day').value,i=row-1, c=assignment[i],d=series.dates[i];
-  const text=label(d)+' · row '+row+' · '+(c===null?'No high':series.highs[i]+'°C · '+letter(c)+' '+colours[c][0]);
+  const text=label(d)+' · row '+row+' · '+(c===null?'Missing or flagged':(series.highs[i]===null?'Missing or flagged · X':series.highs[i]+'°C · '+letter(c))+' '+colours[c][0]);
+  $('record').hidden=series.highs[i]===null;
   $('day').setAttribute('aria-valuetext',text);
   $('info').textContent=text;
   if(c!==null)$('info').prepend(swatch(c));
