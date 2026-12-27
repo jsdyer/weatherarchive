@@ -5,19 +5,40 @@
 <meta name="description" content="Find a distant Canadian climate match by season or month. Compare monthly temperatures and precipitation across Environment Canada stations using 1991–2020 normals.">
 <link rel="canonical" href="https://coolcode.ca/weatherarchive/climate/matches/">
 <link rel="icon" href="../../weather-loom/archive.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../style.css?v=cities"><link rel="stylesheet" href="match.css">
+<link rel="stylesheet" href="../../style.css?v=cities"><link rel="stylesheet" href="match.css?v=period">
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
-<script type="module" src="app.mjs"></script>
-</head><body>
+<script type="module" src="app.mjs?v=period"></script>
+</head><body data-tool-id="weatherarchive" data-no-coolcode-discovery>
 <header class="top"><div><a href="https://coolcode.ca/">CoolCode</a><a href="../../">Weather Archive</a></div></header>
 <main>
-<nav class="archive-views" aria-label="Weather Archive"><a href="../../">Canadian stations</a><a href="./" aria-current="page">Climate matches</a><a href="../history/">Climate history</a><a href="../sap/">Maple season</a><a href="../cities/">Compare cities</a><a href="../../portugal/">Portugal &amp; Canada</a><a href="../">Global climate</a><a href="../../uk/">UK weather</a><a href="../../rain/">UK &amp; Ireland rain</a><a href="../../europe/">Europe maps</a></nav>
+<div class="mast">
 <h1>Who shares your climate?</h1>
-<p class="deck">Start in Canada and skip the neighbours. Find places with similar temperatures or precipitation, month by month, using 1991–2020 averages.</p>
-<p id="loading" role="status">Loading climate records…</p>
-<noscript>This comparison needs JavaScript. See the national climate records below.</noscript>
+<details class="switch"><summary>Weather views</summary>
+<nav class="archive-views" aria-label="Weather Archive"><a href="../../">Canadian stations</a><a href="./" aria-current="page">Climate matches</a><a href="../history/">Climate history</a><a href="../sap/">Maple season</a><a href="../cities/">Compare cities</a><a href="../../portugal/">Portugal &amp; Canada</a><a href="../">Global climate</a><a href="../../uk/">UK weather</a><a href="../../rain/">UK &amp; Ireland rain</a><a href="../../europe/">Europe maps</a></nav>
+</details></div>
+<section id="loading" class="panel">
+<h2>Halifax Stanfield’s closest winter match is Lethbridge, NL</h2>
+<p>Among 386 stations at least 500 km away, their monthly temperatures differed by just 0.17 °C on average in December, January and February. Over all 12 months Wiarton, ON came closest at 0.64 °C. Figures use 1991–2020 climate normals.</p>
+<p id="load-state" role="status">Loading the station finder…</p>
+</section>
+<noscript>Enable JavaScript to compare other stations. See the national climate records below.</noscript>
 <section id="desk" hidden>
-<div id="shortcuts" class="actions"></div>
+<div class="workspace">
+<section id="match-quick" class="panel" aria-label="Closest climate match">
+<p id="match-place"></p>
+<div class="periods" role="group" aria-label="Rank by period">
+<button type="button" data-period="Winter">Winter</button>
+<button type="button" data-period="Year">All year</button>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<h2 id="match-verdict"></h2>
+<p id="match-scope"></p>
+</div>
+<div id="match-bars"></div>
+<p class="caption">Smaller gaps are closer. Choose a bar for monthly values.</p>
+</section>
+<div id="choose">
+<h2>Try another station</h2>
 <div class="filters">
 <label>Find a station<input id="find" type="search" placeholder="Try Halifax, BC or Montréal" autocomplete="off"></label>
 <label>Start from<select id="base"></select></label>
@@ -27,6 +48,8 @@
 <label>Minimum distance (km)<input id="km" type="number" min="0" max="8000" step="any" value="500"></label>
 <label id="matchMonth" hidden>Compare with<select id="target"><option value="any">Best month at each place</option><option value="same">Same month only</option></select></label>
 </div>
+<div id="shortcuts" class="actions"></div>
+</div></div>
 <p id="status" role="status"></p>
 <div id="grid" hidden>
 <section id="comparison" tabindex="-1" class="panel">
@@ -46,6 +69,7 @@
 </section></div>
 </section>
 <details class="about"><summary>How the match works</summary>
+<p>For temperature or precipitation, the two bars follow the closest seasonal and annual matches. When one station leads both lists, the second bar shows the next annual match if available. Both periods share one scale. A tie can leave a gap in the ranks.</p>
 <p>Each gap is the average of the absolute differences between corresponding months. Seasons cover three months each, with winter running from December to February. Precipitation includes rain and the water equivalent of snow. The year gives each month the same weight.</p>
 <p>Choose a single month to search every month elsewhere, only the same month, or a specific second month. With every month enabled, we score all eligible station and month pairs and keep the best at each station. An exact tie at one station goes to the earlier calendar month. Compare precipitation as a monthly total, which also depends on month length.</p>
 <p>“Both together” ranks the eligible stations twice, once by each gap, then adds the two ranks. Smaller totals come first. Equal gaps share a rank and equal totals sort by name. Changing the distance or region can change the rankings.</p>
@@ -53,5 +77,5 @@
 <p>A composite may combine multiple sites. Distance is approximate, based on their average coordinates. Stations reflect local conditions, which can differ across a community. A similar average can hide differences in extremes, wind, humidity and snowfall.</p>
 <p>Search runs in your browser. Shared links include the stations and filters you choose.</p></details>
 </main>
-<footer><p>Adapted from <a href="https://climate.weather.gc.ca/climate_normals/">Environment and Climate Change Canada climate normals</a> · <a href="https://collaboration.cmc.ec.gc.ca/cmc/climate/Normals/Canadian_Climate_Normals_1991_2020_Calculation_Information.pdf">Calculation guide and codes</a> · <a href="https://eccc-msc.github.io/open-data/licence/readme_en/">Licence</a> · <a href="https://climate.weather.gc.ca/climate_normals/download/1991_e.html?area=canada_wide&amp;product%5B%5D=data&amp;product%5B%5D=station_inventory">National data and inventory (ZIP)</a> · <a href="stations.json">Station data</a></p><p id="stamp"></p></footer>
+<footer><p data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p><p>Adapted from <a href="https://climate.weather.gc.ca/climate_normals/">Environment and Climate Change Canada climate normals</a> · <a href="https://collaboration.cmc.ec.gc.ca/cmc/climate/Normals/Canadian_Climate_Normals_1991_2020_Calculation_Information.pdf">Calculation guide and codes</a> · <a href="https://eccc-msc.github.io/open-data/licence/readme_en/">Licence</a> · <a href="https://climate.weather.gc.ca/climate_normals/download/1991_e.html?area=canada_wide&amp;product%5B%5D=data&amp;product%5B%5D=station_inventory">National data and inventory (ZIP)</a> · <a href="stations.json">Station data</a></p><p id="stamp"></p></footer>
 </body></html>

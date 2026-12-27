@@ -49,3 +49,20 @@ export function rank(stations,base,{season='Year',metric='t',region='',minKm=0,t
   const shown=new Set();
   return rows.filter(row=>!shown.has(row.other)&&shown.add(row.other));
 }
+
+// Compare two rankings under the same eligibility rules. Keep the stations in
+// season-first order and share one scale so a toggle changes only the gaps.
+export function periodLeaders(rows, alternate, season, metric) {
+  if (!rows.length || !alternate.length || !['t','p'].includes(metric)) return null;
+  const [part,year] = season==='Year' ? [alternate,rows] : [rows,alternate];
+  const first = part[0].other;
+  const second = year.find(r=>r.other!==first)?.other;
+  const stations = [first,second].filter(Boolean);
+  const locate = group => stations.map(station=>group.find(r=>r.other===station));
+  const active = locate(rows), other = locate(alternate);
+  if ([...active,...other].some(r=>!r)) return null;
+  return {
+    leaders:active, maximum:Math.max(...[...active,...other].map(r=>r[metric].mean)),
+    tied:rows.filter(r=>r[metric].rank===1).length
+  };
+}

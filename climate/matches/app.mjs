@@ -1,4 +1,4 @@
-import {clean,key,label,months,rank,seasons} from './model.mjs?v=months';
+import {clean,key,label,months,rank,seasons,periodLeaders} from './model.mjs?v=period';
 
 const $=id=>document.getElementById(id);
 const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
@@ -12,20 +12,86 @@ const show=(v,k)=>v.toFixed(1)+unit[k];
 const tip=(v,k)=>v.toFixed(k==='t'?2:1)+unit[k];
 
 function main({stations,retrieved}) {
-  const state=new URLSearchParams(location.hash.slice(1));
   stations.sort((a,b)=>label(a).localeCompare(label(b),'en-CA'));
   const byId=new Map(stations.map(s=>[key(s),s]));
-  let base=byId.get(state.get('from'))||byId.get(examples[0][1])||stations[0];
-  let rows=[],selected,view=state.get('view')==='p'?'p':'t',limit=8;
+  let base,part,view,rows=[],selected,limit=8;
   const setMonth=m=>{$('read').value=m;};
-  setMonth(Math.min(11,Math.max(0,Number(state.get('month'))-1||0)));
   $('coverage').textContent=stations.length+' stations have all 12 temperature averages. Of those, '+stations.filter(s=>s.p).length+' also have all 12 precipitation values. We require complete monthly profiles even for seasonal comparisons. Published averages can cover fewer than 30 years. See each element’s source code in the monthly table.';
   $('stamp').textContent='1991–2020 reference downloaded '+retrieved+'. This independent comparison is not endorsed by ECCC.';
   for(const k of Object.keys(seasons)) $('season').add(new Option(k==='Year'?'All year':k,k));
   for(const month of months) $('target').add(new Option(month,month));
   for(const k of [...new Set(stations.map(s=>s.region))].sort()) $('region').add(new Option(k,k));
-  for(const id of ['season','metric','region','target']) if([...$(id).options].some(o=>o.value===state.get(id))) $(id).value=state.get(id);
-  if(state.get('km') && Number(state.get('km'))>=0 && Number(state.get('km'))<=8000) $('km').value=state.get('km');
+  function restore(){
+    const state=new URLSearchParams(location.hash.slice(1));
+    base=byId.get(state.get('from'))||byId.get(examples[0][1])||stations[0];
+    view=state.get('view')==='p'?'p':'t';
+    setMonth(Math.min(11,Math.max(0,Number(state.get('month'))-1||0)));
+    for(const id of ['season','metric','region','target']){
+      $(id).selectedIndex=0;
+      if([...$(id).options].some(o=>o.value===state.get(id))) $(id).value=state.get(id);
+    }
+    // A saved comparison without a season keeps the older all-year default.
+    if(!location.hash)$('season').value='Winter';
+    const versus=state.get('versus');
+    part=Object.hasOwn(seasons,versus)&&seasons[versus].length===3?versus:'Winter';
+    const km=state.get('km');
+    $('km').value=km && Number(km)>=0 && Number(km)<=8000?Number(km):500;
+    $('find').value='';
+    options();refresh(state.get('to'));
+  }
+  const [seasonButton, yearButton]=document.querySelectorAll('[data-period]');
+  for(const button of [seasonButton,yearButton]) {
+    button.onclick=()=>{
+      if($('season').value===button.dataset.period)return;
+      $('season').value=button.dataset.period;
+      view=$('metric').value;
+      refresh();
+    };
+  }
+  function showLeaders(settings){
+    const {season,metric,minKm}=settings;
+    const box=$('match-quick');
+    if(months.includes(season)||metric==='both'){box.hidden=true;return;}
+    if(season!=='Year')part=season;
+    const alternate=rank(stations,base,{...settings,season:season==='Year'?part:'Year'});
+    const summary=periodLeaders(rows,alternate,season,metric);
+    if(!summary){box.hidden=true;return;}
+    const {leaders,maximum,tied}=summary;
+    seasonButton.dataset.period=part;
+    seasonButton.textContent=part;
+    for(const button of [seasonButton,yearButton]) {
+      const active=button.dataset.period===season;
+      button.setAttribute('aria-pressed',String(active));
+      button.toggleAttribute('data-coolcode-action',!active);
+    }
+    $('match-place').textContent=label(base)+' · '+(metric==='t'?'Temperature':'Precipitation');
+    $('match-verdict').textContent=label(rows[0].other)+(tied>1?' ties for first':' is closest');
+    const indices=seasons[season];
+    const span=months[indices[0]].slice(0,3)+'–'+months[indices.at(-1)].slice(0,3);
+    $('match-scope').textContent=rows.length+' eligible '+(rows.length===1?'station':'stations')+
+      (minKm?' · '+minKm.toLocaleString('en-CA')+'+ km':'')+' · 1991–2020';
+    const heading=el('p','Average monthly gap · '+span);
+    $('match-bars').replaceChildren(heading,...leaders.map(r=>{
+      const button=el('button','');
+      button.type='button';
+      button.className=r[metric].rank===1?'first':'';
+      const info=el('span','#'+r[metric].rank+'  '+label(r.other));
+      const amount=el('b',tip(r[metric].mean,metric));
+      const track=el('i','');
+      track.setAttribute('aria-hidden','true');
+      track.style.setProperty('--gap',(maximum?100*r[metric].mean/maximum:0)+'%');
+      button.append(info,amount,track);
+      button.setAttribute('aria-label',info.textContent+', '+amount.textContent+'. Show monthly comparison');
+      button.dataset.station=key(r.other);
+      button.onclick=()=>{
+        refresh(key(r.other));
+        $('comparison').focus({preventScroll:true});
+        $('comparison').scrollIntoView({block:'start'});
+      };
+      return button;
+    }));
+    box.hidden=false;
+  }
   for(const [title,id] of [...examples,['Surprise me',null]]) {
     if(id&&!byId.has(id))continue;
     const button=el('button',title);
@@ -52,6 +118,7 @@ function main({stations,retrieved}) {
     return matches.length;
   }
   function empty(message){
+    $('match-quick').hidden=true;
     $('grid').hidden=true;$('status').textContent=message;
     history.replaceState(null,'',location.pathname);
   }
@@ -62,7 +129,8 @@ function main({stations,retrieved}) {
     base=byId.get($('base').value);
     const metric=$('metric').value, season=$('season').value;
     if(metric!=='t'&&!base.p)return empty(label(base)+' has incomplete precipitation data. Choose temperature or a different station.');
-    rows=rank(stations,base,{season,metric,target:$('target').value,region:$('region').value,minKm:+$('km').value});
+    const settings={season,metric,target:$('target').value,region:$('region').value,minKm:+$('km').value};
+    rows=rank(stations,base,settings);
     if(!rows.length)return empty('No eligible match. Widen the region or lower the minimum distance.');
     $('grid').hidden=false;
     $('status').textContent=label(base)+' · '+rows.length+' eligible '+(rows.length===1?'match':'matches')+' · '+(season==='Year'?'12 months':seasons[season].map(i=>months[i].slice(0,3)).join(' / '));
@@ -70,6 +138,7 @@ function main({stations,retrieved}) {
     if(months.includes(season))$('why').textContent+=' Best match per station for '+season+' at '+base.name+'.';
     const pos=rows.findIndex(r=>key(r.other)===prefer);
     selected=rows[Math.max(0,pos)];
+    showLeaders(settings);
     limit=Math.max(8,pos+1);
     if(!seasons[season].includes(+$('read').value))setMonth(seasons[season][0]);
     list();compare();
@@ -93,6 +162,9 @@ function main({stations,retrieved}) {
     mark();
   }
   function mark(){
+    for(const button of $('match-bars').querySelectorAll('button')) {
+      button.toggleAttribute('data-coolcode-action',button.dataset.station!==key(selected.other));
+    }
     [...$('list').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(rows[i]===selected)));
   }
   function compare(){
@@ -173,6 +245,7 @@ function main({stations,retrieved}) {
     $('read').setAttribute('aria-valuetext',$('month').textContent+' '+$('numbers').textContent);
     const params=new URLSearchParams({from:key(base),to:key(selected.other),season:$('season').value,metric:$('metric').value,km:$('km').value,region:$('region').value,view,month:i+1});
     if(selected.matchedMonth!==null)params.set('target',$('target').value);
+    if($('season').value==='Year'&&part!=='Winter')params.set('versus',part);
     $('link').href='#'+params;
     history.replaceState(null,'','#'+params);
   }
@@ -194,9 +267,12 @@ function main({stations,retrieved}) {
     if(id==='metric')view=$('metric').value==='p'?'p':'t';
     refresh();
   };
-  options();refresh(state.get('to'));
+  restore();
+  window.addEventListener('hashchange',()=>{
+    if(!location.hash||location.hash.includes('='))restore();
+  });
   $('loading').hidden=true;$('desk').hidden=false;
 }
 fetch('stations.json').then(r=>r.json()).then(main).catch(()=>{
-  $('loading').textContent='The climate records could not load. Reload the page or use the national data link below.';
+  $('load-state').textContent='The climate records could not load. Reload the page or use the national data link below.';
 });

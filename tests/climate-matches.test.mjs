@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {key,rank,gaps,seasons,clean,distance} from '../climate/matches/model.mjs';
+import {key,rank,gaps,seasons,clean,distance,periodLeaders} from '../climate/matches/model.mjs';
 const load=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const {stations}=JSON.parse(load('climate/matches/stations.json'));
 const find=id=>stations.find(s=>key(s)===id);
@@ -45,4 +45,35 @@ test('additional stations participate without code changes, including ties and m
 test('the deployed sitemap and weather navigation expose the new view',()=>{
   for(const folder of ['','climate/','climate/cities/','portugal/','uk/','rain/','europe/']) assert.match(load(folder+'index.html'),/matches\/">Climate matches/);
   assert.match(load('sitemap.xml'),/weatherarchive\/climate\/matches\//);
+});
+test('the same two stations trade places between winter and all year on a fixed scale',()=>{
+  const base=find('NS-halifax-stanfield-airport');
+  const list=season=>rank(stations,base,{minKm:500,season});
+  const year=list('Year'), winter=list('Winter');
+  const a=periodLeaders(winter,year,'Winter','t'), b=periodLeaders(year,winter,'Year','t');
+  assert.equal(winter.length,386);
+  assert.equal(a.tied,1);
+  assert.equal(b.tied,1);
+  assert.equal(a.maximum,b.maximum);
+  for(const pair of [a,b])assert.deepEqual(pair.leaders.map(r=>key(r.other)),['NL-lethbridge','ON-wiarton']);
+  assert.deepEqual(a.leaders.map(r=>[r.t.rank,r.t.mean.toFixed(2)]),[[1,'0.17'],[6,'0.50']]);
+  assert.deepEqual(b.leaders.map(r=>[r.t.rank,r.t.mean.toFixed(2)]),[[26,'1.57'],[1,'0.64']]);
+  assert.equal(periodLeaders(list('Summer'),year,'Summer','t').tied,2);
+  const html=load('climate/matches/index.html');
+  for(const text of ['Lethbridge, NL','Wiarton, ON','386 stations','0.17 °C','0.64 °C'])assert.ok(html.includes(text));
+});
+test('one station, an exact tie and missing precipitation all respect the eligible set',()=>{
+  const base=stations.find(s=>s.p);
+  const match={...base,name:'Match'},tie={...base,name:'Tie'},missing={...base,name:'Missing',p:null};
+  const panel=others=>{
+    const list=season=>rank([base,...others],base,{metric:'p',season});
+    return periodLeaders(list('Spring'),list('Year'),'Spring','p');
+  };
+  assert.equal(panel([missing]),null);
+  const single=panel([missing,match]);
+  assert.equal(single.maximum,0);
+  assert.equal(single.leaders.length,1);
+  const both=panel([tie,missing,match]);
+  assert.equal(both.tied,2);
+  assert.deepEqual(both.leaders.map(r=>r.other.name),['Match','Tie']);
 });
