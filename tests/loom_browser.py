@@ -59,6 +59,10 @@ def check_loom(browser, base="https://coolcode.ca/weatherarchive/"):
         case = page.locator(".station-case:visible")
         expect(case.locator(".pair-readout")).to_contain_text("Whitehorse 19 cm")
         expect(case.locator(".pair-readout")).to_contain_text("Yellowknife 46 cm")
+        # The search leads on the landing page. The chart is one tap away.
+        assert page.locator('#station-a').bounding_box()['y'] < 320
+        assert page.locator('#search-stations').bounding_box()['y'] < 620
+        page.click('#canada-link')
         bounds = case.locator("svg").bounding_box()
         assert bounds["y"] + bounds["height"] <= 800
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -89,6 +93,21 @@ def check_loom(browser, base="https://coolcode.ca/weatherarchive/"):
         expect(page.locator("#results")).to_be_visible()
         page.get_by_role("link",name="Browse the saved station pairs").click()
         expect(page.locator("#archive-pairs")).to_be_visible()
+        page.close()
+
+    for width in (320, 1180):
+        page = browser.new_page(viewport={"width":width,"height":800})
+        page.goto(urljoin(base,"comparisons/halifax-st-johns-rainfall/"))
+        values = page.locator('.record-values')
+        expect(values).to_contain_text("216.4 mm")
+        assert values.bounding_box()['y'] < 180
+        page.get_by_role("link",name="2024-11-23",exact=True).click()
+        expect(page.locator('.station-case:visible .pair-readout')).to_contain_text("52.8 mm")
+        page.goto(urljoin(base,"groundhog/2023/"))
+        expect(page.locator('.record-values')).to_contain_text("28 / 42 days")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.get_by_role("link",name="2023-02-04",exact=True).click()
+        assert "date=2023-02-04" in page.url
         page.close()
 
     static = browser.new_context(java_script_enabled=False, viewport={"width":360,"height":800})

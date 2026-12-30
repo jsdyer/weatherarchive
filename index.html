@@ -4,13 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canadian Historical Weather Station Comparison · Weather Archive</title>
 <meta name="description" content="Compare daily rain, snowfall, snow depth and gusts at pairs of Canadian stations. Explore four historical periods or look up other dates in the ECCC archive.">
-<link rel="icon" type="image/svg+xml" href="./weather-loom/archive.svg"><link rel="stylesheet" href="./style.css?v=archive2">
-<script type="module" src="./app.mjs?v=archive2"></script>
+<link rel="icon" type="image/svg+xml" href="./weather-loom/archive.svg"><link rel="stylesheet" href="./style.css?v=station3">
+<script type="module" src="./app.mjs?v=station3"></script>
 
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/weatherarchive/">
 <link rel="preload" href="./weather-loom/sky.webp" as="image">
-<link rel="stylesheet" href="./weather-loom/stations.css">
+<link rel="stylesheet" href="./weather-loom/stations.css?v=station3">
 </head>
 <body class="station-home" data-tool-id="weatherarchive" data-no-coolcode-discovery>
 <a class="skip" href="#station-comparison">Skip to station search</a>
@@ -19,26 +19,19 @@
     <a class="home" href="https://coolcode.ca/">← CoolCode</a>
     <div class="tag"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M21 3h7m-3 4 3 3m-9-7-3 3M4 23h21a5 5 0 0 0 0-10h-1A9 9 0 0 0 7 14H6a4.5 4.5 0 0 0 0 9z"/><path d="M20 8a5.5 5.5 0 0 1 7 5"/></svg>Canadian station records</div>
     <h1>Weather Archive</h1>
-    <p>Compare daily temperature, rain, snow and wind at stations across Canada.</p>
-    <div class="hero-actions">
-      <a class="station-jump" href="#station-comparison"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Find a station</a>
-      <a id="browse-pairs" href="./#archive-pairs" hidden>Browse the saved station pairs</a>
-      <a class="birthday" href="./climate/matches/">Who shares Halifax’s winter temperatures? <span aria-hidden="true">→</span></a>
-      <a class="birthday" href="./yarn-weather/">Plan a temperature blanket <span aria-hidden="true">→</span></a>
-      <a class="birthday" href="./christmas/">Was it a white Christmas? <span aria-hidden="true">→</span></a>
-    </div>
   </div>
 </header>
 <div class="explore-bar">
   <div class="frame">
     <nav class="shortcuts" aria-label="Weather highlights">
-      <a href="#archive-pairs" aria-current="page" id="canada-link">Canadian stations</a>
+      <a href="#archive-pairs" aria-current="page" id="canada-link">Saved pairs</a>
       <a href="./climate/matches/">Climate matches</a>
       <a href="./climate/history/">Climate since 1880</a>
       <a href="./climate/freezing/ca/">Across zero in Canada</a><a href="./climate/sap/">Maple season</a>
       <a href="./climate/cities/">Compare cities</a>
       <a href="./climate/">Global climate</a>
     </nav>
+    <a id="browse-pairs" href="./#archive-pairs" hidden>Browse the saved station pairs</a>
     <button type="button" class="archive-menu" aria-expanded="false" aria-controls="all-views" hidden>All views</button>
     <nav id="all-views" aria-label="All Weather Archive views">
       <div><h2>Canadian records</h2>
@@ -57,6 +50,71 @@
   </div>
 </div>
 <main>
+<section class="panel" id="station-comparison" aria-labelledby="search-title">
+<h2 class="sr" id="search-title">Search by station name</h2>
+<form id="compare">
+<div class="fields">
+<div class="station-field">
+<div class="field-label"><label for="station-a"><span aria-hidden="true">A</span> Place, station or climate ID</label>
+<button type="button" class="text-button" id="swap" aria-label="Swap stations">Swap ↕</button></div>
+<input id="station-a" type="search" value="LANGLEY REGIONAL" data-id="1104570" placeholder="Name or climate ID" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="station-a-list" aria-describedby="station-a-note" required>
+<small id="station-a-note" role="status"></small>
+<div class="station-options" id="station-a-list" role="listbox" aria-label="Station A matches" hidden></div>
+</div>
+<div class="station-field">
+<div class="field-label"><label for="station-b"><span aria-hidden="true">B</span> Compare with (optional)</label>
+<button type="button" class="text-button" id="single" aria-label="Clear the second station">Clear</button></div>
+<input id="station-b" type="search" value="HALIFAX STANFIELD INT'L A" data-id="8202251" placeholder="Name or climate ID" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="station-b-list" aria-describedby="station-b-note">
+<small id="station-b-note" role="status"></small>
+<div class="station-options" id="station-b-list" role="listbox" aria-label="Station B matches" hidden></div>
+</div>
+<label>Start date <input id="start" type="date" value="2026-08-31" required></label>
+<label>End date <input id="end" type="date" value="2026-09-18" required></label>
+</div>
+<div id="availability" role="status" hidden></div>
+<div class="actions submit"><button type="submit" id="search-stations">Compare stations</button><button type="button" class="secondary" id="recent" title="Show the last calendar month">Last month</button></div>
+<p class="quiet">ECCC receives station IDs and dates. Readings may have gaps or arrive late.</p>
+</form>
+<div class="extras">
+<details id="shortcuts">
+<summary>Date shortcuts &amp; examples</summary>
+<p class="quiet">Use the start date to choose a day, month or year. You can also enter a range up to 30 years. Matching stations that cover your dates appear first.</p>
+<div class="actions range-tools">
+  <button type="button" class="secondary" id="one-day">Start day only</button>
+  <button type="button" class="secondary" id="month">Full month</button>
+  <button type="button" class="secondary" id="year">Full year</button>
+</div>
+<div class="actions samples"><strong>Examples</strong><button type="button" class="secondary" id="example">Langley and Halifax trip</button><button type="button" class="secondary" id="historical">Halifax and Vancouver · 2009</button><button type="button" class="secondary" id="full-year">Compare all of 2024</button></div>
+</details>
+<details id="finder">
+<summary>Nearby stations</summary>
+<p class="quiet">Search by coordinates. ECCC receives the area you choose.</p>
+<form id="nearby">
+<div class="actions locations"><button type="button" class="secondary" data-point="49.1044,-122.6603">Langley</button><button type="button" class="secondary" data-point="44.6488,-63.5752">Halifax</button><button type="button" class="secondary" data-point="49.2827,-123.1207">Vancouver</button><button type="button" class="secondary" data-point="48.43,-123.37">Victoria</button><button type="button" class="secondary" data-point="53.55,-113.49">Edmonton</button><button type="button" class="secondary" data-point="50.45,-104.61">Regina</button><button type="button" class="secondary" data-point="49.9,-97.14">Winnipeg</button><button type="button" class="secondary" data-point="43.65,-79.38">Toronto</button><button type="button" class="secondary" data-point="45.5,-73.57">Montréal</button><button type="button" class="secondary" data-point="45.96,-66.64">Fredericton</button><button type="button" class="secondary" data-point="46.24,-63.13">Charlottetown</button><button type="button" class="secondary" data-point="47.56,-52.71">St. John’s</button><button type="button" class="secondary" data-point="60.72,-135.06">Whitehorse</button><button type="button" class="secondary" data-point="62.45,-114.37">Yellowknife</button><button type="button" class="secondary" data-point="63.75,-68.52">Iqaluit</button></div>
+<div class="fields"><label>Latitude <input type="number" step="any" min="-90" max="90" id="lat" value="49.1044" required></label><label>Longitude <input type="number" step="any" min="-180" max="180" id="lon" value="-122.6603" required></label></div>
+<div class="actions"><button type="submit">Find nearby stations</button></div>
+</form>
+<p role="status" id="finder-status" class="quiet"></p><ul id="stations"></ul>
+</details>
+</div>
+</section>
+<p id="status" role="status"></p>
+<section id="results" hidden aria-labelledby="results-title">
+<div class="section-head"><h2 id="results-title" tabindex="-1">Station results</h2><a href="#station-comparison" class="change-stations">Change stations or dates</a></div><p role="status" id="share-status"></p>
+<section class="panel trend" aria-labelledby="trend-title">
+<div class="section-head"><h3 id="trend-title" class="sr">Daily measurement</h3><label>Measurement <select id="metric"></select></label></div>
+<p id="coverage" role="status"></p><div id="alternatives" hidden></div><div class="matched-stats" id="matched-stats"></div>
+<div class="actions"><button type="button" id="copy-search" class="secondary">Copy comparison link</button><button id="csv" class="secondary">Download observations CSV</button></div>
+<div class="result-view"><canvas id="chart" role="img" aria-describedby="chart-detail"></canvas><p id="chart-detail" class="quiet"></p></div>
+<div id="range-inspector" hidden></div>
+<div class="section-head"><label>Comparison month <select id="pair-month"></select></label><button type="button" id="paired-csv" class="secondary">Download daily comparison CSV</button></div>
+<section id="day-comparison" aria-label="Daily gaps" hidden></section>
+<div class="overflow" tabindex="0" aria-label="Selected measurement by station and date"><table id="paired"></table></div>
+<p class="quiet">Dates follow each station’s ECCC local archive date. Trace means an amount below measurement precision. Estimates [E] are included. Trace, missing and other flagged values stay visible and are excluded from numeric comparisons.</p>
+</section>
+<div id="summaries" class="summaries"></div>
+<div class="panel"><h3>Daily observations</h3><label>Table month <select id="daily-month"></select></label><div class="overflow" tabindex="0" aria-label="Daily observations table"><table id="observations"></table></div><p class="quiet">Square brackets show the ECCC flag. The CSV preserves the original numeric fields and flags, including T for trace and M for missing.</p></div>
+</section>
 <!-- Saved station comparisons -->
 <section class="panel" id="archive-pairs" aria-labelledby="pair-title">
 <div class="pair-head"><div><p class="kicker">Saved comparisons</p><h2 id="pair-title">Compare two stations</h2></div><label class="pair-choice" hidden><span>Choose a station pair</span><select id="pair-choice"><option value="whitehorse-yellowknife-snow-depth">Whitehorse &amp; Yellowknife</option><option value="regina-winnipeg-wind-gusts">Regina &amp; Winnipeg</option><option value="halifax-st-johns-rainfall">Halifax &amp; St. John’s</option><option value="toronto-montreal-snowfall">Toronto &amp; Montréal</option></select></label></div>
@@ -135,67 +193,14 @@
 <p class="pair-note">ECCC station observations saved 2026-12-02. Each bar is one local archive day. Gaps mark traces, missing or flagged readings excluded from the chart.</p>
 <noscript><p class="pair-links"><a href="./comparisons/whitehorse-yellowknife-snow-depth/">Whitehorse and Yellowknife snow depth</a> · <a href="./comparisons/regina-winnipeg-wind-gusts/">Regina and Winnipeg wind gusts</a> · <a href="./comparisons/halifax-st-johns-rainfall/">Halifax and St. John’s rainfall</a> · <a href="./comparisons/toronto-montreal-snowfall/">Toronto and Montréal snowfall</a></p></noscript></section>
 <!-- End station comparisons -->
-<section class="panel" id="station-comparison" aria-labelledby="search-title">
-<div class="section-head"><div><p class="kicker">Canadian archives</p>
-<h2 id="search-title">Search by station name</h2></div>
-<a href="#remarkable-days">Explore remarkable weather days ↓</a></div>
-<p>Type a place or climate ID. Stations covering your dates appear first. Choose one or compare two over up to 30 years.</p>
-<form id="compare">
-<div class="actions range-tools">
-  <button type="button" class="secondary" id="swap">Swap stations</button>
-  <button type="button" class="secondary" id="single">Use station A only</button>
-  <span>Dates</span>
-  <button type="button" class="secondary" id="one-day">Start day only</button>
-  <button type="button" class="secondary" id="month">Full month</button>
-  <button type="button" class="secondary" id="year">Full year</button>
-</div>
-<div class="fields">
-<div class="station-field">
-<label for="station-a"><span aria-hidden="true">A</span> Station A</label>
-<input id="station-a" type="search" value="LANGLEY REGIONAL" data-id="1104570" placeholder="Name or climate ID" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="station-a-list" aria-describedby="station-a-note" required>
-<small id="station-a-note" role="status"></small>
-<div class="station-options" id="station-a-list" role="listbox" aria-label="Station A matches" hidden></div>
-</div>
-<div class="station-field">
-<label for="station-b"><span aria-hidden="true">B</span> Station B (optional)</label>
-<input id="station-b" type="search" value="HALIFAX STANFIELD INT'L A" data-id="8202251" placeholder="Name or climate ID" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="station-b-list" aria-describedby="station-b-note">
-<small id="station-b-note" role="status"></small>
-<div class="station-options" id="station-b-list" role="listbox" aria-label="Station B matches" hidden></div>
-</div>
-<label>Start date <input id="start" type="date" value="2026-08-31" required></label>
-<label>End date <input id="end" type="date" value="2026-09-18" required></label>
-</div>
-<div id="availability" role="status" hidden></div>
-<div class="actions submit"><button type="submit">Compare stations</button><button type="button" class="secondary" id="recent">Compare last calendar month</button></div>
-<div class="actions samples"><strong>Examples</strong><button type="button" class="secondary" id="example">Langley and Halifax trip</button><button type="button" class="secondary" id="historical">Halifax and Vancouver · 2009</button><button type="button" class="secondary" id="full-year">Compare all of 2024</button></div>
-<p class="quiet">The date shortcuts use the start date. ECCC receives station IDs and dates when you compare, or an area when you search nearby. Readings may have gaps or arrive late.</p>
-</form>
-<details id="finder">
-<summary>Find nearby stations by coordinates</summary>
-<form id="nearby">
-<div class="actions locations"><button type="button" class="secondary" data-point="49.1044,-122.6603">Langley</button><button type="button" class="secondary" data-point="44.6488,-63.5752">Halifax</button><button type="button" class="secondary" data-point="49.2827,-123.1207">Vancouver</button><button type="button" class="secondary" data-point="48.43,-123.37">Victoria</button><button type="button" class="secondary" data-point="53.55,-113.49">Edmonton</button><button type="button" class="secondary" data-point="50.45,-104.61">Regina</button><button type="button" class="secondary" data-point="49.9,-97.14">Winnipeg</button><button type="button" class="secondary" data-point="43.65,-79.38">Toronto</button><button type="button" class="secondary" data-point="45.5,-73.57">Montréal</button><button type="button" class="secondary" data-point="45.96,-66.64">Fredericton</button><button type="button" class="secondary" data-point="46.24,-63.13">Charlottetown</button><button type="button" class="secondary" data-point="47.56,-52.71">St. John’s</button><button type="button" class="secondary" data-point="60.72,-135.06">Whitehorse</button><button type="button" class="secondary" data-point="62.45,-114.37">Yellowknife</button><button type="button" class="secondary" data-point="63.75,-68.52">Iqaluit</button></div>
-<div class="fields"><label>Latitude <input type="number" step="any" min="-90" max="90" id="lat" value="49.1044" required></label><label>Longitude <input type="number" step="any" min="-180" max="180" id="lon" value="-122.6603" required></label></div>
-<div class="actions"><button type="submit">Find nearby stations</button></div>
-</form>
-<p role="status" id="finder-status" class="quiet"></p><ul id="stations"></ul>
-</details>
-</section>
-<p id="status" role="status"></p>
-<section id="results" hidden aria-labelledby="results-title">
-<div class="section-head"><h2 id="results-title">Station results</h2><div class="actions"><button type="button" id="copy-search" class="secondary">Copy comparison link</button><button id="csv" class="secondary">Download observations CSV</button></div></div><p role="status" id="share-status"></p>
-<section class="panel trend" aria-labelledby="trend-title">
-<div class="section-head"><h3 id="trend-title">Compare a daily measurement</h3><label>Measurement <select id="metric"></select></label></div>
-<p id="coverage" role="status"></p><div id="alternatives" hidden></div><div class="matched-stats" id="matched-stats"></div>
-<div class="result-view"><canvas id="chart" role="img" aria-describedby="chart-detail"></canvas><p id="chart-detail" class="quiet"></p></div>
-<div id="range-inspector" hidden></div>
-<div class="section-head"><label>Comparison month <select id="pair-month"></select></label><button type="button" id="paired-csv" class="secondary">Download daily comparison CSV</button></div>
-<section id="day-comparison" aria-label="Daily gaps" hidden></section>
-<div class="overflow" tabindex="0" aria-label="Selected measurement by station and date"><table id="paired"></table></div>
-<p class="quiet">Dates follow each station’s ECCC local archive date. Trace means an amount below measurement precision. Estimates [E] are included. Trace, missing and other flagged values stay visible and are excluded from numeric comparisons.</p>
-</section>
-<div id="summaries" class="summaries"></div>
-<div class="panel"><h3>Daily observations</h3><label>Table month <select id="daily-month"></select></label><div class="overflow" tabindex="0" aria-label="Daily observations table"><table id="observations"></table></div><p class="quiet">Square brackets show the ECCC flag. The CSV preserves the original numeric fields and flags, including T for trace and M for missing.</p></div>
-</section>
+<div class="more-weather">
+    <div class="hero-actions">
+      <a class="station-jump" href="#station-comparison"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Find a station</a>
+      <a class="birthday" href="./climate/matches/">Who shares Halifax’s winter temperatures? <span aria-hidden="true">→</span></a>
+      <a class="birthday" href="./yarn-weather/">Plan a temperature blanket <span aria-hidden="true">→</span></a>
+      <a class="birthday" href="./christmas/">Was it a white Christmas? <span aria-hidden="true">→</span></a>
+    </div>
+<a href="#remarkable-days">Remarkable weather days ↓</a></div>
 <aside class="panel weather-dates" id="remarkable-days"><p class="kicker">In the records</p><h2>Remarkable weather days</h2><p>Open the station readings for a heat wave, a blizzard or a sudden change of season.</p><ul>
 <li><a href="./?a=1114746&amp;b=&amp;from=2021-06-27&amp;through=2021-06-29&amp;metric=MAX_TEMPERATURE">Three days of rising heat in Lytton · June 2021</a></li>
 <li><a href="./?a=1114746&amp;b=1108395&amp;from=2021-06-29&amp;through=2021-06-29&amp;metric=MAX_TEMPERATURE">Lytton and Vancouver airport · June 2021</a></li>

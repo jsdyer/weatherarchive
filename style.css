@@ -94,3 +94,30 @@ tr.selected-day>* {background:#234e68}
 h1,h2,h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.035em}
 .top{background:linear-gradient(100deg,#0b2c50 15%,#102e4a99 58%,#0a2549eb 90%),url(weather-loom/sky.webp) center 58%/cover}
 .top a{color:white;font-weight:bold}
+
+/* Station comparison and groundhog records share the same two-value summary. */
+.record-mast{background:linear-gradient(100deg,#082341 10%,#0b2948d9 48%,#0b29483d),url(weather-loom/sky.webp) 68% 55%/cover}
+.record-mast h1{color:white;max-width:840px;width:calc(100% - 2rem);margin:auto;padding:1.45rem 0;text-shadow:0 1px 4px #001930}
+.record .intro{padding:.2rem 0 1rem;max-width:none}
+.record-mast h1{font-size:clamp(1.42rem,3.6vw,2.15rem);line-height:1.2;text-wrap:balance}
+.record h2{font-size:clamp(1.2rem,2.8vw,1.5rem)}
+.record .intro p{max-width:68ch;font-size:.95rem;line-height:1.4;margin:.6rem 0 0}
+.record .intro p:not(.record-values) strong{color:var(--ink)}
+.record .intro .record-values{max-width:100%;display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.85rem 0 .6rem}
+.record-values span{background:var(--panel);padding:.65rem .9rem;border-radius:.55rem;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.record-values strong{display:block;font-size:clamp(1.18rem,4.9vw,1.75rem);font-weight:700;color:var(--accent)}
+.record-values span+span strong{color:var(--other)}
+.record-nav{margin-top:.8rem}
+.record details{margin-top:0;padding-block:.8rem}
+.record details h2{margin-top:.75rem}
+.record summary{font-weight:700}
+.record .panel p{font-size:.94rem}
+.record .panel th{white-space:normal}
+.record .panel th[scope="row"] a{white-space:nowrap}
+.record .overflow{scrollbar-color:var(--line) transparent}
+.record thead th{line-height:1.3}
+@media(max-width:570px){
+  .record-values span{padding:.6rem;font-size:.86rem}
+  .record th,.record td{font-size:.83rem;padding:.5rem .3rem}
+  .record-nav{font-size:.92rem}
+}

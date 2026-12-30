@@ -52,6 +52,7 @@ def check_archive(browser, base):
     page.locator('#availability button').click()
     expect(page.locator('#start')).to_have_value('2023-04-24')
     page.fill('#start', '2024-02-12')
+    page.click('#shortcuts summary')
     page.click('#month')
     expect(page.locator('#end')).to_have_value('2024-02-29')
     page.click('#year')
@@ -60,6 +61,7 @@ def check_archive(browser, base):
     expect(page.locator('#end')).to_have_value('2024-01-01')
     page.fill('#start', '2024-01-30')
     page.fill('#end', '2024-02-02')
+    page.click('#shortcuts summary')
     page.click('#compare [type=submit]')
     page.select_option('#metric', 'TOTAL_RAIN')
     panel = page.locator('#range-inspector')
@@ -77,8 +79,11 @@ def check_archive(browser, base):
     copied = page.evaluate('navigator.clipboard.readText()')
     assert copied == base + '?a=1104570&b=8202251&from=2024-01-30&through=2024-02-02&metric=TOTAL_RAIN#results'
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.click('.change-stations')
+    expect(page.locator('#station-a')).to_be_focused()
     page.click('#single')
     expect(page.locator('#station-b')).to_have_value('')
+    expect(page.locator('#search-stations')).to_have_text('Show weather')
     expect(page.locator('#results')).to_be_hidden()
     assert not errors, errors
     page.close()

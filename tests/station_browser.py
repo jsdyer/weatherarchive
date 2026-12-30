@@ -16,6 +16,11 @@ def check_stations(browser, base='https://coolcode.ca/weatherarchive/'):
         expect(page.locator('#station-a-note')).to_contain_text('1104570')
         assert 'LANGLEY' in a.input_value()
         assert 'HALIFAX' in b.input_value()
+        a.fill('Vancouver airport')
+        first = page.locator('#station-a-list [role=option]').first
+        expect(first).to_contain_text('1108395')
+        assert first.bounding_box()['y'] < 450
+        a.press('Escape')
         page.fill('#start','2009-07-25')
         page.fill('#end','2009-08-02')
         a.fill('Halifax Stanfield')

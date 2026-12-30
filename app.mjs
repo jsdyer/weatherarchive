@@ -167,8 +167,9 @@ function renderSelectedMetric() {
     const box = make('div');
     const {numeric,trace,flagged,missing,unavailable} = comparison.coverage[index];
     const value = comparison.statistic[index];
-    box.append(make('strong',`${index ? 'B' : 'A'} · ${result.name}`),make('span',
-      `${statisticLabel[metric.operation]} on ${both ? 'matched' : 'numeric'} dates: ${value === null ? '—' : number.format(value)+' '+metric.unit}`),
+    const stat = make('span',`${statisticLabel[metric.operation]} on ${both ? 'matched' : 'numeric'} dates · `);
+    stat.append(make('b',value === null ? '—' : number.format(value)+' '+metric.unit));
+    box.append(make('strong',`${index ? 'B' : 'A'} · ${result.name}`),stat,
       make('small',unavailable ? 'Daily download unavailable' : `${numeric} numeric · ${trace} trace · ${missing} missing${flagged ? ' · '+flagged+' other flagged' : ''}`));
     return box;
   });
@@ -381,7 +382,9 @@ function render(days,results) {
   }
   $('paired-csv').disabled = $('csv').disabled;
   renderSelectedMetric();
-  if (day && location.hash==='#day-comparison') $('day-comparison').scrollIntoView();
+  if (day && location.hash==='#day-comparison' && !$('day-comparison').hidden) {
+    $('day-comparison').scrollIntoView();
+  }
 }
 
 function renderTable() {
@@ -417,6 +420,9 @@ const directory = fetch('./data/stations.json',{signal:AbortSignal.timeout(15000
 
 function suggestDates() {
   const box = $('availability');
+  $('search-stations').textContent = pickers[1].value.trim() ? 'Compare stations' : 'Show weather';
+  $('single').hidden = !pickers[1].value;
+  $('swap').hidden = !pickers[1].value;
   const entries = pickers.filter(p=>p.value.trim()).map(p=>p.selection);
   const bounds = stationOverlap(entries);
   const [start,end] = dates();
@@ -499,6 +505,8 @@ async function compare() {
   queryController = controller;
   const url = new URL(location.href);
   const jump = url.hash==='#results';
+  const origin = document.activeElement;
+  const atSearch = $('station-comparison').contains(origin);
   const day = url.searchParams.get('a')===a && url.searchParams.get('b')===b && url.searchParams.get('day');
   url.search = new URLSearchParams({a,b,from,through,metric:selectedMetric().key});
   if (day && day>=from && day<=through && b && a!==b) url.searchParams.set('day',day);
@@ -506,6 +514,7 @@ async function compare() {
   history.replaceState(null,'',url);
   $('archive-pairs').hidden = true;
   $('canada-link').href='#station-comparison';
+  $('canada-link').textContent='Station search';
   $('browse-pairs').hidden = false;
   document.querySelector('.station-jump').hidden = true;
   $('status').textContent = 'Loading station records, daily readings and climate normals…';
@@ -523,7 +532,15 @@ async function compare() {
       else result.name = $(index?'station-b':'station-a').value;
     });
     render(daysBetween(from,through),results);
-    if(jump) $('results').scrollIntoView({block:'start'});
+    // A saved comparison opens on its numbers. Keep a deep-linked day in view
+    // and avoid pulling a visitor back after moving away during a slow request.
+    const atDay = location.hash==='#day-comparison' && !$('day-comparison').hidden;
+    if (!atDay && (jump || (!url.hash && document.activeElement===origin &&
+        (atSearch || origin===document.body) && scrollY<=$('status').offsetTop))) {
+      const target = results.some(r=>r.error) ? $('status') : $('results');
+      target.scrollIntoView({block:'start'});
+      if (atSearch) $('results-title').focus({preventScroll:true});
+    }
   }
 }
 
@@ -635,7 +652,17 @@ $('paired-csv').addEventListener('click',()=>{
   downloadCsv(comparisonCsv(comparison,visible.results,metric),'weather-'+metric.key.toLowerCase()+'-'+visible.days[0]+'.csv');
 });
 if ('ResizeObserver' in window) new ResizeObserver(updateChart).observe($('chart').parentElement);
+document.querySelector('.change-stations').onclick = event => {
+  event.preventDefault();
+  $('station-comparison').scrollIntoView({block:'start'});
+  $('station-a').focus({preventScroll:true});
+};
 const parameters = new URLSearchParams(location.search);
+// Shareable example URLs without a hash should also lead with the selected pair.
+if (!parameters.has('a') && !location.hash &&
+    [...$('pair-choice').options].some(o=>o.value===parameters.get('example'))) {
+  $('station-comparison').before($('archive-pairs'));
+}
 if (metrics.some(metric => metric.key === parameters.get('metric'))) $('metric').value = parameters.get('metric');
 if (parameters.has('a')) {
   setExample(parameters.get('a'),parameters.get('b')||'',parameters.get('from')||'',parameters.get('through')||'');
